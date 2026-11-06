@@ -1,0 +1,173 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/core_providers.dart';
+import '../../../../core/result/result.dart';
+import '../../../../core/utils/calendar_date.dart';
+import '../../data/datasources/ipo_local_data_source.dart';
+import '../../data/datasources/ipo_remote_data_source.dart';
+import '../../data/repositories/ipo_repository_impl.dart';
+import '../../domain/entities/ipo.dart';
+import '../../domain/repositories/ipo_repository.dart';
+import '../../domain/usecases/gmp_series.dart';
+import '../../domain/usecases/ipo_list_rules.dart';
+
+final ipoRepositoryProvider = Provider<IpoRepository>(
+  (ref) => IpoRepositoryImpl(
+    remote: IpoRemoteDataSource(ref.watch(supabaseDioProvider)),
+    local: IpoLocalDataSource(ref.watch(sharedPreferencesProvider)),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// Today in India. Changes at IST midnight, through [nowProvider].
+final istTodayProvider = Provider<CalendarDate>(
+  (ref) => CalendarDate.istOf(ref.watch(nowProvider)),
+);
+
+/// The IPO list, refreshed on pull and every few minutes while watched.
+///
+/// A failed refresh keeps what is on screen rather than replacing it with
+/// an error: the reader still has the last list, and a snackbar says why it
+/// did not update.
+final ipoListProvider =
+    AsyncNotifierProvider<IpoListController, IpoListSnapshot>(
+      IpoListController.new,
+    );
+
+final class IpoListController extends AsyncNotifier<IpoListSnapshot> {
+  /// The scraper writes every two hours; five minutes is fresh enough for
+  /// someone watching a live issue and cheap for the database.
+  static const Duration autoRefresh = Duration(minutes: 5);
+
+  @override
+  Future<IpoListSnapshot> build() async {
+    final timer = Timer.periodic(autoRefresh, (_) => unawaited(refresh()));
+    ref.onDispose(timer.cancel);
+    final result = await ref.watch(ipoRepositoryProvider).getIpos();
+    return switch (result) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw failure,
+    };
+  }
+
+  /// Returns the result so a pull-to-refresh can report a failure.
+  Future<Result<IpoListSnapshot>> refresh() async {
+    final result = await ref.read(ipoRepositoryProvider).getIpos();
+    if (!ref.mounted) return result;
+    switch (result) {
+      case Ok(:final value):
+        state = AsyncData(value);
+      case Err(:final failure):
+        // Only an empty screen shows the error; a list on screen stays.
+        if (!state.hasValue) state = AsyncError(failure, StackTrace.current);
+    }
+    unawaited(ref.read(gmpTrendsProvider.notifier).reload());
+    return result;
+  }
+}
+
+/// The list in the site's order, or empty while loading.
+final sortedIposProvider = Provider<List<Ipo>>((ref) {
+  final snapshot = ref.watch(ipoListProvider).value;
+  if (snapshot == null) return const [];
+  return const SortIpos()(snapshot.ipos, ref.watch(istTodayProvider));
+});
+
+/// Day-over-day GMP change and sparkline per IPO. Optional decoration: a
+/// failure here leaves the list without arrows, never without data.
+final gmpTrendsProvider =
+    NotifierProvider<GmpTrendsController, Map<String, GmpTrend>>(
+      GmpTrendsController.new,
+    );
+
+final class GmpTrendsController extends Notifier<Map<String, GmpTrend>> {
+  @override
+  Map<String, GmpTrend> build() {
+    unawaited(Future.microtask(reload));
+    return const {};
+  }
+
+  Future<void> reload() async {
+    final result = await ref
+        .read(ipoRepositoryProvider)
+        .getRecentGmpSnapshots();
+    if (!ref.mounted) return;
+    if (result case Ok(:final value)) state = gmpTrends(value);
+  }
+}
+
+final ipoFilterProvider = NotifierProvider<IpoFilterController, IpoFilter>(
+  IpoFilterController.new,
+);
+
+final class IpoFilterController extends Notifier<IpoFilter> {
+  @override
+  IpoFilter build() => const IpoFilter();
+
+  void setStatus(IpoStatus? status) =>
+      state = state.copyWith(status: () => status);
+
+  void setBoard(BoardFilter board) => state = state.copyWith(board: board);
+
+  void setQuery(String query) => state = state.copyWith(query: query);
+
+  void setSort(IpoSort sort) => state = state.copyWith(sort: sort);
+
+  void reset() => state = const IpoFilter();
+}
+
+final filteredIposProvider = Provider<FilteredIpos>(
+  (ref) => const FilterIpos()(
+    ref.watch(sortedIposProvider),
+    ref.watch(ipoFilterProvider),
+  ),
+);
+
+final marketSummaryProvider = Provider<MarketSummary>(
+  (ref) => MarketSummary.of(ref.watch(sortedIposProvider)),
+);
+
+/// One IPO with its full detail. Released when its screen closes.
+final ipoDetailProvider = FutureProvider.autoDispose.family<Ipo, String>((
+  ref,
+  slug,
+) async {
+  final result = await ref.watch(ipoRepositoryProvider).getIpo(slug);
+  return switch (result) {
+    Ok(:final value) => value,
+    Err(:final failure) => throw failure,
+  };
+});
+
+/// The list row for [slug], so a detail screen can draw its header
+/// instantly while the full row loads.
+final ipoPreviewProvider = Provider.autoDispose.family<Ipo?, String>(
+  (ref, slug) => ref
+      .watch(ipoListProvider)
+      .value
+      ?.ipos
+      .where((ipo) => ipo.slug == slug)
+      .firstOrNull,
+);
+
+final gmpHistoryProvider = FutureProvider.autoDispose
+    .family<List<DailyGmp>, String>((ref, slug) async {
+      final result = await ref.watch(ipoRepositoryProvider).getGmpHistory(slug);
+      return switch (result) {
+        Ok(:final value) => dailyGmpSeries(value),
+        Err(:final failure) => throw failure,
+      };
+    });
+
+final subscriptionHistoryProvider = FutureProvider.autoDispose
+    .family<List<SubscriptionPoint>, String>((ref, slug) async {
+      final result = await ref
+          .watch(ipoRepositoryProvider)
+          .getSubscriptionHistory(slug);
+      return switch (result) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+    });

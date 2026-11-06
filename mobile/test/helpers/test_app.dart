@@ -10,6 +10,9 @@ import 'package:investor/core/result/result.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
 import 'package:investor/features/app_config/domain/repositories/app_config_repository.dart';
 import 'package:investor/features/app_config/presentation/providers/app_config_providers.dart';
+import 'package:investor/features/ipo/domain/entities/ipo.dart';
+import 'package:investor/features/ipo/domain/repositories/ipo_repository.dart';
+import 'package:investor/features/ipo/presentation/providers/ipo_providers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -50,6 +53,61 @@ final class FakeLauncherIconService implements LauncherIconService {
   }
 }
 
+/// IPO data from memory. Every call can be made to fail.
+final class FakeIpoRepository implements IpoRepository {
+  FakeIpoRepository({
+    this.ipos = const [],
+    this.details = const {},
+    this.gmpHistory = const {},
+    this.snapshots = const [],
+    this.fail = false,
+    this.fromCache = false,
+  });
+
+  List<Ipo> ipos;
+  Map<String, Ipo> details;
+  Map<String, List<GmpPoint>> gmpHistory;
+  List<GmpSnapshot> snapshots;
+  bool fail;
+  bool fromCache;
+
+  static const Failure _offline = NetworkFailure('offline in tests');
+
+  @override
+  Future<Result<IpoListSnapshot>> getIpos() async => fail
+      ? const Err(_offline)
+      : Ok(
+          IpoListSnapshot(
+            ipos: ipos,
+            fetchedAt: DateTime.utc(2026, 11, 8, 4),
+            fromCache: fromCache,
+          ),
+        );
+
+  @override
+  Future<Result<Ipo>> getIpo(String slug) async {
+    if (fail) return const Err(_offline);
+    final ipo =
+        details[slug] ?? ipos.where((ipo) => ipo.slug == slug).firstOrNull;
+    return ipo == null
+        ? const Err(ServerFailure('No such IPO.', statusCode: 404))
+        : Ok(ipo);
+  }
+
+  @override
+  Future<Result<List<GmpPoint>>> getGmpHistory(String slug) async =>
+      fail ? const Err(_offline) : Ok(gmpHistory[slug] ?? const []);
+
+  @override
+  Future<Result<List<SubscriptionPoint>>> getSubscriptionHistory(
+    String slug,
+  ) async => fail ? const Err(_offline) : const Ok([]);
+
+  @override
+  Future<Result<List<GmpSnapshot>>> getRecentGmpSnapshots() async =>
+      fail ? const Err(_offline) : Ok(snapshots);
+}
+
 PackageInfo packageInfo({String version = '1.0.0'}) => PackageInfo(
   appName: 'Investor',
   packageName: 'com.socialriser.investor',
@@ -68,6 +126,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
   DateTime? now,
   Map<String, Object> prefs = const {},
   Locale? locale,
+  FakeIpoRepository? ipoRepository,
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.onboardingSeen: onboardingSeen,
@@ -88,6 +147,9 @@ Future<FakeConfigRepository> pumpInvestorApp(
         sharedPreferencesProvider.overrideWithValue(preferences),
         packageInfoProvider.overrideWithValue(packageInfo(version: version)),
         appConfigRepositoryProvider.overrideWithValue(repository),
+        ipoRepositoryProvider.overrideWithValue(
+          ipoRepository ?? FakeIpoRepository(),
+        ),
         clockProvider.overrideWithValue(() => clock),
         remoteFontsEnabledProvider.overrideWithValue(false),
         networkImagesEnabledProvider.overrideWithValue(false),

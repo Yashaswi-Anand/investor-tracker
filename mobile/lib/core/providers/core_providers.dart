@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../config/env.dart';
 import '../constants/app_constants.dart';
 import '../network/dio_client.dart';
 import '../platform/launcher_icon_service.dart';
@@ -54,6 +55,24 @@ final currentVersionProvider = Provider<AppVersion?>(
 /// HTTP client for the config document. Carries no credentials.
 final configDioProvider = Provider<Dio>((ref) {
   final dio = buildDio();
+  ref.onDispose(dio.close);
+  return dio;
+});
+
+/// HTTP client for the IPO database. Carries the public, read-only anon
+/// key — the one the website ships to every browser — and nothing else.
+final supabaseDioProvider = Provider<Dio>((ref) {
+  final dio = buildDio(
+    // Empty when analysed without defines, which the lint reads as the
+    // default; it is the project URL in every real build.
+    // ignore: avoid_redundant_argument_values
+    baseUrl: Env.supabaseUrl,
+    headers: {
+      'apikey': Env.supabaseAnonKey,
+      'Authorization': 'Bearer ${Env.supabaseAnonKey}',
+      'Accept': 'application/json',
+    },
+  );
   ref.onDispose(dio.close);
   return dio;
 });

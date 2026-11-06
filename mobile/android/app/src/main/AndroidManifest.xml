@@ -24,6 +24,21 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- App Links: website URLs the app has a screen for open here.
+                 Only those paths — /allotment, /news and the rest stay in
+                 the browser until the app draws them. Verification needs
+                 the release key's SHA-256 in the website's
+                 /.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="investor.socialriser.com" />
+                <data android:path="/" />
+                <data android:path="/ipo" />
+                <data android:pathPrefix="/ipo/" />
+            </intent-filter>
         </activity>
 
         <activity-alias

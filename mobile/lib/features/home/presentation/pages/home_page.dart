@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/env.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/domain/entities/app_config.dart';
@@ -12,17 +12,31 @@ import '../../../app_config/presentation/providers/remote_text.dart';
 import '../../../app_config/presentation/widgets/banner_carousel.dart';
 import '../../../app_config/presentation/widgets/home_prompts.dart';
 import '../../../app_config/presentation/widgets/remote_logo.dart';
+import '../../../ipo/presentation/providers/ipo_providers.dart';
+import '../../../ipo/presentation/widgets/home_ipo_sections.dart';
 import '../widgets/quick_links.dart';
 
 /// Section ids the home screen can draw, as the config names them.
 abstract final class HomeSectionIds {
   static const String banners = 'banners';
+  static const String marketSummary = 'market_summary';
+  static const String liveIpos = 'live_ipos';
   static const String quickLinks = 'quick_links';
 
-  static const Set<String> drawable = {banners, quickLinks};
+  static const Set<String> drawable = {
+    banners,
+    marketSummary,
+    liveIpos,
+    quickLinks,
+  };
 
   /// Used only when a config lists no sections at all.
-  static const List<String> defaults = [banners, quickLinks];
+  static const List<String> defaults = [
+    banners,
+    marketSummary,
+    liveIpos,
+    quickLinks,
+  ];
 }
 
 /// The sections to draw, in the server's order.
@@ -55,6 +69,8 @@ class HomePage extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: BannerCarousel(banners: banners),
           ),
+          HomeSectionIds.marketSummary => const MarketSummarySection(),
+          HomeSectionIds.liveIpos => const LiveIposSection(),
           HomeSectionIds.quickLinks => const QuickLinks(),
           _ => const SizedBox.shrink(),
         },
@@ -111,21 +127,20 @@ class HomePage extends ConsumerWidget {
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    final result = await ref.read(appConfigProvider.notifier).refresh();
-    if (result case Err(:final failure)) {
+    // The config and the IPO list together; the IPO list's failure is the
+    // one worth reporting, since it is what the screen is mostly made of.
+    final (config, ipos) = await (
+      ref.read(appConfigProvider.notifier).refresh(),
+      ref.read(ipoListProvider.notifier).refresh(),
+    ).wait;
+    final failed = ipos is Err ? ipos : config;
+    if (failed case Err(:final failure)) {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(failureText(l10n, failure))));
     }
   }
 }
-
-/// The reader-facing sentence for a failure.
-String failureText(AppLocalizations l10n, Failure failure) => switch (failure) {
-  NetworkFailure() => l10n.errorNetwork,
-  ServerFailure() || ParseFailure() => l10n.errorServer,
-  CacheFailure() || UnexpectedFailure() => l10n.errorGeneric,
-};
 
 class _StaleNotice extends StatelessWidget {
   const _StaleNotice({required this.text});

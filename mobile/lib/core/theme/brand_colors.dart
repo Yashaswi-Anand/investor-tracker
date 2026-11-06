@@ -17,3 +17,32 @@ abstract final class BrandColors {
 
   static const String fontFamily = 'Plus Jakarta Sans';
 }
+
+/// Gains, losses and cautions, as on the website. Separate from the brand
+/// accent, so a festival theme recolouring the app never makes a loss look
+/// like a gain.
+final class MarketColors {
+  const MarketColors._(this.up, this.down, this.warn);
+
+  factory MarketColors.of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? _dark : _light;
+
+  static const MarketColors _light = MarketColors._(
+    Color(0xFF0E7048),
+    Color(0xFFC0442C),
+    Color(0xFF7A5C00),
+  );
+  static const MarketColors _dark = MarketColors._(
+    Color(0xFF26BD81),
+    Color(0xFFEF8A73),
+    Color(0xFFE2B93B),
+  );
+
+  final Color up;
+  final Color down;
+  final Color warn;
+
+  /// Up for positive, down for negative, null for flat or unknown.
+  Color? forSign(num? value) =>
+      value == null || value == 0 ? null : (value > 0 ? up : down);
+}

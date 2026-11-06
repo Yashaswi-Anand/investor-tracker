@@ -33,6 +33,7 @@ lib/
   core/              errors, Result, Dio, theme, router, shared widgets
   features/
     app_config/      the server-driven config: data → domain → presentation
+    ipo/             IPO list and detail, read from Supabase
     home/            home screen, drawn from the config's section list
     onboarding/      first-run slides
   l10n/              app_en.arb, app_hi.arb (generated code in l10n/gen)
@@ -44,6 +45,24 @@ interface, use cases) → **presentation** (Riverpod providers, widgets, pages).
 The domain layer imports nothing from Flutter. Repositories return
 `Result<T>` (`Ok` / `Err` with a sealed `Failure`); nothing above the data
 layer catches exceptions.
+
+## IPO data
+
+The app reads the same Supabase tables as the website (`ipos`,
+`gmp_history`, `subscription_history`) with the public read-only anon key,
+through PostgREST. The website's rules are ported, not re-invented, and
+each port names its source:
+
+- list order and countdowns: `web/lib/data.js`, `web/lib/format.js`
+- SME minimum of two lots, estimated listing, issue size: `web/lib/format.js`
+- one GMP point per IST day, day-over-day delta: `dailySeries`, `gmpDeltas`
+
+Change one of those rules on the website and the matching file under
+`lib/features/ipo/domain/` needs the same change.
+
+The list is network first and saved on the device; offline, the saved list
+shows with a notice. A detail screen draws from the list row at once and
+fills in the rest as it loads.
 
 ## Changing the app without a release
 
@@ -61,8 +80,8 @@ What the document controls:
 | `theme` | `primary`, `secondary` (hex), `font_family` (any Google Font), `mode` (`light`/`dark`/`system`). |
 | `festival_themes[]` | Themes with `start`/`end`; the first active one is laid over `theme`. May set `launcher_icon`. |
 | `banners[]` | `id`, `image`, `title`, `subtitle`, `deep_link`, `priority` (lower first), `start`, `end`. |
-| `feature_flags` | Booleans: `show_banners`, `show_quick_links`, `show_onboarding`, `maintenance`. |
-| `home_sections[]` | Order of the home screen; each `{id, visible, flag}`. Ids this build can't draw are skipped. |
+| `feature_flags` | Booleans: `show_banners`, `show_market_summary`, `show_live_ipos`, `show_quick_links`, `show_onboarding`, `maintenance`. |
+| `home_sections[]` | Order of the home screen; each `{id, visible, flag}`. Ids this build draws: `banners`, `market_summary`, `live_ipos`, `quick_links`. Others are skipped. |
 | `min_app_version` | Below this, the app is blocked with an update screen. |
 | `latest_app_version` | Below this, an "update available" prompt, once per version. |
 | `store_urls` | `android`, `ios`. |
@@ -107,5 +126,9 @@ add an `activity-alias` in `AndroidManifest.xml` and its map entry in
 - **Android release signing**: create `android/key.properties`
   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). It must be the
   same upload key as the current TWA listing. Never commit it.
-- **App Links** (`https://investor.socialriser.com/...` opening the app) wait
-  until the app has screens for those paths.
+- **App Links**: the manifest claims `/`, `/ipo` and `/ipo/*` on
+  investor.socialriser.com, but Android only opens them in the app once
+  `web/public/.well-known/assetlinks.json` carries the real SHA-256
+  fingerprints (upload key and Play app signing key) in place of its two
+  `REPLACE_WITH_...` placeholders. iOS Universal Links need an Apple team id
+  and an `apple-app-site-association` file.

@@ -1,0 +1,396 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/brand_colors.dart';
+import '../../../../core/utils/calendar_date.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../domain/entities/ipo.dart';
+
+String statusLabel(AppLocalizations l10n, IpoStatus? status) =>
+    switch (status) {
+      null || IpoStatus.unknown => l10n.filterAll,
+      IpoStatus.open => l10n.statusOpen,
+      IpoStatus.upcoming => l10n.statusUpcoming,
+      IpoStatus.allotment => l10n.statusAllotment,
+      IpoStatus.closed => l10n.statusClosed,
+      IpoStatus.listed => l10n.statusListed,
+    };
+
+String boardLabel(AppLocalizations l10n, IpoBoard board) =>
+    board == IpoBoard.sme ? l10n.boardSme : l10n.boardMainboard;
+
+/// The countdown for an issue: what happens next, and whether it is today.
+({String text, bool urgent})? timelineLabel(
+  AppLocalizations l10n,
+  Ipo ipo,
+  CalendarDate today,
+) {
+  final days = ipo.daysToMilestone(today);
+  if (days == null) return null;
+  final text = switch (ipo.status) {
+    IpoStatus.upcoming => switch (days) {
+      0 => l10n.opensToday,
+      1 => l10n.opensTomorrow,
+      _ => l10n.opensInDays(days),
+    },
+    IpoStatus.open => days == 0 ? l10n.lastDay : l10n.daysLeft(days),
+    IpoStatus.closed => switch (days) {
+      0 => l10n.listsToday,
+      1 => l10n.listsTomorrow,
+      _ => l10n.listsInDays(days),
+    },
+    _ => null,
+  };
+  return text == null ? null : (text: text, urgent: days == 0);
+}
+
+/// "1 lot · 1,200 shares", shown where the minimum is not one lot's price.
+String? minLotsNote(AppLocalizations l10n, Ipo ipo) {
+  final shares = ipo.minShares;
+  if (shares == null) return null;
+  return l10n.minLotsNote(ipo.minLots, Fmt.number(shares));
+}
+
+/// "₹88 – ₹94", or one price for a fixed-price issue.
+String priceBand(Ipo ipo) {
+  final low = ipo.priceBandLow;
+  final high = ipo.priceBandHigh;
+  if (low == null || high == null) return Fmt.inr(high ?? low);
+  if (low == high) return Fmt.inr(high);
+  return '${Fmt.inr(low)} – ${Fmt.inr(high)}';
+}
+
+String issueSize(Ipo ipo) {
+  final size = ipo.issueSizeCrore;
+  return size == null ? Fmt.dash : Fmt.crore(size.value, exact: size.exact);
+}
+
+/// A small coloured label: status or board.
+class Pill extends StatelessWidget {
+  const Pill({
+    required this.label,
+    super.key,
+    this.background,
+    this.foreground,
+  });
+
+  final String label;
+  final Color? background;
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background ?? scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: foreground ?? scheme.onSurfaceVariant,
+            letterSpacing: 0.2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusPill extends StatelessWidget {
+  const StatusPill({required this.status, super.key});
+
+  final IpoStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final market = MarketColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final (Color? bg, Color? fg) = switch (status) {
+      IpoStatus.open => (market.up.withValues(alpha: 0.14), market.up),
+      IpoStatus.upcoming => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      IpoStatus.allotment => (market.warn.withValues(alpha: 0.16), market.warn),
+      _ => (null, null),
+    };
+    return Pill(
+      label: statusLabel(l10n, status),
+      background: bg,
+      foreground: fg,
+    );
+  }
+}
+
+class BoardPill extends StatelessWidget {
+  const BoardPill({required this.board, super.key});
+
+  final IpoBoard board;
+
+  @override
+  Widget build(BuildContext context) =>
+      Pill(label: boardLabel(AppLocalizations.of(context), board));
+}
+
+/// GMP with its percentage of the price, coloured by direction.
+class GmpValue extends StatelessWidget {
+  const GmpValue({
+    required this.ipo,
+    super.key,
+    this.style,
+    this.showPercent = true,
+  });
+
+  final Ipo ipo;
+  final TextStyle? style;
+  final bool showPercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final gmp = ipo.gmp;
+    final base = style ?? Theme.of(context).textTheme.titleMedium!;
+    if (gmp == null) return Text(Fmt.dash, style: base);
+    final color = MarketColors.of(context).forSign(gmp);
+    final pct = ipo.gmpPercent;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: Fmt.inr(gmp)),
+          if (showPercent && pct != null)
+            TextSpan(
+              text: ' (${Fmt.percent(pct)})',
+              style: base.copyWith(
+                fontSize: (base.fontSize ?? 16) * 0.78,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
+      ),
+      style: base.copyWith(
+        color: color,
+        fontWeight: FontWeight.w800,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+  }
+}
+
+/// A label over a value, for stat grids.
+class StatTile extends StatelessWidget {
+  const StatTile({
+    required this.label,
+    required this.child,
+    super.key,
+    this.note,
+  });
+
+  final String label;
+  final Widget child;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          DefaultTextStyle.merge(
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            child: child,
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              note!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A titled card section on the detail screen.
+class SectionCard extends StatelessWidget {
+  const SectionCard({
+    required this.title,
+    required this.child,
+    super.key,
+    this.trailing,
+  });
+
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A label–value row.
+class KeyValueRow extends StatelessWidget {
+  const KeyValueRow({required this.label, required this.value, super.key});
+
+  final String label;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 3,
+              child: DefaultTextStyle.merge(
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                child: value,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A tiny GMP trend line for a list row. Decorative: the figures beside it
+/// carry the information, so it is hidden from screen readers.
+class Sparkline extends StatelessWidget {
+  const Sparkline({
+    required this.values,
+    super.key,
+    this.width = 64,
+    this.height = 24,
+  });
+
+  final List<double> values;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (values.length < 2) return SizedBox(width: width, height: height);
+    final market = MarketColors.of(context);
+    final color =
+        market.forSign(values.last - values.first) ??
+        Theme.of(context).colorScheme.outline;
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size(width, height),
+        painter: _SparkPainter(values, color),
+      ),
+    );
+  }
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.values, this.color);
+
+  final List<double> values;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final low = values.reduce(math.min);
+    final high = values.reduce(math.max);
+    final span = high - low == 0 ? 1 : high - low;
+    final path = Path();
+    for (var i = 0; i < values.length; i++) {
+      final x = size.width * i / (values.length - 1);
+      final y = size.height - 2 - (size.height - 4) * (values[i] - low) / span;
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) =>
+      old.color != color || !_sameValues(old.values, values);
+
+  static bool _sameValues(List<double> a, List<double> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}

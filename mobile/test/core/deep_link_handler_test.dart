@@ -42,8 +42,16 @@ void main() {
     }
   });
 
-  test('RoutePaths ignores a trailing slash', () {
+  test('an IPO page on the website opens in the app', () {
+    final target = resolve('$site/ipo/vedant-poly-fabs-limited');
+    expect((target! as InAppTarget).location, '/ipo/vedant-poly-fabs-limited');
+  });
+
+  test('RoutePaths knows its screens, with or without a trailing slash', () {
     expect(RoutePaths.isNative('/onboarding/'), isTrue);
-    expect(RoutePaths.isNative('/ipo'), isFalse);
+    expect(RoutePaths.isNative('/ipo'), isTrue);
+    expect(RoutePaths.isNative('/ipo/abc'), isTrue);
+    expect(RoutePaths.isNative('/ipo/abc/rhp'), isFalse);
+    expect(RoutePaths.isNative('/allotment'), isFalse);
   });
 }

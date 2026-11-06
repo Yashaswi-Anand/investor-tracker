@@ -1,0 +1,146 @@
+import '../../../../core/utils/calendar_date.dart';
+import '../../domain/entities/ipo.dart';
+import 'ipo_model.dart';
+
+extension IpoModelMapper on IpoModel {
+  Ipo toEntity() => Ipo(
+    slug: slug,
+    name: name.trim(),
+    shortName: _text(shortName),
+    board: IpoBoard.parse(board),
+    status: IpoStatus.parse(status),
+    symbol: _text(symbol),
+    priceBandLow: priceBandLow,
+    priceBandHigh: priceBandHigh,
+    lotSize: lotSize,
+    storedMinInvestment: minInvestment,
+    issueSizeText: _text(issueSize),
+    issueSizeShares: issueSizeShares,
+    faceValue: faceValue,
+    gmp: gmp,
+    gmpUpdatedAt: _instant(gmpUpdatedAt),
+    openDate: CalendarDate.tryParse(openDate),
+    closeDate: CalendarDate.tryParse(closeDate),
+    allotmentDate: CalendarDate.tryParse(allotmentDate),
+    refundDate: CalendarDate.tryParse(refundDate),
+    dematDate: CalendarDate.tryParse(dematDate),
+    listingDate: CalendarDate.tryParse(listingDate),
+    registrar: _text(registrar),
+    registrarUrl: _webUrl(registrarUrl),
+    leadManagers: leadManagers,
+    subscriptionQib: subscriptionQib,
+    subscriptionNii: subscriptionNii,
+    subscriptionRetail: subscriptionRetail,
+    subscriptionEmployee: subscriptionEmp,
+    subscriptionTotal: subscriptionTotal,
+    listingPrice: listingPrice,
+    listingGainPct: listingGainPct,
+    locked: locked.toSet(),
+    updatedAt: _instant(updatedAt),
+    details: _details(details, manual),
+  );
+}
+
+extension GmpRowMapper on GmpRowModel {
+  GmpPoint? toPoint() {
+    final at = _instant(recordedAt);
+    final value = gmp;
+    return at == null || value == null
+        ? null
+        : GmpPoint(gmp: value, recordedAt: at);
+  }
+
+  GmpSnapshot? toSnapshot() {
+    final at = _instant(recordedAt);
+    final value = gmp;
+    final id = slug;
+    return at == null || value == null || id == null
+        ? null
+        : GmpSnapshot(slug: id, gmp: value, recordedAt: at);
+  }
+}
+
+extension SubscriptionRowMapper on SubscriptionRowModel {
+  SubscriptionPoint? toPoint() {
+    final at = _instant(recordedAt);
+    if (at == null) return null;
+    return SubscriptionPoint(
+      recordedAt: at,
+      qib: qib,
+      nii: nii,
+      retail: retail,
+      total: total,
+    );
+  }
+}
+
+String? _text(Object? value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+String? _webUrl(String? value) {
+  final uri = Uri.tryParse(value?.trim() ?? '');
+  return uri != null &&
+          (uri.scheme == 'https' || uri.scheme == 'http') &&
+          uri.host.isNotEmpty
+      ? uri.toString()
+      : null;
+}
+
+DateTime? _instant(String? value) =>
+    value == null ? null : DateTime.tryParse(value)?.toUtc();
+
+/// Hand-written content wins over scraped, field by field.
+IpoDetails _details(Map<String, dynamic> scraped, Map<String, dynamic> manual) {
+  List<String> list(String key) {
+    final own = readStringList(manual[key]);
+    return own.isNotEmpty ? own : readStringList(scraped[key]);
+  }
+
+  String? text(String key) => _text(manual[key]) ?? _text(scraped[key]);
+
+  return IpoDetails(
+    about: text('about'),
+    sector: text('sector'),
+    promoters: text('promoters'),
+    exchanges: readStringList(scraped['exchanges']),
+    strengths: list('strengths'),
+    risks: list('risks'),
+    issueSplit: _split(scraped['issue_split']),
+    financials: _financials(scraped['financials']),
+    issueType: _text(scraped['issue_type']),
+  );
+}
+
+IssueSplit? _split(Object? raw) {
+  if (raw is! Map<String, dynamic>) return null;
+  final split = IssueSplit(
+    freshCrore: readDouble(raw['fresh_cr']),
+    ofsCrore: readDouble(raw['ofs_cr']),
+    freshShares: readDouble(raw['fresh_shares']),
+    ofsShares: readDouble(raw['ofs_shares']),
+  );
+  return split.isEmpty ? null : split;
+}
+
+Financials? _financials(Object? raw) {
+  if (raw is! Map<String, dynamic>) return null;
+  final periods = readStringList(raw['periods']);
+  final rows = raw['rows'];
+  if (periods.isEmpty || rows is! Map<String, dynamic>) return null;
+  final parsed = <String, List<double?>>{};
+  for (final MapEntry(:key, :value) in rows.entries) {
+    if (value is! List<Object?>) continue;
+    // Padded to the period count, so a short row can never put a figure
+    // under the wrong year.
+    final series = [
+      for (var i = 0; i < periods.length; i++)
+        i < value.length ? readDouble(value[i]) : null,
+    ];
+    if (series.any((v) => v != null)) parsed[key] = series;
+  }
+  if (parsed.isEmpty) return null;
+  return Financials(periods: periods, rows: parsed, unit: _text(raw['unit']));
+}

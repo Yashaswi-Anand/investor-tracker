@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,7 +10,10 @@ import '../../config/env.dart';
 import '../../features/app_config/presentation/pages/status_pages.dart';
 import '../../features/app_config/presentation/providers/app_config_providers.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/ipo/presentation/pages/ipo_detail_page.dart';
+import '../../features/ipo/presentation/pages/ipo_list_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../l10n/gen/app_localizations.dart';
 import 'route_paths.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -29,19 +32,50 @@ final routerProvider = Provider<GoRouter>((ref) {
           .read(configOrFallbackProvider)
           .flag('show_onboarding', orElse: true);
       final atOnboarding = state.matchedLocation == RoutePaths.onboarding;
+      // Onboarding only interrupts a launch from the home screen. A link to
+      // an IPO opens that IPO — the reader came for it, not for slides.
+      final atHome = state.matchedLocation == RoutePaths.home;
       final needed = enabled && !seen;
-      if (needed && !atOnboarding) return RoutePaths.onboarding;
+      if (needed && atHome) return RoutePaths.onboarding;
       if (!needed && atOnboarding) return RoutePaths.home;
       return null;
     },
     routes: [
       GoRoute(
-        path: RoutePaths.home,
-        builder: (context, state) => const HomePage(),
-      ),
-      GoRoute(
         path: RoutePaths.onboarding,
         builder: (context, state) => const OnboardingPage(),
+      ),
+      // The two tabs keep their own stacks and scroll positions.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => _TabScaffold(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.home,
+                builder: (context, state) => const HomePage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.ipos,
+                builder: (context, state) => const IpoListPage(),
+                routes: [
+                  // Over the tabs, full screen: a detail is a destination
+                  // of its own, reached from home, the list or a link.
+                  GoRoute(
+                    path: ':slug',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) =>
+                        IpoDetailPage(slug: state.pathParameters['slug']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     ],
     errorBuilder: (context, state) => NotFoundPage(
@@ -67,3 +101,35 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(router.dispose);
   return router;
 });
+
+class _TabScaffold extends StatelessWidget {
+  const _TabScaffold({required this.shell});
+
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        // Tapping the tab you are on returns it to its first screen.
+        onDestinationSelected: (index) =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: l10n.navHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.view_list_outlined),
+            selectedIcon: const Icon(Icons.view_list_rounded),
+            label: l10n.navIpos,
+          ),
+        ],
+      ),
+    );
+  }
+}

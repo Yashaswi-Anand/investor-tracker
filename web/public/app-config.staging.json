@@ -48,6 +48,8 @@
   ],
   "feature_flags": {
     "show_banners": true,
+    "show_market_summary": true,
+    "show_live_ipos": true,
     "show_quick_links": true,
     "show_onboarding": true,
     "maintenance": false
@@ -64,6 +66,14 @@
     {
       "id": "banners",
       "flag": "show_banners"
+    },
+    {
+      "id": "market_summary",
+      "flag": "show_market_summary"
+    },
+    {
+      "id": "live_ipos",
+      "flag": "show_live_ipos"
     },
     {
       "id": "quick_links",

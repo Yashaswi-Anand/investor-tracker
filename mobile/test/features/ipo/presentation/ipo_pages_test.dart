@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:investor/core/router/app_router.dart';
+import 'package:investor/features/app_config/domain/entities/app_config.dart';
+import 'package:investor/features/ipo/domain/entities/ipo.dart';
+import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
+import 'package:investor/features/ipo/presentation/pages/ipo_list_page.dart';
+import 'package:investor/features/ipo/presentation/widgets/ipo_card.dart';
+
+import '../../../helpers/ipo_fixtures.dart';
+import '../../../helpers/test_app.dart';
+
+final now = DateTime.utc(2026, 11, 8, 6);
+
+FakeIpoRepository repo({bool fromCache = false}) => FakeIpoRepository(
+  ipos: [openMainboard(), upcomingSme(), listedIpo()],
+  fromCache: fromCache,
+  gmpHistory: {
+    'alpha-tech': [
+      GmpPoint(gmp: 20, recordedAt: DateTime.utc(2026, 11, 6, 6)),
+      GmpPoint(gmp: 24, recordedAt: DateTime.utc(2026, 11, 7, 6)),
+      GmpPoint(gmp: 30, recordedAt: DateTime.utc(2026, 11, 8, 6)),
+    ],
+  },
+  snapshots: [
+    GmpSnapshot(
+      slug: 'alpha-tech',
+      gmp: 24,
+      recordedAt: DateTime.utc(2026, 11, 7, 6),
+    ),
+    GmpSnapshot(
+      slug: 'alpha-tech',
+      gmp: 30,
+      recordedAt: DateTime.utc(2026, 11, 8, 6),
+    ),
+  ],
+);
+
+Future<void> go(WidgetTester tester, String location) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  container.read(routerProvider).go(location);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  // Tall enough that all three cards are built, and wide enough for the
+  // chip rows: the test font draws every glyph as a wide box.
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view
+      ..physicalSize = const Size(2400, 4200)
+      ..devicePixelRatio = 3;
+  });
+  tearDown(() {
+    TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
+      ..resetPhysicalSize()
+      ..resetDevicePixelRatio();
+  });
+
+  testWidgets('home shows the live summary and the live list', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    expect(find.text('Open now'), findsOneWidget);
+    expect(find.text('Next: Beta Foods'), findsOneWidget);
+    expect(find.text('Top GMP'), findsOneWidget);
+    expect(find.byType(IpoCard), findsWidgets);
+  });
+
+  testWidgets('the IPO tab filters by status and board', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await tester.tap(find.text('IPOs').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoListPage), findsOneWidget);
+    expect(find.byType(IpoCard), findsNWidgets(3));
+
+    await tester.tap(find.text('SME 1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsOneWidget);
+    expect(find.text('Beta Foods'), findsOneWidget);
+
+    await tester.tap(find.text('All boards 3'));
+    await tester.pumpAndSettle();
+    // The status row scrolls sideways; Listed is its last chip.
+    await tester.dragUntilVisible(
+      find.text('Listed 1'),
+      find.text('All 3'),
+      const Offset(-200, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Listed 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gamma Steel'), findsOneWidget);
+    expect(find.text('Alpha Tech'), findsNothing);
+  });
+
+  testWidgets('search narrows the list and can be cleared', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    await tester.enterText(find.byType(TextField), 'gamma');
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('No IPOs match these filters.'), findsOneWidget);
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsNWidgets(3));
+  });
+
+  testWidgets('the list says when it is the saved copy', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(fromCache: true),
+    );
+    await go(tester, '/ipo');
+    expect(
+      find.textContaining('Offline. Showing the list saved'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a card opens the detail with every section', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    await tester.tap(find.text('Alpha Tech'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(IpoDetailPage), findsOneWidget);
+    expect(find.text('Alpha Tech Limited IPO'), findsOneWidget);
+    expect(find.text('₹285 – ₹300'), findsWidgets);
+    expect(find.text('₹330'), findsOneWidget); // estimated listing
+    expect(find.textContaining('2 days left'), findsWidgets);
+    expect(find.text('Timetable'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('GMP history'), 300);
+    expect(find.bySemanticsLabel(RegExp('GMP chart, 3 days')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Subscription'), 300);
+    expect(find.text('2.10x'), findsOneWidget);
+  });
+
+  testWidgets('a link to an IPO opens it directly, past onboarding', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      onboardingSeen: false,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo/beta-foods');
+    expect(find.text('Beta Foods Limited IPO'), findsOneWidget);
+    // SME: two lots, so ₹2,25,600 and the note that says why.
+    expect(find.text('₹2,25,600'), findsWidgets);
+    expect(find.text('2 lots · 2,400 shares'), findsWidgets);
+  });
+
+  testWidgets('an unknown IPO says so and offers the website', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo/no-such-issue');
+    expect(find.text("This IPO isn't in our list."), findsOneWidget);
+    expect(find.text('Open in browser'), findsOneWidget);
+  });
+
+  testWidgets('offline with nothing saved offers a retry', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: FakeIpoRepository(fail: true),
+    );
+    await go(tester, '/ipo');
+    expect(
+      find.text('No connection. Check your internet and try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Try again'), findsOneWidget);
+  });
+}

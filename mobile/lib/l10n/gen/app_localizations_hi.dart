@@ -132,4 +132,322 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get logoLabel => 'Investor लोगो';
+
+  @override
+  String get navHome => 'होम';
+
+  @override
+  String get navIpos => 'IPO';
+
+  @override
+  String get iposTitle => 'IPO';
+
+  @override
+  String get searchHint => 'नाम, सिंबल या प्राइस खोजें';
+
+  @override
+  String get filterAll => 'सभी';
+
+  @override
+  String get statusOpen => 'खुला';
+
+  @override
+  String get statusUpcoming => 'आने वाला';
+
+  @override
+  String get statusAllotment => 'अलॉटमेंट';
+
+  @override
+  String get statusClosed => 'बंद';
+
+  @override
+  String get statusListed => 'लिस्टेड';
+
+  @override
+  String get boardAll => 'सभी बोर्ड';
+
+  @override
+  String get boardMainboard => 'मेनबोर्ड';
+
+  @override
+  String get boardSme => 'SME';
+
+  @override
+  String get sortLabel => 'क्रम';
+
+  @override
+  String get sortLive => 'लाइव इश्यू पहले';
+
+  @override
+  String get sortGmp => 'GMP (ज़्यादा से कम)';
+
+  @override
+  String get sortGmpPercent => 'GMP % (ज़्यादा से कम)';
+
+  @override
+  String get sortSubscription => 'सब्सक्रिप्शन (ज़्यादा से कम)';
+
+  @override
+  String get noMatches => 'इन फ़िल्टर से कोई IPO नहीं मिला।';
+
+  @override
+  String get clearFilters => 'फ़िल्टर हटाएँ';
+
+  @override
+  String get emptyList => 'अभी दिखाने को कोई IPO नहीं है।';
+
+  @override
+  String offlineList(String time) {
+    return 'ऑफ़लाइन। $time की सेव की हुई सूची दिख रही है।';
+  }
+
+  @override
+  String get opensToday => 'आज खुलेगा';
+
+  @override
+  String get opensTomorrow => 'कल खुलेगा';
+
+  @override
+  String opensInDays(int count) {
+    return '$count दिन में खुलेगा';
+  }
+
+  @override
+  String get lastDay => 'आखिरी दिन';
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन बाकी',
+      one: '1 दिन बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listsToday => 'आज लिस्टिंग';
+
+  @override
+  String get listsTomorrow => 'कल लिस्टिंग';
+
+  @override
+  String listsInDays(int count) {
+    return '$count दिन में लिस्टिंग';
+  }
+
+  @override
+  String get labelGmp => 'GMP';
+
+  @override
+  String get labelPriceBand => 'प्राइस बैंड';
+
+  @override
+  String get labelIssueSize => 'इश्यू साइज़';
+
+  @override
+  String get labelLotSize => 'लॉट साइज़';
+
+  @override
+  String get labelMinInvestment => 'न्यूनतम निवेश';
+
+  @override
+  String get labelEstListing => 'अनुमानित लिस्टिंग';
+
+  @override
+  String get labelListedAt => 'लिस्टिंग प्राइस';
+
+  @override
+  String get labelFaceValue => 'फेस वैल्यू';
+
+  @override
+  String get labelRegistrar => 'रजिस्ट्रार';
+
+  @override
+  String get labelListingAt => 'लिस्टिंग';
+
+  @override
+  String get labelFreshIssue => 'फ्रेश इश्यू';
+
+  @override
+  String get labelOfferForSale => 'ऑफ़र फ़ॉर सेल';
+
+  @override
+  String get labelIssueType => 'इश्यू टाइप';
+
+  @override
+  String get labelSector => 'सेक्टर';
+
+  @override
+  String get labelPromoters => 'प्रमोटर';
+
+  @override
+  String shareCount(String count) {
+    return '$count शेयर';
+  }
+
+  @override
+  String minLotsNote(int lots, String shares) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lots,
+      locale: localeName,
+      other: '$lots लॉट',
+      one: '1 लॉट',
+    );
+    return '$_temp0 · $shares शेयर';
+  }
+
+  @override
+  String get sectionIssueDetails => 'इश्यू की जानकारी';
+
+  @override
+  String get sectionTimetable => 'समय-सारणी';
+
+  @override
+  String get sectionGmpHistory => 'GMP इतिहास';
+
+  @override
+  String get sectionSubscription => 'सब्सक्रिप्शन';
+
+  @override
+  String get sectionFinancials => 'वित्तीय आँकड़े';
+
+  @override
+  String sectionAbout(String name) {
+    return '$name के बारे में';
+  }
+
+  @override
+  String get sectionStrengths => 'मज़बूत पक्ष';
+
+  @override
+  String get sectionRisks => 'जोखिम';
+
+  @override
+  String get sectionLeadManagers => 'लीड मैनेजर';
+
+  @override
+  String get stepOpen => 'खुलना';
+
+  @override
+  String get stepClose => 'बंद';
+
+  @override
+  String get stepAllotment => 'अलॉटमेंट';
+
+  @override
+  String get stepRefunds => 'रिफ़ंड';
+
+  @override
+  String get stepDemat => 'डीमैट क्रेडिट';
+
+  @override
+  String get stepListing => 'लिस्टिंग';
+
+  @override
+  String get datesTba => 'तारीखें अभी घोषित नहीं हुई हैं।';
+
+  @override
+  String get gmpEmpty => 'अभी कोई GMP दर्ज नहीं है।';
+
+  @override
+  String get gmpDisclaimer =>
+      'GMP अनौपचारिक है और सिर्फ़ संकेत देता है। यह लिस्टिंग प्राइस की गारंटी नहीं है।';
+
+  @override
+  String gmpChartLabel(int count, String first, String last) {
+    return 'GMP चार्ट, $count दिन। पहला ₹$first, ताज़ा ₹$last।';
+  }
+
+  @override
+  String gmpUpdated(String time) {
+    return '$time पर अपडेट';
+  }
+
+  @override
+  String gmpSinceYesterday(String delta) {
+    return 'कल से $delta';
+  }
+
+  @override
+  String get subscriptionEmpty =>
+      'बोली शुरू होने पर सब्सक्रिप्शन के आँकड़े दिखेंगे।';
+
+  @override
+  String get catQib => 'QIB';
+
+  @override
+  String get catNii => 'NII / HNI';
+
+  @override
+  String get catRetail => 'रिटेल';
+
+  @override
+  String get catEmployee => 'कर्मचारी';
+
+  @override
+  String get catTotal => 'कुल';
+
+  @override
+  String get finRevenue => 'राजस्व';
+
+  @override
+  String get finProfit => 'मुनाफ़ा';
+
+  @override
+  String get finAssets => 'संपत्ति';
+
+  @override
+  String get finNetWorth => 'नेट वर्थ';
+
+  @override
+  String get finEbitda => 'EBITDA';
+
+  @override
+  String get finBorrowing => 'उधार';
+
+  @override
+  String get finUnit => 'आँकड़े ₹ करोड़ में';
+
+  @override
+  String get actionShare => 'शेयर करें';
+
+  @override
+  String get actionCheckAllotment => 'अलॉटमेंट देखें';
+
+  @override
+  String get actionRegistrar => 'रजिस्ट्रार वेबसाइट';
+
+  @override
+  String get seeAll => 'सभी देखें';
+
+  @override
+  String get homeOpenNow => 'अभी खुले';
+
+  @override
+  String get homeUpcoming => 'आने वाले';
+
+  @override
+  String get homeNoneOpen => 'आज कोई इश्यू खुला नहीं';
+
+  @override
+  String get homeNoneUpcoming => 'अभी कुछ घोषित नहीं';
+
+  @override
+  String homeNext(String name) {
+    return 'अगला: $name';
+  }
+
+  @override
+  String get homeTopGmp => 'टॉप GMP';
+
+  @override
+  String get homeLiveTitle => 'लाइव और आने वाले';
+
+  @override
+  String get ipoNotFound => 'यह IPO हमारी सूची में नहीं है।';
+
+  @override
+  String get loading => 'लोड हो रहा है';
 }

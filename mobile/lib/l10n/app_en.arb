@@ -1,8 +1,9 @@
 {
   "@@locale": "en",
   "appTitle": "Investor",
-  "@appTitle": { "description": "App name, shown where the server has not set one." },
-
+  "@appTitle": {
+    "description": "App name, shown where the server has not set one."
+  },
   "retry": "Try again",
   "close": "Close",
   "later": "Later",
@@ -11,23 +12,23 @@
   "getStarted": "Get started",
   "goHome": "Go to home",
   "openInBrowser": "Open in browser",
-
   "maintenanceTitle": "Back shortly",
   "maintenanceMessage": "We're updating Investor. Please check again in a few minutes.",
-
   "forceUpdateTitle": "Update required",
   "forceUpdateMessage": "This version is no longer supported. Update to keep tracking IPOs.",
   "updateNow": "Update now",
-
   "softUpdateTitle": "Update available",
   "softUpdateMessage": "Version {version} is ready, with fixes and improvements.",
   "@softUpdateMessage": {
-    "placeholders": { "version": { "type": "String", "example": "1.2.0" } }
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.2.0"
+      }
+    }
   },
-
   "notFoundTitle": "Page not found",
   "notFoundMessage": "This link doesn't open anything in the app.",
-
   "homeGreeting": "IPOs today",
   "quickLinksTitle": "Explore",
   "quickLinkIpos": "All IPOs",
@@ -36,27 +37,209 @@
   "quickLinkAllotmentHint": "Check your PAN's status",
   "quickLinkNews": "News",
   "quickLinkNewsHint": "Filings and listings",
-
   "staleConfig": "Showing saved content. Pull down to refresh.",
-
   "errorNetwork": "No connection. Check your internet and try again.",
   "errorServer": "The server didn't respond properly. Try again shortly.",
   "errorGeneric": "Something went wrong. Try again.",
-
   "onboardingTitle1": "Every IPO, one place",
   "onboardingBody1": "Mainboard and SME issues with dates, price bands and lot sizes.",
   "onboardingTitle2": "GMP and subscription",
   "onboardingBody2": "Grey market premium and live subscription, updated through the day.",
   "onboardingTitle3": "Allotment in one tap",
   "onboardingBody3": "Save your PANs once and check every allotment from the app.",
-
   "bannerLabel": "{title}. Banner {index} of {count}.",
   "@bannerLabel": {
     "placeholders": {
-      "title": { "type": "String" },
-      "index": { "type": "int" },
-      "count": { "type": "int" }
+      "title": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logoLabel": "Investor logo"
+  "logoLabel": "Investor logo",
+  "navHome": "Home",
+  "navIpos": "IPOs",
+  "iposTitle": "IPOs",
+  "searchHint": "Search name, symbol or price",
+  "filterAll": "All",
+  "statusOpen": "Open",
+  "statusUpcoming": "Upcoming",
+  "statusAllotment": "Allotment",
+  "statusClosed": "Closed",
+  "statusListed": "Listed",
+  "boardAll": "All boards",
+  "boardMainboard": "Mainboard",
+  "boardSme": "SME",
+  "sortLabel": "Sort",
+  "sortLive": "Live issues first",
+  "sortGmp": "GMP (high to low)",
+  "sortGmpPercent": "GMP % (high to low)",
+  "sortSubscription": "Subscription (high to low)",
+  "noMatches": "No IPOs match these filters.",
+  "clearFilters": "Clear filters",
+  "emptyList": "No IPOs to show yet.",
+  "offlineList": "Offline. Showing the list saved {time}.",
+  "@offlineList": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "opensToday": "Opens today",
+  "opensTomorrow": "Opens tomorrow",
+  "opensInDays": "Opens in {count} days",
+  "@opensInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastDay": "Last day",
+  "daysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listsToday": "Lists today",
+  "listsTomorrow": "Lists tomorrow",
+  "listsInDays": "Lists in {count} days",
+  "@listsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelGmp": "GMP",
+  "labelPriceBand": "Price band",
+  "labelIssueSize": "Issue size",
+  "labelLotSize": "Lot size",
+  "labelMinInvestment": "Min investment",
+  "labelEstListing": "Est. listing",
+  "labelListedAt": "Listed at",
+  "labelFaceValue": "Face value",
+  "labelRegistrar": "Registrar",
+  "labelListingAt": "Listing at",
+  "labelFreshIssue": "Fresh issue",
+  "labelOfferForSale": "Offer for sale",
+  "labelIssueType": "Issue type",
+  "labelSector": "Sector",
+  "labelPromoters": "Promoters",
+  "shareCount": "{count} shares",
+  "@shareCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minLotsNote": "{lots, plural, =1{1 lot} other{{lots} lots}} · {shares} shares",
+  "@minLotsNote": {
+    "placeholders": {
+      "lots": {
+        "type": "int"
+      },
+      "shares": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionIssueDetails": "Issue details",
+  "sectionTimetable": "Timetable",
+  "sectionGmpHistory": "GMP history",
+  "sectionSubscription": "Subscription",
+  "sectionFinancials": "Financials",
+  "sectionAbout": "About {name}",
+  "@sectionAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionStrengths": "Strengths",
+  "sectionRisks": "Risks",
+  "sectionLeadManagers": "Lead managers",
+  "stepOpen": "Open",
+  "stepClose": "Close",
+  "stepAllotment": "Allotment",
+  "stepRefunds": "Refunds",
+  "stepDemat": "Demat credit",
+  "stepListing": "Listing",
+  "datesTba": "Dates not announced yet.",
+  "gmpEmpty": "No GMP recorded yet.",
+  "gmpDisclaimer": "GMP is unofficial and only indicative. It does not guarantee the listing price.",
+  "gmpChartLabel": "GMP chart, {count} days. First ₹{first}, latest ₹{last}.",
+  "@gmpChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "gmpUpdated": "Updated {time}",
+  "@gmpUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gmpSinceYesterday": "{delta} since yesterday",
+  "@gmpSinceYesterday": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionEmpty": "Subscription figures appear once bidding opens.",
+  "catQib": "QIB",
+  "catNii": "NII / HNI",
+  "catRetail": "Retail",
+  "catEmployee": "Employee",
+  "catTotal": "Total",
+  "finRevenue": "Revenue",
+  "finProfit": "Profit",
+  "finAssets": "Assets",
+  "finNetWorth": "Net worth",
+  "finEbitda": "EBITDA",
+  "finBorrowing": "Borrowings",
+  "finUnit": "Figures in ₹ crore",
+  "actionShare": "Share",
+  "actionCheckAllotment": "Check allotment",
+  "actionRegistrar": "Registrar website",
+  "seeAll": "See all",
+  "homeOpenNow": "Open now",
+  "homeUpcoming": "Upcoming",
+  "homeNoneOpen": "No issue open today",
+  "homeNoneUpcoming": "Nothing announced yet",
+  "homeNext": "Next: {name}",
+  "@homeNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTopGmp": "Top GMP",
+  "homeLiveTitle": "Live and upcoming",
+  "ipoNotFound": "This IPO isn't in our list.",
+  "loading": "Loading"
 }

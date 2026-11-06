@@ -12,6 +12,10 @@ abstract final class StorageKeys {
 
   static const String onboardingSeen = 'onboarding.seen';
 
+  /// Last IPO list fetched (raw rows, without details), and when.
+  static const String cachedIpos = 'ipos.cached.json';
+  static const String cachedIposAt = 'ipos.cached.at';
+
   /// Ids of announcements already shown once.
   static const String dismissedAnnouncements = 'announcements.dismissed';
 

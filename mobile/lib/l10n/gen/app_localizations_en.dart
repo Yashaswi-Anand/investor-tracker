@@ -132,4 +132,322 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoLabel => 'Investor logo';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navIpos => 'IPOs';
+
+  @override
+  String get iposTitle => 'IPOs';
+
+  @override
+  String get searchHint => 'Search name, symbol or price';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusUpcoming => 'Upcoming';
+
+  @override
+  String get statusAllotment => 'Allotment';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String get statusListed => 'Listed';
+
+  @override
+  String get boardAll => 'All boards';
+
+  @override
+  String get boardMainboard => 'Mainboard';
+
+  @override
+  String get boardSme => 'SME';
+
+  @override
+  String get sortLabel => 'Sort';
+
+  @override
+  String get sortLive => 'Live issues first';
+
+  @override
+  String get sortGmp => 'GMP (high to low)';
+
+  @override
+  String get sortGmpPercent => 'GMP % (high to low)';
+
+  @override
+  String get sortSubscription => 'Subscription (high to low)';
+
+  @override
+  String get noMatches => 'No IPOs match these filters.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get emptyList => 'No IPOs to show yet.';
+
+  @override
+  String offlineList(String time) {
+    return 'Offline. Showing the list saved $time.';
+  }
+
+  @override
+  String get opensToday => 'Opens today';
+
+  @override
+  String get opensTomorrow => 'Opens tomorrow';
+
+  @override
+  String opensInDays(int count) {
+    return 'Opens in $count days';
+  }
+
+  @override
+  String get lastDay => 'Last day';
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listsToday => 'Lists today';
+
+  @override
+  String get listsTomorrow => 'Lists tomorrow';
+
+  @override
+  String listsInDays(int count) {
+    return 'Lists in $count days';
+  }
+
+  @override
+  String get labelGmp => 'GMP';
+
+  @override
+  String get labelPriceBand => 'Price band';
+
+  @override
+  String get labelIssueSize => 'Issue size';
+
+  @override
+  String get labelLotSize => 'Lot size';
+
+  @override
+  String get labelMinInvestment => 'Min investment';
+
+  @override
+  String get labelEstListing => 'Est. listing';
+
+  @override
+  String get labelListedAt => 'Listed at';
+
+  @override
+  String get labelFaceValue => 'Face value';
+
+  @override
+  String get labelRegistrar => 'Registrar';
+
+  @override
+  String get labelListingAt => 'Listing at';
+
+  @override
+  String get labelFreshIssue => 'Fresh issue';
+
+  @override
+  String get labelOfferForSale => 'Offer for sale';
+
+  @override
+  String get labelIssueType => 'Issue type';
+
+  @override
+  String get labelSector => 'Sector';
+
+  @override
+  String get labelPromoters => 'Promoters';
+
+  @override
+  String shareCount(String count) {
+    return '$count shares';
+  }
+
+  @override
+  String minLotsNote(int lots, String shares) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lots,
+      locale: localeName,
+      other: '$lots lots',
+      one: '1 lot',
+    );
+    return '$_temp0 · $shares shares';
+  }
+
+  @override
+  String get sectionIssueDetails => 'Issue details';
+
+  @override
+  String get sectionTimetable => 'Timetable';
+
+  @override
+  String get sectionGmpHistory => 'GMP history';
+
+  @override
+  String get sectionSubscription => 'Subscription';
+
+  @override
+  String get sectionFinancials => 'Financials';
+
+  @override
+  String sectionAbout(String name) {
+    return 'About $name';
+  }
+
+  @override
+  String get sectionStrengths => 'Strengths';
+
+  @override
+  String get sectionRisks => 'Risks';
+
+  @override
+  String get sectionLeadManagers => 'Lead managers';
+
+  @override
+  String get stepOpen => 'Open';
+
+  @override
+  String get stepClose => 'Close';
+
+  @override
+  String get stepAllotment => 'Allotment';
+
+  @override
+  String get stepRefunds => 'Refunds';
+
+  @override
+  String get stepDemat => 'Demat credit';
+
+  @override
+  String get stepListing => 'Listing';
+
+  @override
+  String get datesTba => 'Dates not announced yet.';
+
+  @override
+  String get gmpEmpty => 'No GMP recorded yet.';
+
+  @override
+  String get gmpDisclaimer =>
+      'GMP is unofficial and only indicative. It does not guarantee the listing price.';
+
+  @override
+  String gmpChartLabel(int count, String first, String last) {
+    return 'GMP chart, $count days. First ₹$first, latest ₹$last.';
+  }
+
+  @override
+  String gmpUpdated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String gmpSinceYesterday(String delta) {
+    return '$delta since yesterday';
+  }
+
+  @override
+  String get subscriptionEmpty =>
+      'Subscription figures appear once bidding opens.';
+
+  @override
+  String get catQib => 'QIB';
+
+  @override
+  String get catNii => 'NII / HNI';
+
+  @override
+  String get catRetail => 'Retail';
+
+  @override
+  String get catEmployee => 'Employee';
+
+  @override
+  String get catTotal => 'Total';
+
+  @override
+  String get finRevenue => 'Revenue';
+
+  @override
+  String get finProfit => 'Profit';
+
+  @override
+  String get finAssets => 'Assets';
+
+  @override
+  String get finNetWorth => 'Net worth';
+
+  @override
+  String get finEbitda => 'EBITDA';
+
+  @override
+  String get finBorrowing => 'Borrowings';
+
+  @override
+  String get finUnit => 'Figures in ₹ crore';
+
+  @override
+  String get actionShare => 'Share';
+
+  @override
+  String get actionCheckAllotment => 'Check allotment';
+
+  @override
+  String get actionRegistrar => 'Registrar website';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get homeOpenNow => 'Open now';
+
+  @override
+  String get homeUpcoming => 'Upcoming';
+
+  @override
+  String get homeNoneOpen => 'No issue open today';
+
+  @override
+  String get homeNoneUpcoming => 'Nothing announced yet';
+
+  @override
+  String homeNext(String name) {
+    return 'Next: $name';
+  }
+
+  @override
+  String get homeTopGmp => 'Top GMP';
+
+  @override
+  String get homeLiveTitle => 'Live and upcoming';
+
+  @override
+  String get ipoNotFound => 'This IPO isn\'t in our list.';
+
+  @override
+  String get loading => 'Loading';
 }

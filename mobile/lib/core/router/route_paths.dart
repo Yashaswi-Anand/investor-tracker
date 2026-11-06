@@ -1,15 +1,20 @@
 /// Paths the app draws itself.
 ///
-/// They mirror the website's paths on purpose: a banner or notification
-/// can carry the same link for both, and a path the app has no screen for
-/// yet opens on the website instead of failing.
+/// They mirror the website's paths on purpose: a banner, notification or
+/// shared link carries the same URL for both, and a path the app has no
+/// screen for yet opens on the website instead of failing.
 abstract final class RoutePaths {
   static const String home = '/';
   static const String onboarding = '/onboarding';
+  static const String ipos = '/ipo';
+
+  static String ipoDetail(String slug) => '/ipo/${Uri.encodeComponent(slug)}';
 
   static final List<RegExp> _native = [
     RegExp(r'^/$'),
     RegExp(r'^/onboarding$'),
+    RegExp(r'^/ipo$'),
+    RegExp(r'^/ipo/[^/]+$'),
   ];
 
   /// Whether this build has a screen for [path].

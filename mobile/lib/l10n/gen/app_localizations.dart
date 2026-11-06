@@ -325,6 +325,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Investor logo'**
   String get logoLabel;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navIpos.
+  ///
+  /// In en, this message translates to:
+  /// **'IPOs'**
+  String get navIpos;
+
+  /// No description provided for @iposTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IPOs'**
+  String get iposTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, symbol or price'**
+  String get searchHint;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// No description provided for @statusUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get statusUpcoming;
+
+  /// No description provided for @statusAllotment.
+  ///
+  /// In en, this message translates to:
+  /// **'Allotment'**
+  String get statusAllotment;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
+
+  /// No description provided for @statusListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed'**
+  String get statusListed;
+
+  /// No description provided for @boardAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All boards'**
+  String get boardAll;
+
+  /// No description provided for @boardMainboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Mainboard'**
+  String get boardMainboard;
+
+  /// No description provided for @boardSme.
+  ///
+  /// In en, this message translates to:
+  /// **'SME'**
+  String get boardSme;
+
+  /// No description provided for @sortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortLabel;
+
+  /// No description provided for @sortLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live issues first'**
+  String get sortLive;
+
+  /// No description provided for @sortGmp.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP (high to low)'**
+  String get sortGmp;
+
+  /// No description provided for @sortGmpPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP % (high to low)'**
+  String get sortGmpPercent;
+
+  /// No description provided for @sortSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription (high to low)'**
+  String get sortSubscription;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No IPOs match these filters.'**
+  String get noMatches;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @emptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'No IPOs to show yet.'**
+  String get emptyList;
+
+  /// No description provided for @offlineList.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Showing the list saved {time}.'**
+  String offlineList(String time);
+
+  /// No description provided for @opensToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens today'**
+  String get opensToday;
+
+  /// No description provided for @opensTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens tomorrow'**
+  String get opensTomorrow;
+
+  /// No description provided for @opensInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in {count} days'**
+  String opensInDays(int count);
+
+  /// No description provided for @lastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get lastDay;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String daysLeft(int count);
+
+  /// No description provided for @listsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists today'**
+  String get listsToday;
+
+  /// No description provided for @listsTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists tomorrow'**
+  String get listsTomorrow;
+
+  /// No description provided for @listsInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists in {count} days'**
+  String listsInDays(int count);
+
+  /// No description provided for @labelGmp.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP'**
+  String get labelGmp;
+
+  /// No description provided for @labelPriceBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Price band'**
+  String get labelPriceBand;
+
+  /// No description provided for @labelIssueSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue size'**
+  String get labelIssueSize;
+
+  /// No description provided for @labelLotSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot size'**
+  String get labelLotSize;
+
+  /// No description provided for @labelMinInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Min investment'**
+  String get labelMinInvestment;
+
+  /// No description provided for @labelEstListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. listing'**
+  String get labelEstListing;
+
+  /// No description provided for @labelListedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed at'**
+  String get labelListedAt;
+
+  /// No description provided for @labelFaceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Face value'**
+  String get labelFaceValue;
+
+  /// No description provided for @labelRegistrar.
+  ///
+  /// In en, this message translates to:
+  /// **'Registrar'**
+  String get labelRegistrar;
+
+  /// No description provided for @labelListingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing at'**
+  String get labelListingAt;
+
+  /// No description provided for @labelFreshIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh issue'**
+  String get labelFreshIssue;
+
+  /// No description provided for @labelOfferForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer for sale'**
+  String get labelOfferForSale;
+
+  /// No description provided for @labelIssueType.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue type'**
+  String get labelIssueType;
+
+  /// No description provided for @labelSector.
+  ///
+  /// In en, this message translates to:
+  /// **'Sector'**
+  String get labelSector;
+
+  /// No description provided for @labelPromoters.
+  ///
+  /// In en, this message translates to:
+  /// **'Promoters'**
+  String get labelPromoters;
+
+  /// No description provided for @shareCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shares'**
+  String shareCount(String count);
+
+  /// No description provided for @minLotsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{lots, plural, =1{1 lot} other{{lots} lots}} · {shares} shares'**
+  String minLotsNote(int lots, String shares);
+
+  /// No description provided for @sectionIssueDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue details'**
+  String get sectionIssueDetails;
+
+  /// No description provided for @sectionTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get sectionTimetable;
+
+  /// No description provided for @sectionGmpHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP history'**
+  String get sectionGmpHistory;
+
+  /// No description provided for @sectionSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get sectionSubscription;
+
+  /// No description provided for @sectionFinancials.
+  ///
+  /// In en, this message translates to:
+  /// **'Financials'**
+  String get sectionFinancials;
+
+  /// No description provided for @sectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About {name}'**
+  String sectionAbout(String name);
+
+  /// No description provided for @sectionStrengths.
+  ///
+  /// In en, this message translates to:
+  /// **'Strengths'**
+  String get sectionStrengths;
+
+  /// No description provided for @sectionRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Risks'**
+  String get sectionRisks;
+
+  /// No description provided for @sectionLeadManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead managers'**
+  String get sectionLeadManagers;
+
+  /// No description provided for @stepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get stepOpen;
+
+  /// No description provided for @stepClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get stepClose;
+
+  /// No description provided for @stepAllotment.
+  ///
+  /// In en, this message translates to:
+  /// **'Allotment'**
+  String get stepAllotment;
+
+  /// No description provided for @stepRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get stepRefunds;
+
+  /// No description provided for @stepDemat.
+  ///
+  /// In en, this message translates to:
+  /// **'Demat credit'**
+  String get stepDemat;
+
+  /// No description provided for @stepListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing'**
+  String get stepListing;
+
+  /// No description provided for @datesTba.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates not announced yet.'**
+  String get datesTba;
+
+  /// No description provided for @gmpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No GMP recorded yet.'**
+  String get gmpEmpty;
+
+  /// No description provided for @gmpDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP is unofficial and only indicative. It does not guarantee the listing price.'**
+  String get gmpDisclaimer;
+
+  /// No description provided for @gmpChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP chart, {count} days. First ₹{first}, latest ₹{last}.'**
+  String gmpChartLabel(int count, String first, String last);
+
+  /// No description provided for @gmpUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String gmpUpdated(String time);
+
+  /// No description provided for @gmpSinceYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} since yesterday'**
+  String gmpSinceYesterday(String delta);
+
+  /// No description provided for @subscriptionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription figures appear once bidding opens.'**
+  String get subscriptionEmpty;
+
+  /// No description provided for @catQib.
+  ///
+  /// In en, this message translates to:
+  /// **'QIB'**
+  String get catQib;
+
+  /// No description provided for @catNii.
+  ///
+  /// In en, this message translates to:
+  /// **'NII / HNI'**
+  String get catNii;
+
+  /// No description provided for @catRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get catRetail;
+
+  /// No description provided for @catEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get catEmployee;
+
+  /// No description provided for @catTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get catTotal;
+
+  /// No description provided for @finRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get finRevenue;
+
+  /// No description provided for @finProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get finProfit;
+
+  /// No description provided for @finAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get finAssets;
+
+  /// No description provided for @finNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get finNetWorth;
+
+  /// No description provided for @finEbitda.
+  ///
+  /// In en, this message translates to:
+  /// **'EBITDA'**
+  String get finEbitda;
+
+  /// No description provided for @finBorrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowings'**
+  String get finBorrowing;
+
+  /// No description provided for @finUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures in ₹ crore'**
+  String get finUnit;
+
+  /// No description provided for @actionShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get actionShare;
+
+  /// No description provided for @actionCheckAllotment.
+  ///
+  /// In en, this message translates to:
+  /// **'Check allotment'**
+  String get actionCheckAllotment;
+
+  /// No description provided for @actionRegistrar.
+  ///
+  /// In en, this message translates to:
+  /// **'Registrar website'**
+  String get actionRegistrar;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @homeOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get homeOpenNow;
+
+  /// No description provided for @homeUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get homeUpcoming;
+
+  /// No description provided for @homeNoneOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No issue open today'**
+  String get homeNoneOpen;
+
+  /// No description provided for @homeNoneUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing announced yet'**
+  String get homeNoneUpcoming;
+
+  /// No description provided for @homeNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String homeNext(String name);
+
+  /// No description provided for @homeTopGmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top GMP'**
+  String get homeTopGmp;
+
+  /// No description provided for @homeLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live and upcoming'**
+  String get homeLiveTitle;
+
+  /// No description provided for @ipoNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This IPO isn\'t in our list.'**
+  String get ipoNotFound;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
 }
 
 class _AppLocalizationsDelegate
