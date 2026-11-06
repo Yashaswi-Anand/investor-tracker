@@ -50,6 +50,7 @@
     "show_banners": true,
     "show_market_summary": true,
     "show_live_ipos": true,
+    "show_news": true,
     "show_quick_links": true,
     "show_onboarding": true,
     "maintenance": false
@@ -74,6 +75,10 @@
     {
       "id": "live_ipos",
       "flag": "show_live_ipos"
+    },
+    {
+      "id": "news",
+      "flag": "show_news"
     },
     {
       "id": "quick_links",
