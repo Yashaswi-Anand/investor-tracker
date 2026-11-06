@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "app_logo": "https://investor.socialriser.com/icons/icon-512.png",
+  "theme": {
+    "primary": "#0f5d7a",
+    "secondary": "#2e728b",
+    "font_family": "Plus Jakarta Sans",
+    "mode": "system"
+  },
+  "festival_themes": [
+    {
+      "id": "diwali-2026",
+      "primary": "#9a3412",
+      "secondary": "#c2410c",
+      "start": "2026-11-06T00:00:00+05:30",
+      "end": "2026-11-11T23:59:59+05:30",
+      "launcher_icon": "diwali"
+    },
+    {
+      "id": "newyear-2027",
+      "primary": "#1e3a8a",
+      "secondary": "#b45309",
+      "start": "2026-12-31T18:00:00+05:30",
+      "end": "2027-01-02T23:59:59+05:30",
+      "launcher_icon": "newyear"
+    }
+  ],
+  "launcher_icon": "default",
+  "banners": [
+    {
+      "id": "diwali-2026",
+      "image": "https://investor.socialriser.com/app/banners/diwali.png",
+      "title": "Happy Diwali",
+      "subtitle": "Track every IPO this festive season",
+      "deep_link": "/ipo",
+      "priority": 1,
+      "start": "2026-11-06T00:00:00+05:30",
+      "end": "2026-11-11T23:59:59+05:30"
+    },
+    {
+      "id": "allotment",
+      "image": "https://investor.socialriser.com/app/banners/allotment.png",
+      "title": "Check your allotment",
+      "subtitle": "Every saved PAN, one tap",
+      "deep_link": "/allotment",
+      "priority": 10
+    }
+  ],
+  "feature_flags": {
+    "show_banners": true,
+    "show_quick_links": true,
+    "show_onboarding": true,
+    "maintenance": false
+  },
+  "min_app_version": "1.0.0",
+  "latest_app_version": "1.0.0",
+  "store_urls": {
+    "android": "https://play.google.com/store/apps/details?id=com.socialriser.investor"
+  },
+  "maintenance": {
+    "enabled": false
+  },
+  "home_sections": [
+    {
+      "id": "banners",
+      "flag": "show_banners"
+    },
+    {
+      "id": "quick_links",
+      "flag": "show_quick_links"
+    }
+  ],
+  "onboarding": [],
+  "texts": {}
+}
