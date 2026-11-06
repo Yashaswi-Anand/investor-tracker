@@ -6,6 +6,8 @@
   "CONFIG_REFRESH_MINUTES": 0,
   "ENABLE_HTTP_LOGS": true,
   "WEBSITE_URL": "https://investor.socialriser.com",
+  "NEWS_API_URL": "https://investor.socialriser.com/api/news",
+  "NEWS_FEED_URL": "https://economictimes.indiatimes.com/markets/ipos/fpos/rssfeeds/14655708.cms",
   "SUPABASE_URL": "https://brsuwobqvgpbmobxnuwd.supabase.co",
   "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyc3V3b2JxdmdwYm1vYnhudXdkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMTQ3NDksImV4cCI6MjEwMjg5MDc0OX0.pYHK4n-TXlKAH_NdsksObau41krqxi4ixYkYMRDIqXM",
   "FIREBASE_PROJECT_ID": "investor-ipo-tracker",

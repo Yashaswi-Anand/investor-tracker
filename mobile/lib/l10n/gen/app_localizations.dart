@@ -889,6 +889,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loading;
+
+  /// No description provided for @navNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get navNews;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IPO news'**
+  String get newsTitle;
+
+  /// No description provided for @newsKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated through the day'**
+  String get newsKicker;
+
+  /// No description provided for @newsLede.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian IPO headlines from {publisher}.'**
+  String newsLede(String publisher);
+
+  /// No description provided for @newsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlines are unavailable right now.'**
+  String get newsUnavailable;
+
+  /// No description provided for @newsDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Headlines and summaries are reproduced from {publisher} and remain their copyright. Investor does not write, edit or endorse them, and nothing here is investment advice.'**
+  String newsDisclaimer(String publisher);
+
+  /// No description provided for @newsReadStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the story'**
+  String get newsReadStory;
+
+  /// No description provided for @newsJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get newsJustNow;
+
+  /// No description provided for @newsMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String newsMinutesAgo(int count);
+
+  /// No description provided for @newsHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String newsHoursAgo(int count);
+
+  /// No description provided for @newsDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String newsDaysAgo(int count);
+
+  /// No description provided for @newsInTheNews.
+  ///
+  /// In en, this message translates to:
+  /// **'In the news'**
+  String get newsInTheNews;
+
+  /// No description provided for @newsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get newsAll;
+
+  /// No description provided for @newsCompanies.
+  ///
+  /// In en, this message translates to:
+  /// **'Companies in the news'**
+  String get newsCompanies;
+
+  /// No description provided for @homeNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest news'**
+  String get homeNewsTitle;
+
+  /// No description provided for @newsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Showing headlines saved {time}.'**
+  String newsOffline(String time);
 }
 
 class _AppLocalizationsDelegate

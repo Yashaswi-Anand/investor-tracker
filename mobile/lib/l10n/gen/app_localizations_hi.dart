@@ -450,4 +450,76 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loading => 'लोड हो रहा है';
+
+  @override
+  String get navNews => 'समाचार';
+
+  @override
+  String get newsTitle => 'IPO समाचार';
+
+  @override
+  String get newsKicker => 'दिन भर अपडेट';
+
+  @override
+  String newsLede(String publisher) {
+    return '$publisher से भारतीय IPO की सुर्खियाँ।';
+  }
+
+  @override
+  String get newsUnavailable => 'अभी सुर्खियाँ उपलब्ध नहीं हैं।';
+
+  @override
+  String newsDisclaimer(String publisher) {
+    return 'सुर्खियाँ और सारांश $publisher से लिए गए हैं और उनका कॉपीराइट उन्हीं का है। Investor इन्हें नहीं लिखता, संपादित नहीं करता और इनका समर्थन नहीं करता, और यहाँ कुछ भी निवेश सलाह नहीं है।';
+  }
+
+  @override
+  String get newsReadStory => 'पूरी ख़बर पढ़ें';
+
+  @override
+  String get newsJustNow => 'अभी';
+
+  @override
+  String newsMinutesAgo(int count) {
+    return '$count मिनट पहले';
+  }
+
+  @override
+  String newsHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घंटे पहले',
+      one: '1 घंटा पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newsDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन पहले',
+      one: '1 दिन पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newsInTheNews => 'ख़बरों में';
+
+  @override
+  String get newsAll => 'सभी';
+
+  @override
+  String get newsCompanies => 'ख़बरों में कंपनियाँ';
+
+  @override
+  String get homeNewsTitle => 'ताज़ा ख़बरें';
+
+  @override
+  String newsOffline(String time) {
+    return 'ऑफ़लाइन। $time की सेव की हुई सुर्खियाँ दिख रही हैं।';
+  }
 }

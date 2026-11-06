@@ -13,6 +13,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../news/presentation/widgets/news_sections.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/gmp_series.dart';
 import '../providers/ipo_providers.dart';
@@ -139,6 +140,7 @@ class IpoDetailPage extends ConsumerWidget {
                       child: _Bullets(items: ipo.leadManagers),
                     ),
                   ],
+                  IpoNewsSection(ipo: ipo),
                 ],
               ),
             ),

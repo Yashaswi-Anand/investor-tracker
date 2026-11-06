@@ -14,6 +14,8 @@ import '../../../app_config/presentation/widgets/home_prompts.dart';
 import '../../../app_config/presentation/widgets/remote_logo.dart';
 import '../../../ipo/presentation/providers/ipo_providers.dart';
 import '../../../ipo/presentation/widgets/home_ipo_sections.dart';
+import '../../../news/presentation/providers/news_providers.dart';
+import '../../../news/presentation/widgets/news_sections.dart';
 import '../widgets/quick_links.dart';
 
 /// Section ids the home screen can draw, as the config names them.
@@ -21,12 +23,14 @@ abstract final class HomeSectionIds {
   static const String banners = 'banners';
   static const String marketSummary = 'market_summary';
   static const String liveIpos = 'live_ipos';
+  static const String news = 'news';
   static const String quickLinks = 'quick_links';
 
   static const Set<String> drawable = {
     banners,
     marketSummary,
     liveIpos,
+    news,
     quickLinks,
   };
 
@@ -35,6 +39,7 @@ abstract final class HomeSectionIds {
     banners,
     marketSummary,
     liveIpos,
+    news,
     quickLinks,
   ];
 }
@@ -71,6 +76,7 @@ class HomePage extends ConsumerWidget {
           ),
           HomeSectionIds.marketSummary => const MarketSummarySection(),
           HomeSectionIds.liveIpos => const LiveIposSection(),
+          HomeSectionIds.news => const HomeNewsSection(),
           HomeSectionIds.quickLinks => const QuickLinks(),
           _ => const SizedBox.shrink(),
         },
@@ -129,9 +135,10 @@ class HomePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     // The config and the IPO list together; the IPO list's failure is the
     // one worth reporting, since it is what the screen is mostly made of.
-    final (config, ipos) = await (
+    final (config, ipos, _) = await (
       ref.read(appConfigProvider.notifier).refresh(),
       ref.read(ipoListProvider.notifier).refresh(),
+      ref.read(newsProvider.notifier).refresh(),
     ).wait;
     final failed = ipos is Err ? ipos : config;
     if (failed case Err(:final failure)) {

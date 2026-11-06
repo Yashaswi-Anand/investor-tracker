@@ -64,6 +64,15 @@ The list is network first and saved on the device; offline, the saved list
 shows with a notice. A detail screen draws from the list row at once and
 fills in the rest as it loads.
 
+## News
+
+Headlines come from the website's `/api/news`, which is the Economic Times
+IPO feed behind the website's 15-minute cache — so the publisher's load does
+not grow with the number of phones. Only if the website is down does the app
+read the feed itself, and offline it shows the last headlines it saved.
+Company matching ("In the news" on an IPO, the company chips) is a port of
+`matchNews` in `web/lib/news.js`.
+
 ## Changing the app without a release
 
 Edit `web/public/app-config.json` (prod) or `app-config.staging.json` and
@@ -80,8 +89,8 @@ What the document controls:
 | `theme` | `primary`, `secondary` (hex), `font_family` (any Google Font), `mode` (`light`/`dark`/`system`). |
 | `festival_themes[]` | Themes with `start`/`end`; the first active one is laid over `theme`. May set `launcher_icon`. |
 | `banners[]` | `id`, `image`, `title`, `subtitle`, `deep_link`, `priority` (lower first), `start`, `end`. |
-| `feature_flags` | Booleans: `show_banners`, `show_market_summary`, `show_live_ipos`, `show_quick_links`, `show_onboarding`, `maintenance`. |
-| `home_sections[]` | Order of the home screen; each `{id, visible, flag}`. Ids this build draws: `banners`, `market_summary`, `live_ipos`, `quick_links`. Others are skipped. |
+| `feature_flags` | Booleans: `show_banners`, `show_market_summary`, `show_live_ipos`, `show_news`, `show_quick_links`, `show_onboarding`, `maintenance`. |
+| `home_sections[]` | Order of the home screen; each `{id, visible, flag}`. Ids this build draws: `banners`, `market_summary`, `live_ipos`, `news`, `quick_links`. Others are skipped. |
 | `min_app_version` | Below this, the app is blocked with an update screen. |
 | `latest_app_version` | Below this, an "update available" prompt, once per version. |
 | `store_urls` | `android`, `ios`. |

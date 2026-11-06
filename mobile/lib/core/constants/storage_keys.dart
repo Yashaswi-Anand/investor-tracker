@@ -16,6 +16,10 @@ abstract final class StorageKeys {
   static const String cachedIpos = 'ipos.cached.json';
   static const String cachedIposAt = 'ipos.cached.at';
 
+  /// Last headlines fetched, in the website's JSON shape, and when.
+  static const String cachedNews = 'news.cached.json';
+  static const String cachedNewsAt = 'news.cached.at';
+
   /// Ids of announcements already shown once.
   static const String dismissedAnnouncements = 'announcements.dismissed';
 

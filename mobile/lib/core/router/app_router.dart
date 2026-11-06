@@ -12,6 +12,7 @@ import '../../features/app_config/presentation/providers/app_config_providers.da
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/ipo/presentation/pages/ipo_detail_page.dart';
 import '../../features/ipo/presentation/pages/ipo_list_page.dart';
+import '../../features/news/presentation/pages/news_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'route_paths.dart';
@@ -45,7 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RoutePaths.onboarding,
         builder: (context, state) => const OnboardingPage(),
       ),
-      // The two tabs keep their own stacks and scroll positions.
+      // The tabs keep their own stacks and scroll positions.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _TabScaffold(shell: shell),
         branches: [
@@ -72,6 +73,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         IpoDetailPage(slug: state.pathParameters['slug']!),
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.news,
+                builder: (context, state) => const NewsPage(),
               ),
             ],
           ),
@@ -127,6 +136,11 @@ class _TabScaffold extends StatelessWidget {
             icon: const Icon(Icons.view_list_outlined),
             selectedIcon: const Icon(Icons.view_list_rounded),
             label: l10n.navIpos,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.newspaper_outlined),
+            selectedIcon: const Icon(Icons.newspaper_rounded),
+            label: l10n.navNews,
           ),
         ],
       ),

@@ -241,5 +241,63 @@
   "homeTopGmp": "Top GMP",
   "homeLiveTitle": "Live and upcoming",
   "ipoNotFound": "This IPO isn't in our list.",
-  "loading": "Loading"
+  "loading": "Loading",
+  "navNews": "News",
+  "newsTitle": "IPO news",
+  "newsKicker": "Updated through the day",
+  "newsLede": "Indian IPO headlines from {publisher}.",
+  "@newsLede": {
+    "placeholders": {
+      "publisher": {
+        "type": "String"
+      }
+    }
+  },
+  "newsUnavailable": "Headlines are unavailable right now.",
+  "newsDisclaimer": "Headlines and summaries are reproduced from {publisher} and remain their copyright. Investor does not write, edit or endorse them, and nothing here is investment advice.",
+  "@newsDisclaimer": {
+    "placeholders": {
+      "publisher": {
+        "type": "String"
+      }
+    }
+  },
+  "newsReadStory": "Read the story",
+  "newsJustNow": "Just now",
+  "newsMinutesAgo": "{count} min ago",
+  "@newsMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newsHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@newsHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newsDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@newsDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newsInTheNews": "In the news",
+  "newsAll": "All",
+  "newsCompanies": "Companies in the news",
+  "homeNewsTitle": "Latest news",
+  "newsOffline": "Offline. Showing headlines saved {time}.",
+  "@newsOffline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

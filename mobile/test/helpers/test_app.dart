@@ -13,6 +13,9 @@ import 'package:investor/features/app_config/presentation/providers/app_config_p
 import 'package:investor/features/ipo/domain/entities/ipo.dart';
 import 'package:investor/features/ipo/domain/repositories/ipo_repository.dart';
 import 'package:investor/features/ipo/presentation/providers/ipo_providers.dart';
+import 'package:investor/features/news/domain/entities/news_article.dart';
+import 'package:investor/features/news/domain/repositories/news_repository.dart';
+import 'package:investor/features/news/presentation/providers/news_providers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,6 +111,26 @@ final class FakeIpoRepository implements IpoRepository {
       fail ? const Err(_offline) : Ok(snapshots);
 }
 
+/// Headlines from memory.
+final class FakeNewsRepository implements NewsRepository {
+  FakeNewsRepository({this.articles = const [], this.fail = false});
+
+  List<NewsArticle> articles;
+  bool fail;
+
+  @override
+  Future<Result<NewsFeed>> getNews() async => fail
+      ? const Err(NetworkFailure('offline in tests'))
+      : Ok(
+          NewsFeed(
+            articles: articles,
+            publisher: 'The Economic Times',
+            publisherUrl: 'https://economictimes.indiatimes.com',
+            fetchedAt: DateTime.utc(2026, 11, 8, 4),
+          ),
+        );
+}
+
 PackageInfo packageInfo({String version = '1.0.0'}) => PackageInfo(
   appName: 'Investor',
   packageName: 'com.socialriser.investor',
@@ -127,6 +150,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
   Map<String, Object> prefs = const {},
   Locale? locale,
   FakeIpoRepository? ipoRepository,
+  FakeNewsRepository? newsRepository,
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.onboardingSeen: onboardingSeen,
@@ -149,6 +173,9 @@ Future<FakeConfigRepository> pumpInvestorApp(
         appConfigRepositoryProvider.overrideWithValue(repository),
         ipoRepositoryProvider.overrideWithValue(
           ipoRepository ?? FakeIpoRepository(),
+        ),
+        newsRepositoryProvider.overrideWithValue(
+          newsRepository ?? FakeNewsRepository(),
         ),
         clockProvider.overrideWithValue(() => clock),
         remoteFontsEnabledProvider.overrideWithValue(false),

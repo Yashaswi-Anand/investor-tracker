@@ -131,5 +131,21 @@
   "homeTopGmp": "टॉप GMP",
   "homeLiveTitle": "लाइव और आने वाले",
   "ipoNotFound": "यह IPO हमारी सूची में नहीं है।",
-  "loading": "लोड हो रहा है"
+  "loading": "लोड हो रहा है",
+  "navNews": "समाचार",
+  "newsTitle": "IPO समाचार",
+  "newsKicker": "दिन भर अपडेट",
+  "newsLede": "{publisher} से भारतीय IPO की सुर्खियाँ।",
+  "newsUnavailable": "अभी सुर्खियाँ उपलब्ध नहीं हैं।",
+  "newsDisclaimer": "सुर्खियाँ और सारांश {publisher} से लिए गए हैं और उनका कॉपीराइट उन्हीं का है। Investor इन्हें नहीं लिखता, संपादित नहीं करता और इनका समर्थन नहीं करता, और यहाँ कुछ भी निवेश सलाह नहीं है।",
+  "newsReadStory": "पूरी ख़बर पढ़ें",
+  "newsJustNow": "अभी",
+  "newsMinutesAgo": "{count} मिनट पहले",
+  "newsHoursAgo": "{count, plural, =1{1 घंटा पहले} other{{count} घंटे पहले}}",
+  "newsDaysAgo": "{count, plural, =1{1 दिन पहले} other{{count} दिन पहले}}",
+  "newsInTheNews": "ख़बरों में",
+  "newsAll": "सभी",
+  "newsCompanies": "ख़बरों में कंपनियाँ",
+  "homeNewsTitle": "ताज़ा ख़बरें",
+  "newsOffline": "ऑफ़लाइन। {time} की सेव की हुई सुर्खियाँ दिख रही हैं।"
 }
