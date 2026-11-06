@@ -1,0 +1,25 @@
+/// Keys for everything kept in shared preferences.
+///
+/// Nothing sensitive is stored here. Sign-in tokens are kept by Firebase in
+/// the platform keystore, and PANs live in Firestore under the reader's own
+/// account, never on the device.
+abstract final class StorageKeys {
+  /// Last config document that parsed, as JSON.
+  static const String cachedConfig = 'config.cached.json';
+
+  /// When [cachedConfig] was fetched, in UTC milliseconds.
+  static const String cachedConfigAt = 'config.cached.at';
+
+  static const String onboardingSeen = 'onboarding.seen';
+
+  /// Ids of announcements already shown once.
+  static const String dismissedAnnouncements = 'announcements.dismissed';
+
+  /// The latest version a soft-update prompt was dismissed for, so the
+  /// prompt returns only when an even newer version ships.
+  static const String softUpdateDismissedFor = 'update.soft.dismissed_for';
+
+  /// The launcher icon last applied, so iOS does not show its system alert
+  /// for a change that has already happened.
+  static const String launcherIconApplied = 'launcher_icon.applied';
+}

@@ -1,0 +1,62 @@
+name: investor
+description: "Investor — live IPO tracker for India: GMP, subscription, allotment."
+publish_to: 'none'
+
+# versionName+versionCode. The force-update gate compares the first half
+# against `min_app_version` in the remote config, so bump it on every release.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State, navigation, networking
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.3
+  dio: ^5.11.1
+
+  # Models
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
+  # Storage, media, platform
+  shared_preferences: ^2.5.6
+  cached_network_image: ^4.0.3
+  google_fonts: ^8.2.1
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  intl: ^0.20.2
+  cupertino_icons: ^1.0.8
+
+  # Firebase: sign-in, saved PANs, remote config. Everything Firebase is
+  # optional at runtime — see lib/config/firebase_setup.dart.
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  firebase_remote_config: ^7.0.1
+  google_sign_in: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.15.1
+  freezed: ^3.2.5
+  json_serializable: ^6.15.2
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+  # Generates lib/l10n/gen/app_localizations.dart from the .arb files.
+  generate: true
+
+  assets:
+    # Shipped defaults: the app must open with a working config on first
+    # launch, offline, before any server has answered.
+    - assets/config/
+    - assets/images/

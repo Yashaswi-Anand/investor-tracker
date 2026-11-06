@@ -1,0 +1,20 @@
+{
+  "APP_FLAVOR": "staging",
+  "APP_NAME": "Investor Staging",
+  "CONFIG_SOURCE": "rest",
+  "CONFIG_URL": "https://investor.socialriser.com/app-config.staging.json",
+  "CONFIG_REFRESH_MINUTES": 5,
+  "ENABLE_HTTP_LOGS": true,
+  "WEBSITE_URL": "https://investor.socialriser.com",
+  "SUPABASE_URL": "https://brsuwobqvgpbmobxnuwd.supabase.co",
+  "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyc3V3b2JxdmdwYm1vYnhudXdkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMTQ3NDksImV4cCI6MjEwMjg5MDc0OX0.pYHK4n-TXlKAH_NdsksObau41krqxi4ixYkYMRDIqXM",
+  "FIREBASE_PROJECT_ID": "investor-ipo-tracker",
+  "FIREBASE_MESSAGING_SENDER_ID": "41460225694",
+  "FIREBASE_STORAGE_BUCKET": "investor-ipo-tracker.firebasestorage.app",
+  "FIREBASE_ANDROID_API_KEY": "",
+  "FIREBASE_ANDROID_APP_ID": "",
+  "FIREBASE_IOS_API_KEY": "",
+  "FIREBASE_IOS_APP_ID": "",
+  "FIREBASE_IOS_BUNDLE_ID": "com.socialriser.investor.staging",
+  "GOOGLE_SERVER_CLIENT_ID": ""
+}

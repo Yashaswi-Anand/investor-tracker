@@ -1,0 +1,12 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # The config JSON is written by people in an admin panel, in
+          # snake_case. Map it once here instead of a @JsonKey on every field.
+          field_rename: snake
+          # Unknown keys are ignored, so the server can add a field before the
+          # app that reads it ships.
+          disallow_unrecognized_keys: false
+          explicit_to_json: true

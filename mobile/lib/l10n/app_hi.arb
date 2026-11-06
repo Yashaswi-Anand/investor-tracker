@@ -1,0 +1,51 @@
+{
+  "@@locale": "hi",
+  "appTitle": "Investor",
+
+  "retry": "फिर से कोशिश करें",
+  "close": "बंद करें",
+  "later": "बाद में",
+  "next": "आगे",
+  "skip": "छोड़ें",
+  "getStarted": "शुरू करें",
+  "goHome": "होम पर जाएँ",
+  "openInBrowser": "ब्राउज़र में खोलें",
+
+  "maintenanceTitle": "थोड़ी देर में वापस",
+  "maintenanceMessage": "हम Investor को अपडेट कर रहे हैं। कुछ मिनट बाद फिर देखें।",
+
+  "forceUpdateTitle": "अपडेट ज़रूरी है",
+  "forceUpdateMessage": "यह वर्ज़न अब सपोर्टेड नहीं है। IPO ट्रैक करते रहने के लिए अपडेट करें।",
+  "updateNow": "अभी अपडेट करें",
+
+  "softUpdateTitle": "अपडेट उपलब्ध है",
+  "softUpdateMessage": "वर्ज़न {version} तैयार है, सुधारों के साथ।",
+
+  "notFoundTitle": "पेज नहीं मिला",
+  "notFoundMessage": "यह लिंक ऐप में कुछ नहीं खोलता।",
+
+  "homeGreeting": "आज के IPO",
+  "quickLinksTitle": "देखें",
+  "quickLinkIpos": "सभी IPO",
+  "quickLinkIposHint": "GMP, सब्सक्रिप्शन और तारीखें",
+  "quickLinkAllotment": "अलॉटमेंट",
+  "quickLinkAllotmentHint": "अपने PAN का स्टेटस देखें",
+  "quickLinkNews": "समाचार",
+  "quickLinkNewsHint": "फाइलिंग और लिस्टिंग",
+
+  "staleConfig": "सेव की हुई जानकारी दिख रही है। रिफ्रेश के लिए नीचे खींचें।",
+
+  "errorNetwork": "इंटरनेट नहीं है। कनेक्शन जाँचकर फिर कोशिश करें।",
+  "errorServer": "सर्वर से सही जवाब नहीं मिला। थोड़ी देर बाद कोशिश करें।",
+  "errorGeneric": "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
+
+  "onboardingTitle1": "हर IPO, एक जगह",
+  "onboardingBody1": "मेनबोर्ड और SME इश्यू — तारीखें, प्राइस बैंड और लॉट साइज़ के साथ।",
+  "onboardingTitle2": "GMP और सब्सक्रिप्शन",
+  "onboardingBody2": "ग्रे मार्केट प्रीमियम और लाइव सब्सक्रिप्शन, दिन भर अपडेट।",
+  "onboardingTitle3": "एक टैप में अलॉटमेंट",
+  "onboardingBody3": "अपने PAN एक बार सेव करें और हर अलॉटमेंट ऐप से देखें।",
+
+  "bannerLabel": "{title}. बैनर {index} / {count}.",
+  "logoLabel": "Investor लोगो"
+}

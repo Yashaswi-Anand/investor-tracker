@@ -1,0 +1,142 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../config/env.dart';
+import '../../../../core/providers/core_providers.dart';
+import '../../../../core/widgets/message_view.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../domain/entities/app_config.dart';
+import '../providers/app_config_providers.dart';
+import '../providers/remote_text.dart';
+import '../widgets/remote_logo.dart';
+
+/// Shown while the device copy of the config is read — a few milliseconds
+/// on most launches. Matches the native launch screen, so it reads as one.
+class SplashView extends ConsumerWidget {
+  const SplashView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      const Scaffold(body: Center(child: RemoteLogo(size: 88)));
+}
+
+/// The app is switched off from the server.
+class MaintenancePage extends ConsumerWidget {
+  const MaintenancePage({required this.info, super.key});
+
+  final MaintenanceInfo info;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: MessageView(
+          leading: const RemoteLogo(size: 64),
+          title: info.title ?? l10n.maintenanceTitle,
+          message: info.message ?? l10n.maintenanceMessage,
+          actionLabel: l10n.retry,
+          // The way out of maintenance is the next config, so "try again"
+          // is a refresh, not a restart.
+          onAction: () =>
+              unawaited(ref.read(appConfigProvider.notifier).refresh()),
+        ),
+      ),
+    );
+  }
+}
+
+/// This version is below the minimum the server accepts.
+class ForceUpdatePage extends ConsumerWidget {
+  const ForceUpdatePage({required this.policy, super.key});
+
+  final UpdatePolicy policy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final store = storeUri(
+      policy,
+      packageName: ref.watch(packageInfoProvider).packageName,
+    );
+    // No back button of its own: back reaches the router underneath, which
+    // leaves the app from its root, and the gate stays in place either way.
+    return Scaffold(
+      body: SafeArea(
+        child: MessageView(
+          leading: const RemoteLogo(size: 64),
+          title: ref.remoteText(
+            context,
+            'force_update_title',
+            l10n.forceUpdateTitle,
+          ),
+          message: ref.remoteText(
+            context,
+            'force_update_message',
+            l10n.forceUpdateMessage,
+          ),
+          actionLabel: l10n.updateNow,
+          onAction: () => unawaited(openStore(store)),
+        ),
+      ),
+    );
+  }
+}
+
+/// A link this build has no screen for.
+class NotFoundPage extends StatelessWidget {
+  const NotFoundPage({required this.onHome, super.key, this.onOpenWebsite});
+
+  final VoidCallback onHome;
+
+  /// Offered when the same path may exist on the website.
+  final VoidCallback? onOpenWebsite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(),
+      body: MessageView(
+        icon: Icons.link_off_rounded,
+        title: l10n.notFoundTitle,
+        message: l10n.notFoundMessage,
+        actionLabel: l10n.goHome,
+        onAction: onHome,
+        secondaryLabel: onOpenWebsite == null ? null : l10n.openInBrowser,
+        onSecondary: onOpenWebsite,
+      ),
+    );
+  }
+}
+
+/// The store page for this app on this platform.
+///
+/// The config's URL wins; without one, Android falls back to the Play
+/// listing for the package and iOS to the website, since an App Store URL
+/// needs a numeric id only the config can know.
+Uri storeUri(UpdatePolicy policy, {required String packageName}) {
+  final configured = switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => policy.iosStoreUrl,
+    _ => policy.androidStoreUrl,
+  };
+  if (configured != null) return Uri.parse(configured);
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return Uri.https('play.google.com', '/store/apps/details', {
+      'id': packageName,
+    });
+  }
+  return Uri.parse(Env.websiteUrl);
+}
+
+Future<void> openStore(Uri store) async {
+  try {
+    await launchUrl(store, mode: LaunchMode.externalApplication);
+  } on Object catch (error) {
+    debugPrint('Could not open the store: $error');
+  }
+}

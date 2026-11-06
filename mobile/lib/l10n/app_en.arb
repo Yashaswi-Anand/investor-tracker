@@ -1,0 +1,62 @@
+{
+  "@@locale": "en",
+  "appTitle": "Investor",
+  "@appTitle": { "description": "App name, shown where the server has not set one." },
+
+  "retry": "Try again",
+  "close": "Close",
+  "later": "Later",
+  "next": "Next",
+  "skip": "Skip",
+  "getStarted": "Get started",
+  "goHome": "Go to home",
+  "openInBrowser": "Open in browser",
+
+  "maintenanceTitle": "Back shortly",
+  "maintenanceMessage": "We're updating Investor. Please check again in a few minutes.",
+
+  "forceUpdateTitle": "Update required",
+  "forceUpdateMessage": "This version is no longer supported. Update to keep tracking IPOs.",
+  "updateNow": "Update now",
+
+  "softUpdateTitle": "Update available",
+  "softUpdateMessage": "Version {version} is ready, with fixes and improvements.",
+  "@softUpdateMessage": {
+    "placeholders": { "version": { "type": "String", "example": "1.2.0" } }
+  },
+
+  "notFoundTitle": "Page not found",
+  "notFoundMessage": "This link doesn't open anything in the app.",
+
+  "homeGreeting": "IPOs today",
+  "quickLinksTitle": "Explore",
+  "quickLinkIpos": "All IPOs",
+  "quickLinkIposHint": "GMP, subscription and dates",
+  "quickLinkAllotment": "Allotment",
+  "quickLinkAllotmentHint": "Check your PAN's status",
+  "quickLinkNews": "News",
+  "quickLinkNewsHint": "Filings and listings",
+
+  "staleConfig": "Showing saved content. Pull down to refresh.",
+
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "errorServer": "The server didn't respond properly. Try again shortly.",
+  "errorGeneric": "Something went wrong. Try again.",
+
+  "onboardingTitle1": "Every IPO, one place",
+  "onboardingBody1": "Mainboard and SME issues with dates, price bands and lot sizes.",
+  "onboardingTitle2": "GMP and subscription",
+  "onboardingBody2": "Grey market premium and live subscription, updated through the day.",
+  "onboardingTitle3": "Allotment in one tap",
+  "onboardingBody3": "Save your PANs once and check every allotment from the app.",
+
+  "bannerLabel": "{title}. Banner {index} of {count}.",
+  "@bannerLabel": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "index": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "logoLabel": "Investor logo"
+}
