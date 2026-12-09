@@ -8,8 +8,6 @@ import ScrollJump from "./components/ScrollJump";
 import SiteMenu from "./components/SiteMenu";
 import AuthProvider from "./components/AuthProvider";
 import AuthButton from "./components/AuthButton";
-import NotificationSync from "./components/NotificationSync";
-import SettingsLink from "./components/SettingsLink";
 import "./globals.css";
 
 export const metadata = {
@@ -147,7 +145,6 @@ export default function RootLayout({ children }) {
                 </Link>
               </nav>
               <AuthButton />
-              <SettingsLink />
               <ThemeToggle />
               <SiteMenu />
             </div>
@@ -155,7 +152,6 @@ export default function RootLayout({ children }) {
         </header>
 
         <main>{children}</main>
-        <NotificationSync />
 
         <footer className="disclaimer">
           <div className="container">
