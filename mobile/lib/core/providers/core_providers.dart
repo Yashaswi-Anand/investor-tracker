@@ -11,6 +11,11 @@ import '../network/dio_client.dart';
 import '../platform/launcher_icon_service.dart';
 import '../utils/app_version.dart';
 
+/// Turns off Riverpod's automatic retry for a provider whose requests
+/// already retry inside Dio. Stacked, the two meant ten more rounds of
+/// timed-out requests behind a spinner, instead of an error with a button.
+Duration? noAutoRetry(int retryCount, Object error) => null;
+
 /// Opened in `main` before the first frame and injected with an override,
 /// so no provider has to be async just to read a preference.
 final sharedPreferencesProvider = Provider<SharedPreferences>(

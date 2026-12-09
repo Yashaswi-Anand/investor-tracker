@@ -193,6 +193,26 @@ void main() {
     expect(find.text('Open in browser'), findsOneWidget);
   });
 
+  testWidgets('home says when IPOs failed and retries on tap', (tester) async {
+    final repository = FakeIpoRepository(fail: true);
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repository,
+    );
+    expect(
+      find.text('No connection. Check your internet and try again.'),
+      findsOneWidget,
+    );
+    repository
+      ..fail = false
+      ..ipos = [openMainboard()];
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsWidgets);
+  });
+
   testWidgets('offline with nothing saved offers a retry', (tester) async {
     await pumpInvestorApp(
       tester,

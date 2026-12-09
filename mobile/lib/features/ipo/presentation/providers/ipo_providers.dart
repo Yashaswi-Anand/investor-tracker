@@ -34,6 +34,7 @@ final istTodayProvider = Provider<CalendarDate>(
 final ipoListProvider =
     AsyncNotifierProvider<IpoListController, IpoListSnapshot>(
       IpoListController.new,
+      retry: noAutoRetry,
     );
 
 final class IpoListController extends AsyncNotifier<IpoListSnapshot> {
@@ -54,6 +55,9 @@ final class IpoListController extends AsyncNotifier<IpoListSnapshot> {
 
   /// Returns the result so a pull-to-refresh can report a failure.
   Future<Result<IpoListSnapshot>> refresh() async {
+    // From an error with nothing on screen, show the spinner again so a
+    // Retry tap visibly does something.
+    if (!state.hasValue) state = const AsyncLoading();
     final result = await ref.read(ipoRepositoryProvider).getIpos();
     if (!ref.mounted) return result;
     switch (result) {

@@ -16,8 +16,11 @@ abstract final class AppConstants {
   /// read — unknown fields are ignored — but the number is kept for logging.
   static const int supportedConfigSchema = 1;
 
-  static const Duration connectTimeout = Duration(seconds: 10);
-  static const Duration receiveTimeout = Duration(seconds: 15);
+  /// Generous on purpose: on a real Indian mobile or broadband connection
+  /// the first TLS handshake to a new host was measured past 10 seconds,
+  /// and a request that would have succeeded must not be cut off.
+  static const Duration connectTimeout = Duration(seconds: 20);
+  static const Duration receiveTimeout = Duration(seconds: 25);
 
   /// Retries for idempotent requests. Two is enough to ride out a dropped
   /// mobile connection without turning one failure into a long wait.

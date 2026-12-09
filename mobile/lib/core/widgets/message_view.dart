@@ -98,7 +98,9 @@ class ContentWidth extends StatelessWidget {
     alignment: Alignment.topCenter,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: AppConstants.contentMaxWidth),
-      child: child,
+      // Full width up to the cap. Without this a narrow child — a heading —
+      // shrinks to its text and Align centres it.
+      child: SizedBox(width: double.infinity, child: child),
     ),
   );
 }

@@ -42,6 +42,7 @@ final newsRepositoryProvider = Provider<NewsRepository>((ref) {
 /// screen and only an empty screen shows the error.
 final newsProvider = AsyncNotifierProvider<NewsController, NewsFeed>(
   NewsController.new,
+  retry: noAutoRetry,
 );
 
 final class NewsController extends AsyncNotifier<NewsFeed> {
@@ -61,6 +62,9 @@ final class NewsController extends AsyncNotifier<NewsFeed> {
   }
 
   Future<Result<NewsFeed>> refresh() async {
+    // From an error with nothing on screen, show the spinner again so a
+    // Retry tap visibly does something.
+    if (!state.hasValue) state = const AsyncLoading();
     final result = await ref.read(newsRepositoryProvider).getNews();
     if (!ref.mounted) return result;
     switch (result) {

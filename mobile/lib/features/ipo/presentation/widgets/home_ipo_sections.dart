@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/failure_text.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/ipo.dart';
 import '../providers/ipo_providers.dart';
@@ -171,12 +174,34 @@ class LiveIposSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final list = ref.watch(ipoListProvider);
     if (!list.hasValue) {
-      return list.isLoading
-          ? const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          : const SizedBox.shrink();
+      if (list.isLoading) {
+        return const Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      // Failed with nothing saved: say so, and offer the way out, rather
+      // than leaving a gap where the main content of the screen should be.
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off_rounded),
+                const SizedBox(width: 12),
+                Expanded(child: Text(failureText(l10n, list.error))),
+                TextButton(
+                  onPressed: () =>
+                      unawaited(ref.read(ipoListProvider.notifier).refresh()),
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     // Live first, as the list sorts; when nothing is live, the most recent
     // allotments and listings, which is what people check next.
