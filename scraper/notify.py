@@ -41,6 +41,17 @@ def effective_settings(device, account_settings):
     return {"enabled": device.get("enabled"), "prefs": device.get("prefs") or {}}
 
 
+# Alerts go to the mobile apps only. Browsers that registered while the
+# website offered notifications stay in Firestore but are skipped: the
+# site no longer has a push handler, so Chrome would show its generic
+# "this site has been updated in the background" message instead.
+APP_PLATFORMS = frozenset({"android", "ios"})
+
+
+def app_devices(devices):
+    return [d for d in devices if d.get("platform") in APP_PLATFORMS]
+
+
 def unique_tokens(devices):
     """One device per push token, the most recently updated.
 
@@ -73,7 +84,7 @@ def run(store, firebase, now_ist, dry_run=False, out=print):
 
     # A dry run without credentials still shows what is due; it just cannot
     # count subscribers.
-    devices = unique_tokens(firebase.devices()) if firebase.configured else []
+    devices = unique_tokens(app_devices(firebase.devices())) if firebase.configured else []
     accounts = (
         firebase.user_settings([d["uid"] for d in devices if d.get("uid")])
         if firebase.configured else {}
@@ -182,9 +193,9 @@ def deliver(firebase, events, device):
 def send_test(firebase, device_id, out=print):
     """One test push to one device, for checking a setup end to end.
     Writes nothing to the notification log."""
-    device = next((d for d in firebase.devices() if d["id"] == device_id), None)
+    device = next((d for d in app_devices(firebase.devices()) if d["id"] == device_id), None)
     if device is None:
-        out(f"notify: no registered device {device_id!r}.")
+        out(f"notify: no registered app device {device_id!r}.")
         return False
     hindi = device.get("locale") == "hi"
     result = firebase.send(

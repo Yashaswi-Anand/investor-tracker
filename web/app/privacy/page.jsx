@@ -242,33 +242,33 @@ export default function PrivacyPage() {
 
         <h2>If you turn on notifications</h2>
         <p>
-          IPO alerts are <strong>off unless you turn them on</strong> on the
-          notification settings page, and your browser asks your permission
-          first. They work with or without an account.
+          IPO alerts are sent only by the <strong>Investor mobile app</strong>,
+          never by this website. They are{" "}
+          <strong>off unless you turn them on</strong> in the app, and your
+          phone asks your permission first. They work with or without an
+          account.
         </p>
         <p>
           When you turn them on, we store a <strong>push token</strong> — a
-          random address your browser&apos;s push service issues so an alert can
+          random address your phone&apos;s push service issues so an alert can
           reach it — together with which alerts you chose, a random device id
-          your browser made up, the language, and, if you are signed in, your
+          the app made up, the language, and, if you are signed in, your
           account id. That record is in Google Firebase (Firestore), like the
-          account itself. Signed in, your choices are also saved to your
-          account so they apply on every device you use.
+          account itself.
         </p>
         <p>
-          Alerts are sent through Google&apos;s Firebase Cloud Messaging and your
-          browser&apos;s own push service (Google for Chrome and Android,
-          Mozilla for Firefox, Apple for Safari). Each alert carries the same
-          text everyone subscribed to it receives — an IPO&apos;s name, dates or
+          Alerts are sent through Google&apos;s Firebase Cloud Messaging (and
+          Apple&apos;s push service on iPhone). Each alert carries the same text
+          everyone subscribed to it receives — an IPO&apos;s name, dates or
           listing price — and never your PAN, your name or anything else about
           you. We log, per device, which alerts were delivered, so the same
           alert is never sent twice; that log holds the device id and account
           id, not your token or any personal detail.
         </p>
         <p>
-          Turn alerts off at any time on the settings page, or block
-          notifications for this site in your browser. A token that stops
-          working is deleted automatically the next time an alert is sent.
+          Turn alerts off at any time in the app&apos;s notification settings
+          or in your phone&apos;s settings. A token that stops working is
+          deleted automatically the next time an alert is sent.
         </p>
 
         <h2>What is stored in your browser</h2>
@@ -280,13 +280,6 @@ export default function PrivacyPage() {
         <ul className="policy-list">
           <li>
             <code>theme</code> — whether you chose light or dark.
-          </li>
-          <li>
-            <code>notif-settings</code>, <code>notif-device-id</code>,{" "}
-            <code>notif-last-sync</code>, <code>notif-seen-at</code> — which
-            alerts you chose, this browser&apos;s random device id, when its
-            registration was last refreshed, and which recent alerts you have
-            seen. Written only once you open the notification settings.
           </li>
           <li>
             <code>firebase:authUser:…</code> — written by Google&apos;s sign-in
@@ -390,9 +383,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>Google Firebase</strong>, only if you sign in, save a PAN or
-          turn on notifications — the sections above say what each sends.
-          With notifications on, your browser&apos;s push service (Google,
-          Mozilla or Apple, depending on the browser) delivers the alerts.
+          turn on notifications in the app — the sections above say what each
+          sends.
         </p>
         <p>
           The IPO data itself is fetched by our server, not by your browser, so
@@ -421,10 +413,10 @@ export default function PrivacyPage() {
 
         <h2>The Android app</h2>
         <p>
-          The Android app is a wrapper around this website (a Trusted Web
-          Activity). It requests no device permissions — no contacts, no
-          location, no storage, no notifications — and collects nothing beyond
-          what is described above.
+          The Android app shows the same IPO data as this website. The only
+          device permission it asks for is <strong>notifications</strong>, and
+          only when you turn IPO alerts on — no contacts, no location, no
+          storage. It collects nothing beyond what is described above.
         </p>
 
         <h2>Children</h2>

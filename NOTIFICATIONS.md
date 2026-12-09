@@ -1,7 +1,8 @@
 # IPO notifications
 
-Six automatic alerts, a settings screen on the website and in the app, and a
-scheduler that sends each alert to each device exactly once.
+Six automatic alerts, a settings screen in the mobile app, and a scheduler
+that sends each alert to each phone exactly once. The website does not offer
+notifications.
 
 | Alert | Sent when | Opens |
 |---|---|---|
@@ -26,8 +27,7 @@ GitHub Actions cron (every 2 h)
         │  reads  Firestore push_devices, users/*/settings/notifications
         │  writes Supabase notification_events, notification_deliveries
         └  sends  FCM HTTP v1 (service account)
-Website  /settings/notifications   gear icon in the header
-App      Home → gear icon          same screen, same Firestore documents
+App      Home → gear icon          settings screen; registers the phone
 ```
 
 No new server. All state is in Supabase and Firestore, so a restart or a
@@ -37,7 +37,7 @@ missed run loses nothing.
 
 | Data | Where | Who writes |
 |---|---|---|
-| Device push token + its settings | Firestore `push_devices/{deviceId}` | the browser / app (rules-checked) |
+| Device push token + its settings | Firestore `push_devices/{deviceId}` | the app (rules-checked) |
 | Signed-in reader's settings | Firestore `users/{uid}/settings/notifications` | the reader (owner only) |
 | Events announced | Supabase `notification_events` | scheduler (service role) |
 | Per-device deliveries | Supabase `notification_deliveries` | scheduler (service role) |
@@ -62,8 +62,11 @@ so changing them on one device applies everywhere.
    * `rejected` — permanent, not retried
    * `unknown` — a run died after claiming; **not** resent (a missed alert
      beats a duplicate)
-4. One push per token: if a browser re-registered under a new device id
+4. One push per token: if a phone re-registered under a new device id
    with the same token, only the newest registration is used.
+5. Only `android` and `ios` devices are sent to. Browsers that registered
+   while the website briefly offered alerts are left in Firestore but
+   skipped (the site no longer has a push handler).
 
 Date changes: a moved date is a new key, so readers hear about the real
 day. Listing-price corrections are not re-announced: the first valid price
@@ -83,21 +86,16 @@ percentage without rupee figures. GMP estimates never appear in alerts.
    new blocks from `firebase/firestore.rules` (`users/{uid}/settings` and
    `push_devices`) into the live rules; compare the `pans` block with yours
    and keep the stricter. Publish.
-3. **Web push key**: Firebase console → Project settings → Cloud Messaging →
-   Web Push certificates → Generate key pair. Put the public key in hPanel
-   as `NEXT_PUBLIC_FIREBASE_VAPID_KEY` and **redeploy** (NEXT_PUBLIC values
-   are baked in at build time).
-4. **Sender credentials**: Firebase console → Project settings → Service
+3. **Sender credentials**: Firebase console → Project settings → Service
    accounts → Generate new private key. In GitHub → Settings → Secrets →
    Actions, create `FIREBASE_SERVICE_ACCOUNT` and paste the whole JSON file.
    Never commit it or put it in the website or app.
-5. **App** (when Firebase Android is registered): fill
+4. **App**: Firebase Android apps are registered; fill
    `FIREBASE_ANDROID_API_KEY` / `FIREBASE_ANDROID_APP_ID` in
    `mobile/env/*.json`. iOS additionally needs an APNs key uploaded in the
    Firebase console.
 
-Until step 4 the scheduler logs "notifications are off" and exits cleanly;
-until step 3 the website's settings page says notifications are not set up.
+Until step 3 the scheduler logs "notifications are off" and exits cleanly.
 
 ## Environment variables
 
@@ -105,7 +103,6 @@ until step 3 the website's settings page says notifications are not set up.
 |---|---|---|
 | `FIREBASE_SERVICE_ACCOUNT` | GitHub Actions secret | **yes** |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | GitHub Actions secrets (existing) | yes |
-| `NEXT_PUBLIC_FIREBASE_VAPID_KEY` | hPanel (website build) | no |
 | `NEXT_PUBLIC_FIREBASE_*` | hPanel (existing) | no |
 | `FIREBASE_ANDROID_*`, `FIREBASE_IOS_*` | `mobile/env/*.json` | no |
 
@@ -120,14 +117,10 @@ cd scraper && python -m pytest tests/test_notify_rules.py tests/test_notify_run.
 cd scraper && python notify.py --dry-run
 
 # One real push to ONE device, nothing logged — copy the device id from the
-# bottom of the settings page (website or app):
+# bottom of the app's notification settings screen:
 cd scraper && FIREBASE_SERVICE_ACCOUNT="$(cat service-account.json)" \
   python notify.py --test-device <DEVICE_ID>
 ```
-
-On the settings page, **Send a test notification** (website) draws one
-through the site's service worker, which checks that alerts can appear on
-that device; `--test-device` checks the whole FCM path.
 
 ## Files
 
@@ -136,11 +129,7 @@ Backend: `scraper/notify.py`, `notify_rules.py`, `notify_store.py`,
 `.github/workflows/scrape.yml` (new step).
 Database: `database/migrations/2026-12-09_ipo_notifications.sql`.
 Firestore: `firebase/firestore.rules`.
-Website: `lib/notifications.js`, `app/settings/notifications/page.jsx`,
-`components/NotificationSettings.jsx`, `NotificationHistory.jsx`,
-`NotificationSync.jsx`, `SettingsLink.jsx`, `public/sw.js` (push handlers
-added), `layout.jsx`, `globals.css`, `lib/config.js`, `lib/data.js`,
-`privacy/page.jsx`, `.env.example`.
+Website: `privacy/page.jsx` only (notifications section).
 App: `mobile/lib/features/notifications/*`, router, Home app bar,
 `app.dart`, `MainActivity.kt` (channel, settings shortcut),
 `AndroidManifest.xml`, `res/drawable-*/ic_stat_notify.png`.

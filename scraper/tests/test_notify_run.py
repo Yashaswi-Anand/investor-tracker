@@ -117,7 +117,7 @@ def device(id_, **fields):
     base = {
         "id": id_,
         "token": f"token-{id_}",
-        "platform": "web",
+        "platform": "android",
         "enabled": True,
         "prefs": {},
         "uid": None,
@@ -130,6 +130,17 @@ def device(id_, **fields):
 
 def silent(*_):
     pass
+
+
+def test_browsers_are_skipped_only_the_apps_get_alerts():
+    store = FakeStore([OPENING])
+    fb = FakeFirebase(
+        [device("phone"), device("iphone", platform="ios"), device("chrome", platform="web")]
+    )
+    notify.run(store, fb, NOW, out=silent)
+    assert sorted(d for d, _, _ in fb.sent) == ["iphone", "phone"]
+    assert ("abc-limited:ipo_open:2026-12-09", "chrome") not in store.rows
+    assert notify.send_test(fb, "chrome", out=silent) is False
 
 
 def test_sends_once_and_never_again_on_repeated_runs():
@@ -327,7 +338,7 @@ def test_classify():
 
 
 def test_web_gets_data_only_and_apps_get_a_notification():
-    web = push.build_message(device("w"), "T", "B", {"url": "/x"}, 600, "k")
+    web = push.build_message(device("w", platform="web"), "T", "B", {"url": "/x"}, 600, "k")
     assert "notification" not in web and web["data"]["title"] == "T"
     assert web["webpush"]["headers"]["TTL"] == "600"
     app = push.build_message(device("p", platform="android"), "T", "B", {"url": "/x"}, 600, "k")
