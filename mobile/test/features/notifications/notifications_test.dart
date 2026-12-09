@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,11 +7,15 @@ import 'package:investor/core/errors/failure.dart';
 import 'package:investor/core/result/result.dart';
 import 'package:investor/core/router/app_router.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
+import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
+import 'package:investor/features/ipo/presentation/pages/ipo_list_page.dart';
 import 'package:investor/features/notifications/domain/notification_settings.dart';
 import 'package:investor/features/notifications/presentation/notification_providers.dart';
 import 'package:investor/features/notifications/presentation/notification_settings_page.dart';
+import 'package:investor/features/notifications/presentation/push_messages.dart';
 import 'package:investor/l10n/gen/app_localizations.dart';
 
+import '../../helpers/ipo_fixtures.dart';
 import '../../helpers/test_app.dart';
 
 /// A repository with a scriptable permission and save result.
@@ -243,6 +249,43 @@ void main() {
       expect(find.text('Open settings'), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'tapping an alert while settings is open opens the target, no crash',
+    (tester) async {
+      await pumpInvestorApp(
+        tester,
+        config: const AppConfig(),
+        ipoRepository: FakeIpoRepository(ipos: [openMainboard()]),
+      );
+      final router = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      ).read(routerProvider);
+      // The exact path that crashed on the phone: settings on top, then a
+      // grouped alert linking to the IPO tab — and again, as a second tap.
+      unawaited(router.push('/settings/notifications'));
+      await tester.pumpAndSettle();
+      openPushLink(router, '/ipo');
+      await tester.pumpAndSettle();
+      openPushLink(router, '/ipo');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(IpoListPage), findsOneWidget);
+
+      // A single-IPO alert lands on its detail, over the tabs.
+      unawaited(router.push('/settings/notifications'));
+      await tester.pumpAndSettle();
+      openPushLink(router, '/ipo/alpha-tech');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(IpoDetailPage), findsOneWidget);
+
+      // Allotment is a website page: no in-app navigation, no crash.
+      openPushLink(router, '/allotment');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the gear on Home opens the settings', (tester) async {
     await pumpInvestorApp(tester, config: const AppConfig());

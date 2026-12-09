@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/core_providers.dart';
 import '../../../core/router/app_router.dart';
@@ -66,19 +67,8 @@ class _PushMessagesState extends ConsumerState<PushMessages> {
     super.dispose();
   }
 
-  void _open(RemoteMessage message) {
-    final target = DeepLinkHandler.resolve(message.data['url'] as String?);
-    if (target is InAppTarget) {
-      ref.read(routerProvider).push(target.location);
-    } else if (target != null) {
-      final context = rootNavigatorKey.currentContext;
-      if (context != null) {
-        unawaited(
-          DeepLinkHandler.open(context, message.data['url'] as String?),
-        );
-      }
-    }
-  }
+  void _open(RemoteMessage message) =>
+      openPushLink(ref.read(routerProvider), message.data['url'] as String?);
 
   void _foreground(RemoteMessage message) {
     final title =
@@ -104,4 +94,27 @@ class _PushMessagesState extends ConsumerState<PushMessages> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Opens the screen an alert links to.
+///
+/// `go`, never `push`: alert links point at tab roots ("/ipo") as well as
+/// details, and pushing a location that contains the tab shell onto a stack
+/// that already has it puts the shell's page in the navigator twice — the
+/// "!keyReservation.contains(key)" crash, reproduced by tapping an alert
+/// while the settings screen was open. `go` builds the right stack in one
+/// step (tabs, then the IPO) and is harmless to repeat, so a message that
+/// arrives through both getInitialMessage and onMessageOpenedApp cannot
+/// open the same screen twice either.
+void openPushLink(GoRouter router, String? url) {
+  final target = DeepLinkHandler.resolve(url);
+  switch (target) {
+    case InAppTarget(:final location):
+      router.go(location);
+    case WebsiteTarget() || ExternalTarget():
+      final context = rootNavigatorKey.currentContext;
+      if (context != null) unawaited(DeepLinkHandler.open(context, url));
+    case null:
+      break;
+  }
 }
