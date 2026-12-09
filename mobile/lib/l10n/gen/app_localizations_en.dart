@@ -522,4 +522,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String newsOffline(String time) {
     return 'Offline. Showing headlines saved $time.';
   }
+
+  @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifTooltip => 'Notification settings';
+
+  @override
+  String get notifAlertsTitle => 'IPO alerts';
+
+  @override
+  String get notifOnHere => 'On for this phone.';
+
+  @override
+  String get notifPitch =>
+      'Get an alert on the days that matter, without opening the app.';
+
+  @override
+  String get notifUnavailable =>
+      'Notifications aren\'t set up in this build yet.';
+
+  @override
+  String get notifBlocked =>
+      'Notifications are blocked for Investor. Allow them in your phone\'s settings, then come back.';
+
+  @override
+  String get notifOpenSettings => 'Open settings';
+
+  @override
+  String get notifAsks =>
+      'Your phone will ask for permission when you turn this on.';
+
+  @override
+  String get notifNewIpo => 'New IPO announced';
+
+  @override
+  String get notifNewIpoHint => 'When an upcoming IPO first appears.';
+
+  @override
+  String get notifOpen => 'IPO opens';
+
+  @override
+  String get notifOpenHint => 'The day bidding starts.';
+
+  @override
+  String get notifClosing => 'Closes today';
+
+  @override
+  String get notifClosingHint => 'The last day to apply.';
+
+  @override
+  String get notifAllotment => 'Allotment date';
+
+  @override
+  String get notifAllotmentHint =>
+      'The day allotment is finalised, with a link to check.';
+
+  @override
+  String get notifListing => 'Listing date';
+
+  @override
+  String get notifListingHint => 'The morning shares list.';
+
+  @override
+  String get notifResult => 'Listing gain or loss';
+
+  @override
+  String get notifResultHint =>
+      'The actual listing price against the issue price, once known.';
+
+  @override
+  String get notifSavedHere => 'Saved on this phone.';
+
+  @override
+  String get notifSaveFailed =>
+      'Couldn\'t save. Check your connection and try again.';
+
+  @override
+  String get notifDeviceId => 'Device ID (for support)';
+
+  @override
+  String get notifView => 'View';
 }

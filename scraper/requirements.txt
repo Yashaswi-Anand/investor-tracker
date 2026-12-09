@@ -1,3 +1,6 @@
 requests==2.32.3
 beautifulsoup4==4.12.3
 pytest==8.3.4
+# Notifications: signs the service-account token for Firestore and FCM.
+# Only imported when FIREBASE_SERVICE_ACCOUNT is set.
+google-auth==2.40.3

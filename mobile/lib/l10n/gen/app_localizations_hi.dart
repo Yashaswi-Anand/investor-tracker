@@ -522,4 +522,82 @@ class AppLocalizationsHi extends AppLocalizations {
   String newsOffline(String time) {
     return 'ऑफ़लाइन। $time की सेव की हुई सुर्खियाँ दिख रही हैं।';
   }
+
+  @override
+  String get notifTitle => 'नोटिफ़िकेशन';
+
+  @override
+  String get notifTooltip => 'नोटिफ़िकेशन सेटिंग';
+
+  @override
+  String get notifAlertsTitle => 'IPO अलर्ट';
+
+  @override
+  String get notifOnHere => 'इस फ़ोन पर चालू।';
+
+  @override
+  String get notifPitch => 'ज़रूरी दिनों पर अलर्ट पाएँ, ऐप खोले बिना।';
+
+  @override
+  String get notifUnavailable => 'इस बिल्ड में नोटिफ़िकेशन अभी सेट नहीं हैं।';
+
+  @override
+  String get notifBlocked =>
+      'Investor के लिए नोटिफ़िकेशन बंद हैं। फ़ोन की सेटिंग में इन्हें चालू करें, फिर वापस आएँ।';
+
+  @override
+  String get notifOpenSettings => 'सेटिंग खोलें';
+
+  @override
+  String get notifAsks => 'चालू करने पर फ़ोन अनुमति माँगेगा।';
+
+  @override
+  String get notifNewIpo => 'नया IPO';
+
+  @override
+  String get notifNewIpoHint => 'जब कोई आने वाला IPO पहली बार दिखे।';
+
+  @override
+  String get notifOpen => 'IPO खुलना';
+
+  @override
+  String get notifOpenHint => 'बोली शुरू होने का दिन।';
+
+  @override
+  String get notifClosing => 'आज बंद';
+
+  @override
+  String get notifClosingHint => 'आवेदन का आखिरी दिन।';
+
+  @override
+  String get notifAllotment => 'अलॉटमेंट की तारीख';
+
+  @override
+  String get notifAllotmentHint =>
+      'अलॉटमेंट तय होने का दिन, स्टेटस देखने के लिंक के साथ।';
+
+  @override
+  String get notifListing => 'लिस्टिंग की तारीख';
+
+  @override
+  String get notifListingHint => 'जिस सुबह शेयर लिस्ट हों।';
+
+  @override
+  String get notifResult => 'लिस्टिंग गेन या लॉस';
+
+  @override
+  String get notifResultHint =>
+      'असली लिस्टिंग प्राइस बनाम इश्यू प्राइस, पता चलते ही।';
+
+  @override
+  String get notifSavedHere => 'इस फ़ोन पर सेव।';
+
+  @override
+  String get notifSaveFailed => 'सेव नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get notifDeviceId => 'डिवाइस ID (सपोर्ट के लिए)';
+
+  @override
+  String get notifView => 'देखें';
 }

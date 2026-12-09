@@ -1,0 +1,96 @@
+rules_version = '2';
+
+// ===========================================================================
+// Firestore security rules — investor-ipo-tracker.
+//
+// These are published from the Firebase console (Firestore -> Rules), not
+// from this file. The file is the reviewed copy in version control.
+//
+// BEFORE PUBLISHING: the `pans` block below is written from the description
+// in PROJECT_CONTEXT.md §7.6. Compare it with the rules live in the console
+// and keep whichever is stricter. The two NEW blocks are `settings` under
+// users/{uid} and the top-level `push_devices`.
+// ===========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // The six notification types, and nothing else, each a bool.
+    function validPrefs(prefs) {
+      return prefs is map
+        && prefs.keys().hasOnly(['new_ipo', 'ipo_open', 'ipo_closing',
+                                 'allotment', 'listing', 'listing_result'])
+        && prefs.values().hasOnly([true, false]);
+    }
+
+    match /users/{uid} {
+
+      // -- PANs (existing; see PROJECT_CONTEXT.md §7.6) ----------------------
+      match /pans/{pan} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['value', 'createdAt'])
+          && request.resource.data.value is string
+          && request.resource.data.value.matches('^[A-Z]{5}[0-9]{4}[A-Z]$')
+          && request.resource.data.value == pan;
+      }
+
+      // -- Notification settings (new) ---------------------------------------
+      // One document, users/{uid}/settings/notifications. A signed-in
+      // reader's choices follow them to every device; the scheduler reads it
+      // with its service account, which bypasses these rules.
+      match /settings/{doc} {
+        allow read: if isOwner(uid) && doc == 'notifications';
+        allow create, update: if isOwner(uid)
+          && doc == 'notifications'
+          && request.resource.data.keys().hasOnly(['enabled', 'prefs', 'updatedAt'])
+          && request.resource.data.enabled is bool
+          && validPrefs(request.resource.data.prefs)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(uid) && doc == 'notifications';
+      }
+    }
+
+    // -- Push devices (new) ---------------------------------------------------
+    // One document per browser or app install, id = a random 128-bit id the
+    // device generated and keeps to itself. Knowing the id is what lets a
+    // device update or remove its own registration; it is unguessable, and
+    // nobody can list or read the collection, so ids cannot be discovered.
+    //
+    // A signed-out device may register (notifications do not require an
+    // account). A signed-in device may only stamp its OWN uid on the
+    // document, never someone else's. Clearing the uid (sign-out) is allowed,
+    // since by then the device is no longer authenticated.
+    //
+    // The token is validated for shape only: whether it is real is decided by
+    // FCM at send time, and the scheduler deletes the document when FCM
+    // reports it dead.
+    match /push_devices/{deviceId} {
+      allow get, list: if false;
+
+      allow delete: if deviceId.matches('^[A-Za-z0-9_-]{22,64}$');
+
+      allow create, update: if deviceId.matches('^[A-Za-z0-9_-]{22,64}$')
+        && request.resource.data.keys().hasOnly(
+             ['token', 'platform', 'enabled', 'prefs', 'uid', 'locale', 'updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 20
+        && request.resource.data.token.size() < 4096
+        && request.resource.data.platform in ['web', 'android', 'ios']
+        && request.resource.data.enabled is bool
+        && validPrefs(request.resource.data.prefs)
+        && request.resource.data.locale in ['en', 'hi']
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.uid == null
+            || (signedIn() && request.resource.data.uid == request.auth.uid));
+    }
+  }
+}

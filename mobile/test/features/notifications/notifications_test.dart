@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:investor/core/errors/failure.dart';
+import 'package:investor/core/result/result.dart';
+import 'package:investor/core/router/app_router.dart';
+import 'package:investor/features/app_config/domain/entities/app_config.dart';
+import 'package:investor/features/notifications/domain/notification_settings.dart';
+import 'package:investor/features/notifications/presentation/notification_providers.dart';
+import 'package:investor/features/notifications/presentation/notification_settings_page.dart';
+import 'package:investor/l10n/gen/app_localizations.dart';
+
+import '../../helpers/test_app.dart';
+
+/// A repository with a scriptable permission and save result.
+final class FakeNotificationRepository implements NotificationRepository {
+  FakeNotificationRepository({
+    this.available = true,
+    this.current = PushPermission.notDetermined,
+    this.answer = PushPermission.granted,
+  });
+
+  @override
+  final bool available;
+  PushPermission current;
+  PushPermission answer;
+  Result<void> saveResult = const Ok(null);
+  NotificationSettings stored = NotificationSettings.initial;
+  final List<NotificationSettings> saved = [];
+  int prompts = 0;
+
+  @override
+  String get deviceId => 'AAAAAAAAAAAAAAAAAAAAAA';
+
+  @override
+  NotificationSettings loadLocal() => stored;
+
+  @override
+  Future<PushPermission> permission() async => current;
+
+  @override
+  Future<PushPermission> requestPermission() async {
+    prompts++;
+    current = answer;
+    return answer;
+  }
+
+  @override
+  Future<Result<void>> save(NotificationSettings settings) async {
+    saved.add(settings);
+    if (saveResult.isOk) stored = settings;
+    return saveResult;
+  }
+
+  @override
+  Future<void> refreshRegistration() async {}
+}
+
+ProviderContainer container(FakeNotificationRepository repo) {
+  final c = ProviderContainer(
+    overrides: [notificationRepositoryProvider.overrideWithValue(repo)],
+  );
+  addTearDown(c.dispose);
+  return c;
+}
+
+void main() {
+  group('NotificationSettings', () {
+    test('starts off with every type on', () {
+      final initial = NotificationSettings.initial;
+      expect(initial.enabled, isFalse);
+      expect(initial.prefs.values, everyElement(isTrue));
+    });
+
+    test('round-trips the shape the website and scheduler use', () {
+      final settings = NotificationSettings.initial.copyWith(
+        enabled: true,
+        type: NotificationType.ipoOpen,
+        value: false,
+      );
+      final json = settings.toJson();
+      expect(json['enabled'], isTrue);
+      expect((json['prefs']! as Map)['ipo_open'], isFalse);
+      expect(NotificationSettings.fromJson(json), settings);
+    });
+
+    test('reads tolerantly: junk and missing keys become on', () {
+      final settings = NotificationSettings.fromJson({
+        'enabled': 'yes',
+        'prefs': {'listing': false, 'allotment': 'no', 'mystery': false},
+      });
+      expect(settings.enabled, isFalse);
+      expect(settings.prefs[NotificationType.listing], isFalse);
+      expect(settings.prefs[NotificationType.allotment], isTrue);
+      expect(
+        NotificationSettings.fromJson('nope'),
+        NotificationSettings.initial,
+      );
+    });
+
+    test('master off overrides without erasing choices', () {
+      final off = NotificationSettings.initial.copyWith(
+        type: NotificationType.listing,
+        value: false,
+      );
+      expect(off.wants(NotificationType.ipoOpen), isFalse);
+      final on = off.copyWith(enabled: true);
+      expect(on.wants(NotificationType.ipoOpen), isTrue);
+      expect(on.wants(NotificationType.listing), isFalse);
+    });
+  });
+
+  group('NotificationController', () {
+    test('enabling asks permission once, then saves', () async {
+      final repo = FakeNotificationRepository();
+      final c = container(repo);
+      await c.read(notificationControllerProvider.future);
+
+      final result = await c
+          .read(notificationControllerProvider.notifier)
+          .setEnabled(true);
+
+      expect(result, PushPermission.granted);
+      expect(repo.prompts, 1);
+      expect(repo.saved.last.enabled, isTrue);
+      expect(c.read(notificationControllerProvider).value!.active, isTrue);
+    });
+
+    test('a refusal leaves everything off and saves nothing', () async {
+      final repo = FakeNotificationRepository(answer: PushPermission.denied);
+      final c = container(repo);
+      await c.read(notificationControllerProvider.future);
+
+      await c.read(notificationControllerProvider.notifier).setEnabled(true);
+
+      expect(repo.saved, isEmpty);
+      final state = c.read(notificationControllerProvider).value!;
+      expect(state.active, isFalse);
+      expect(state.permission, PushPermission.denied);
+    });
+
+    test('a failed save moves the switch back and reports it', () async {
+      final repo = FakeNotificationRepository(current: PushPermission.granted)
+        ..stored = NotificationSettings.initial.copyWith(enabled: true)
+        ..saveResult = const Err(NetworkFailure('offline'));
+      final c = container(repo);
+      await c.read(notificationControllerProvider.future);
+
+      await c
+          .read(notificationControllerProvider.notifier)
+          .setType(NotificationType.listing, false);
+
+      final state = c.read(notificationControllerProvider).value!;
+      expect(state.settings.prefs[NotificationType.listing], isTrue);
+      expect(state.lastFailure, isA<NetworkFailure>());
+    });
+
+    test('master off keeps the individual choices', () async {
+      final repo = FakeNotificationRepository(current: PushPermission.granted)
+        ..stored = NotificationSettings.initial
+            .copyWith(enabled: true)
+            .copyWith(type: NotificationType.allotment, value: false);
+      final c = container(repo);
+      await c.read(notificationControllerProvider.future);
+
+      await c.read(notificationControllerProvider.notifier).setEnabled(false);
+
+      expect(repo.saved.last.enabled, isFalse);
+      expect(repo.saved.last.prefs[NotificationType.allotment], isFalse);
+    });
+  });
+
+  group('NotificationSettingsPage', () {
+    Future<void> pumpPage(
+      WidgetTester tester,
+      FakeNotificationRepository repo,
+    ) => tester.pumpWidget(
+      ProviderScope(
+        overrides: [notificationRepositoryProvider.overrideWithValue(repo)],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NotificationSettingsPage(),
+        ),
+      ),
+    );
+
+    testWidgets('a build without Firebase says so and locks the switches', (
+      tester,
+    ) async {
+      await pumpPage(tester, FakeNotificationRepository(available: false));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Notifications aren't set up in this build yet."),
+        findsOneWidget,
+      );
+      final master = tester.widget<SwitchListTile>(
+        find.byType(SwitchListTile).first,
+      );
+      expect(master.onChanged, isNull);
+    });
+
+    testWidgets('turning on enables the six switches', (tester) async {
+      final repo = FakeNotificationRepository();
+      await pumpPage(tester, repo);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Your phone will ask for permission when you turn this on.'),
+        findsOneWidget,
+      );
+      SwitchListTile tile(String label) => tester.widget<SwitchListTile>(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(SwitchListTile),
+        ),
+      );
+      expect(tile('Closes today').onChanged, isNull);
+
+      await tester.tap(find.text('IPO alerts'));
+      await tester.pumpAndSettle();
+
+      expect(repo.prompts, 1);
+      expect(find.text('On for this phone.'), findsOneWidget);
+      expect(tile('Closes today').onChanged, isNotNull);
+
+      await tester.tap(find.text('Closes today'));
+      await tester.pumpAndSettle();
+      expect(repo.saved.last.prefs[NotificationType.ipoClosing], isFalse);
+    });
+
+    testWidgets('blocked permission explains and offers settings', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(current: PushPermission.denied),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Notifications are blocked for Investor'),
+        findsOneWidget,
+      );
+      expect(find.text('Open settings'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the gear on Home opens the settings', (tester) async {
+    await pumpInvestorApp(tester, config: const AppConfig());
+    await tester.tap(find.byTooltip('Notification settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationSettingsPage), findsOneWidget);
+    // Not configured in tests: the honest message, no crash.
+    expect(
+      find.text("Notifications aren't set up in this build yet."),
+      findsOneWidget,
+    );
+    expect(rootNavigatorKey.currentState!.canPop(), isTrue);
+  });
+}

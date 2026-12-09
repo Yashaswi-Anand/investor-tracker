@@ -63,6 +63,9 @@ export const SUPABASE = {
     ipos: "/rest/v1/ipos",
     gmpHistory: "/rest/v1/gmp_history",
     subscriptionHistory: "/rest/v1/subscription_history",
+    // Sent IPO alerts — public, read-only (RLS: status = 'sent'). See
+    // database/migrations/2026-12-09_ipo_notifications.sql.
+    notificationEvents: "/rest/v1/notification_events",
   },
 };
 

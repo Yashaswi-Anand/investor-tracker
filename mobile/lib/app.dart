@@ -8,6 +8,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/app_config/presentation/providers/app_config_providers.dart';
 import 'features/app_config/presentation/widgets/app_gate.dart';
+import 'features/notifications/presentation/push_messages.dart';
 import 'l10n/gen/app_localizations.dart';
 
 class InvestorApp extends ConsumerWidget {
@@ -21,6 +22,7 @@ class InvestorApp extends ConsumerWidget {
     return MaterialApp.router(
       title: Env.appName,
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: scaffoldMessengerKey,
       routerConfig: ref.watch(routerProvider),
       theme: AppTheme.light(spec, remoteFonts: remoteFonts),
       darkTheme: AppTheme.dark(spec, remoteFonts: remoteFonts),
@@ -33,7 +35,9 @@ class InvestorApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) {
-        final gated = AppGate(child: child ?? const SizedBox.shrink());
+        final gated = PushMessages(
+          child: AppGate(child: child ?? const SizedBox.shrink()),
+        );
         if (Env.isProduction) return gated;
         // Dev and staging builds say so in the corner, so a screenshot of
         // the wrong one is caught before it reaches a bug report.

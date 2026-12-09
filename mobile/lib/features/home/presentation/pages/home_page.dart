@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../config/env.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/router/route_paths.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -86,6 +88,14 @@ class HomePage extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 16,
+          actions: [
+            IconButton(
+              tooltip: l10n.notifTooltip,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.push(RoutePaths.notificationSettings),
+            ),
+            const SizedBox(width: 4),
+          ],
           title: Row(
             children: [
               const RemoteLogo(size: 32),

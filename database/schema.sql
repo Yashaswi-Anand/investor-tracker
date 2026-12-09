@@ -160,3 +160,12 @@ drop trigger if exists ipos_touch_updated_at on public.ipos;
 create trigger ipos_touch_updated_at
   before update on public.ipos
   for each row execute function public.touch_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- IPO notifications (event log + per-device delivery log).
+-- The full, commented definition is in
+--   database/migrations/2026-12-09_ipo_notifications.sql
+-- Run that file once on an existing database; a fresh install runs it right
+-- after this one. Preferences and device tokens live in Firestore, not here
+-- (see firebase/firestore.rules).
+-- ---------------------------------------------------------------------------

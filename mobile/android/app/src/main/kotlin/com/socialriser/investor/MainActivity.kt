@@ -1,7 +1,14 @@
 package com.socialriser.investor
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,8 +22,57 @@ class MainActivity : FlutterActivity() {
         "newyear" to ".NewYearIcon",
     )
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createAlertChannel()
+    }
+
+    /**
+     * The channel IPO alerts arrive on (scraper/push.py sends channel_id
+     * "ipo_alerts"). High importance so "closes today" shows as a heads-up;
+     * the reader can lower it in system settings. Creating it again is a
+     * no-op, so doing this on every launch is safe.
+     */
+    private fun createAlertChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val channel = NotificationChannel(
+            "ipo_alerts",
+            "IPO alerts",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply { description = "IPO openings, closing days, allotment and listings" }
+        getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+    }
+
+    /** This app's notification settings page, for a reader who blocked them. */
+    private fun openNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", packageName, null))
+        }
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.socialriser.investor/system",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "openNotificationSettings" -> {
+                    try {
+                        openNotificationSettings()
+                        result.success(null)
+                    } catch (error: Exception) {
+                        result.error("unavailable", error.message, null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.socialriser.investor/launcher_icon",

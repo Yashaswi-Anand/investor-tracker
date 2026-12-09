@@ -83,6 +83,20 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Push notifications (firebase_messaging). Alerts sent without a
+             channel, or before the app first ran, use this channel and this
+             monochrome status-bar icon; a full-colour launcher icon would
+             show as a white square there. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="ipo_alerts" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/ic_launcher_background" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

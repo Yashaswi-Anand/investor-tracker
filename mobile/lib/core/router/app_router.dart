@@ -13,6 +13,7 @@ import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/ipo/presentation/pages/ipo_detail_page.dart';
 import '../../features/ipo/presentation/pages/ipo_list_page.dart';
 import '../../features/news/presentation/pages/news_page.dart';
+import '../../features/notifications/presentation/notification_settings_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'route_paths.dart';
@@ -45,6 +46,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.onboarding,
         builder: (context, state) => const OnboardingPage(),
+      ),
+      GoRoute(
+        path: RoutePaths.notificationSettings,
+        builder: (context, state) => const NotificationSettingsPage(),
       ),
       // The tabs keep their own stacks and scroll positions.
       StatefulShellRoute.indexedStack(

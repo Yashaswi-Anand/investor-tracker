@@ -299,5 +299,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "notifTitle": "Notifications",
+  "notifTooltip": "Notification settings",
+  "notifAlertsTitle": "IPO alerts",
+  "notifOnHere": "On for this phone.",
+  "notifPitch": "Get an alert on the days that matter, without opening the app.",
+  "notifUnavailable": "Notifications aren't set up in this build yet.",
+  "notifBlocked": "Notifications are blocked for Investor. Allow them in your phone's settings, then come back.",
+  "notifOpenSettings": "Open settings",
+  "notifAsks": "Your phone will ask for permission when you turn this on.",
+  "notifNewIpo": "New IPO announced",
+  "notifNewIpoHint": "When an upcoming IPO first appears.",
+  "notifOpen": "IPO opens",
+  "notifOpenHint": "The day bidding starts.",
+  "notifClosing": "Closes today",
+  "notifClosingHint": "The last day to apply.",
+  "notifAllotment": "Allotment date",
+  "notifAllotmentHint": "The day allotment is finalised, with a link to check.",
+  "notifListing": "Listing date",
+  "notifListingHint": "The morning shares list.",
+  "notifResult": "Listing gain or loss",
+  "notifResultHint": "The actual listing price against the issue price, once known.",
+  "notifSavedHere": "Saved on this phone.",
+  "notifSaveFailed": "Couldn't save. Check your connection and try again.",
+  "notifDeviceId": "Device ID (for support)",
+  "notifView": "View"
 }

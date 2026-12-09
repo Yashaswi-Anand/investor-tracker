@@ -8,6 +8,7 @@ abstract final class RoutePaths {
   static const String onboarding = '/onboarding';
   static const String ipos = '/ipo';
   static const String news = '/news';
+  static const String notificationSettings = '/settings/notifications';
 
   static String ipoDetail(String slug) => '/ipo/${Uri.encodeComponent(slug)}';
 
@@ -17,6 +18,7 @@ abstract final class RoutePaths {
     RegExp(r'^/ipo$'),
     RegExp(r'^/ipo/[^/]+$'),
     RegExp(r'^/news$'),
+    RegExp(r'^/settings/notifications$'),
   ];
 
   /// Whether this build has a screen for [path].

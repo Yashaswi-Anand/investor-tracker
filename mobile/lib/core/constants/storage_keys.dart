@@ -20,6 +20,13 @@ abstract final class StorageKeys {
   static const String cachedNews = 'news.cached.json';
   static const String cachedNewsAt = 'news.cached.at';
 
+  /// IPO alert choices ({enabled, prefs}), this install's random device id,
+  /// and when its push registration was last written.
+  static const String notificationSettings = 'notifications.settings';
+  static const String notificationDeviceId = 'notifications.device_id';
+  static const String notificationSyncFingerprint = 'notifications.sync';
+  static const String notificationSyncAt = 'notifications.sync_at';
+
   /// Ids of announcements already shown once.
   static const String dismissedAnnouncements = 'announcements.dismissed';
 

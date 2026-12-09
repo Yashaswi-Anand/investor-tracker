@@ -57,7 +57,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "23 October 2026";
+const EFFECTIVE_DATE = "9 December 2026";
 
 // Ads are disclosed here BEFORE they serve, which is both Google's
 // requirement and the only way this page stays true across the switch.
@@ -240,6 +240,37 @@ export default function PrivacyPage() {
           everything under it deleted by <Link href="/contact">asking us</Link>.
         </p>
 
+        <h2>If you turn on notifications</h2>
+        <p>
+          IPO alerts are <strong>off unless you turn them on</strong> on the
+          notification settings page, and your browser asks your permission
+          first. They work with or without an account.
+        </p>
+        <p>
+          When you turn them on, we store a <strong>push token</strong> — a
+          random address your browser&apos;s push service issues so an alert can
+          reach it — together with which alerts you chose, a random device id
+          your browser made up, the language, and, if you are signed in, your
+          account id. That record is in Google Firebase (Firestore), like the
+          account itself. Signed in, your choices are also saved to your
+          account so they apply on every device you use.
+        </p>
+        <p>
+          Alerts are sent through Google&apos;s Firebase Cloud Messaging and your
+          browser&apos;s own push service (Google for Chrome and Android,
+          Mozilla for Firefox, Apple for Safari). Each alert carries the same
+          text everyone subscribed to it receives — an IPO&apos;s name, dates or
+          listing price — and never your PAN, your name or anything else about
+          you. We log, per device, which alerts were delivered, so the same
+          alert is never sent twice; that log holds the device id and account
+          id, not your token or any personal detail.
+        </p>
+        <p>
+          Turn alerts off at any time on the settings page, or block
+          notifications for this site in your browser. A token that stops
+          working is deleted automatically the next time an alert is sent.
+        </p>
+
         <h2>What is stored in your browser</h2>
         <p>
           The following sit in local storage on your own device, none of them
@@ -249,6 +280,13 @@ export default function PrivacyPage() {
         <ul className="policy-list">
           <li>
             <code>theme</code> — whether you chose light or dark.
+          </li>
+          <li>
+            <code>notif-settings</code>, <code>notif-device-id</code>,{" "}
+            <code>notif-last-sync</code>, <code>notif-seen-at</code> — which
+            alerts you chose, this browser&apos;s random device id, when its
+            registration was last refreshed, and which recent alerts you have
+            seen. Written only once you open the notification settings.
           </li>
           <li>
             <code>firebase:authUser:…</code> — written by Google&apos;s sign-in
@@ -272,7 +310,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          Clearing your browser data for this site removes all four, and the
+          Clearing your browser data for this site removes all of them, and the
           allotment page has an <strong>Erase everything</strong> button that
           does the same thing in one tap. The app also caches pages through a
           service worker so it opens quickly and still works on a poor
@@ -348,8 +386,13 @@ export default function PrivacyPage() {
           <strong>Google Fonts.</strong> The site loads its typeface from
           Google&apos;s font servers, so your browser makes a request to Google
           when a page loads. That request carries your IP address and browser
-          details to Google, governed by Google&apos;s own privacy policy. This
-          is the only third party your browser talks to directly.
+          details to Google, governed by Google&apos;s own privacy policy.
+        </p>
+        <p>
+          <strong>Google Firebase</strong>, only if you sign in, save a PAN or
+          turn on notifications — the sections above say what each sends.
+          With notifications on, your browser&apos;s push service (Google,
+          Mozilla or Apple, depending on the browser) delivers the alerts.
         </p>
         <p>
           The IPO data itself is fetched by our server, not by your browser, so

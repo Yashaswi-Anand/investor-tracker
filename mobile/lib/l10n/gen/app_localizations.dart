@@ -985,6 +985,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline. Showing headlines saved {time}.'**
   String newsOffline(String time);
+
+  /// No description provided for @notifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifTitle;
+
+  /// No description provided for @notifTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notifTooltip;
+
+  /// No description provided for @notifAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IPO alerts'**
+  String get notifAlertsTitle;
+
+  /// No description provided for @notifOnHere.
+  ///
+  /// In en, this message translates to:
+  /// **'On for this phone.'**
+  String get notifOnHere;
+
+  /// No description provided for @notifPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Get an alert on the days that matter, without opening the app.'**
+  String get notifPitch;
+
+  /// No description provided for @notifUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications aren\'t set up in this build yet.'**
+  String get notifUnavailable;
+
+  /// No description provided for @notifBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked for Investor. Allow them in your phone\'s settings, then come back.'**
+  String get notifBlocked;
+
+  /// No description provided for @notifOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notifOpenSettings;
+
+  /// No description provided for @notifAsks.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone will ask for permission when you turn this on.'**
+  String get notifAsks;
+
+  /// No description provided for @notifNewIpo.
+  ///
+  /// In en, this message translates to:
+  /// **'New IPO announced'**
+  String get notifNewIpo;
+
+  /// No description provided for @notifNewIpoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When an upcoming IPO first appears.'**
+  String get notifNewIpoHint;
+
+  /// No description provided for @notifOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'IPO opens'**
+  String get notifOpen;
+
+  /// No description provided for @notifOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The day bidding starts.'**
+  String get notifOpenHint;
+
+  /// No description provided for @notifClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes today'**
+  String get notifClosing;
+
+  /// No description provided for @notifClosingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The last day to apply.'**
+  String get notifClosingHint;
+
+  /// No description provided for @notifAllotment.
+  ///
+  /// In en, this message translates to:
+  /// **'Allotment date'**
+  String get notifAllotment;
+
+  /// No description provided for @notifAllotmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The day allotment is finalised, with a link to check.'**
+  String get notifAllotmentHint;
+
+  /// No description provided for @notifListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing date'**
+  String get notifListing;
+
+  /// No description provided for @notifListingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The morning shares list.'**
+  String get notifListingHint;
+
+  /// No description provided for @notifResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing gain or loss'**
+  String get notifResult;
+
+  /// No description provided for @notifResultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The actual listing price against the issue price, once known.'**
+  String get notifResultHint;
+
+  /// No description provided for @notifSavedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone.'**
+  String get notifSavedHere;
+
+  /// No description provided for @notifSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check your connection and try again.'**
+  String get notifSaveFailed;
+
+  /// No description provided for @notifDeviceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Device ID (for support)'**
+  String get notifDeviceId;
+
+  /// No description provided for @notifView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get notifView;
 }
 
 class _AppLocalizationsDelegate

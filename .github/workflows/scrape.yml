@@ -7,6 +7,8 @@
 #   Repo -> Settings -> Secrets and variables -> Actions -> New repository secret
 #     SUPABASE_URL          = https://YOUR-PROJECT-REF.supabase.co
 #     SUPABASE_SERVICE_KEY  = eyJ... (service_role key)
+#     FIREBASE_SERVICE_ACCOUNT = service-account JSON (optional; enables
+#                                notifications — see the last step)
 #
 # Test it: Actions tab -> "scrape" -> "Run workflow" button.
 #
@@ -83,3 +85,21 @@ jobs:
           TIMETABLE_SOURCE: investorgain
           TIMETABLE_MAX_FETCHES_PER_RUN: "6"
         run: python run_once.py
+
+      # IPO notifications (scraper/notify.py). Runs even when the scrape step
+      # failed partway, since most events come from dates already stored.
+      # Without FIREBASE_SERVICE_ACCOUNT it logs "notifications are off" and
+      # exits cleanly. Needs database/migrations/2026-12-09_ipo_notifications.sql
+      # to have been run once in Supabase.
+      #
+      #   FIREBASE_SERVICE_ACCOUNT = the service-account JSON from
+      #   Firebase console -> Project settings -> Service accounts ->
+      #   Generate new private key (paste the whole file as the secret).
+      - name: Send notifications
+        if: ${{ !cancelled() }}
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python notify.py

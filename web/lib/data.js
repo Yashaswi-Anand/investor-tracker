@@ -269,3 +269,15 @@ export function gmpDeltas(snapshots) {
   }
   return out;
 }
+
+/**
+ * The latest IPO alerts that went out, newest first — the same text every
+ * subscriber received, nothing about any reader. Empty until the
+ * notifications migration has been run, like every read here.
+ */
+export async function getNotificationFeed(limit = 20) {
+  return get(
+    "notificationEvents",
+    `select=event_key,slug,type,title,body,url,sent_at&status=eq.sent&order=sent_at.desc&limit=${limit}`
+  );
+}
