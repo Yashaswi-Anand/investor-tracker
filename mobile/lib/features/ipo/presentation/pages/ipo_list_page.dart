@@ -100,9 +100,11 @@ class _ListBody extends ConsumerStatefulWidget {
   final bool fromCache;
   final DateTime savedAt;
 
-  /// How long the cards give way to skeletons after a filter, sort or
-  /// search change. Typing restarts it, so results land once typing pauses.
-  static const Duration settle = Duration(milliseconds: 450);
+  /// How long the cards give way to skeletons: when the tab first opens
+  /// (the list is usually already loaded from Home, so it would otherwise
+  /// never show) and after a filter, sort or search change. Typing restarts
+  /// it, so results land once typing pauses.
+  static const Duration settle = Duration(milliseconds: 750);
 
   @override
   ConsumerState<_ListBody> createState() => _ListBodyState();
@@ -110,6 +112,15 @@ class _ListBody extends ConsumerStatefulWidget {
 
 class _ListBodyState extends ConsumerState<_ListBody> {
   Timer? _settle;
+
+  @override
+  void initState() {
+    super.initState();
+    _settling = true;
+    _settle = Timer(_ListBody.settle, () {
+      if (mounted) setState(() => _settling = false);
+    });
+  }
 
   @override
   void dispose() {

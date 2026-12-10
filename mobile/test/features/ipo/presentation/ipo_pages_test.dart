@@ -134,7 +134,7 @@ void main() {
     );
   });
 
-  testWidgets('a filter change shows skeletons, then the matching cards', (
+  testWidgets('opening the tab and changing a filter show skeletons first', (
     tester,
   ) async {
     await pumpInvestorApp(
@@ -144,7 +144,12 @@ void main() {
       ipoRepository: repo(),
     );
     await tester.tap(find.text('IPOs').last);
+    await tester.pump();
+    // The list is already loaded from Home; the tab still opens on
+    // skeletons so it never just pops in.
+    expect(find.byType(IpoCardSkeleton), findsWidgets);
     await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsNWidgets(3));
     await tester.tap(find.text('SME 1'));
     await tester.pump();
     expect(find.byType(IpoCardSkeleton), findsWidgets);

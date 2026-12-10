@@ -45,11 +45,11 @@ class _SkeletonState extends State<Skeleton>
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = Color.alphaBlend(
-      scheme.onSurface.withValues(alpha: isDark ? 0.09 : 0.07),
+      scheme.onSurface.withValues(alpha: isDark ? 0.15 : 0.08),
       scheme.surface,
     );
     final shine = Color.alphaBlend(
-      scheme.onSurface.withValues(alpha: isDark ? 0.17 : 0.02),
+      scheme.onSurface.withValues(alpha: isDark ? 0.28 : 0.02),
       scheme.surface,
     );
     return AnimatedBuilder(
