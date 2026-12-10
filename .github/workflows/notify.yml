@@ -1,0 +1,59 @@
+# ===========================================================================
+# IPO alerts — sends due notifications to the mobile app, on their own
+# schedule, separately from the scraper.
+#
+# Why a second workflow: the scraper asks GitHub for a run every two hours
+# and gets two or three a day (see the note in scrape.yml). On 10 Dec 2026
+# the only run between 17:30 and 10:00 IST came at 03:05 — quiet hours — so
+# the morning's listing alerts never went out.
+#
+# What GitHub actually delivers rises with what is asked for: */15 gave a
+# run every ~34 minutes (scrape.yml, 26 Aug). So this job asks every 15
+# minutes, but only for the hours alerts may be sent (08:00–21:00 IST), and
+# does no scraping — it reads Supabase and Firestore and exits in seconds.
+#
+# Extra runs are free of risk: every (alert, device) pair is claimed once
+# by a unique row in notification_deliveries, so a run that finds nothing
+# new sends nothing. The scraper's own "Send notifications" step stays, so
+# alerts for freshly scraped data still go out right after a scrape.
+#
+# Minutes 7/22/37/52, not 0/15/30/45: the quarter hours are the most
+# contended slots on GitHub's shared scheduler and the first dropped.
+# Hours are UTC: 2–15 UTC is 07:30–21:30 IST; notify.py itself skips the
+# quiet-hours edges.
+# ===========================================================================
+
+name: notify
+
+on:
+  schedule:
+    - cron: "7,22,37,52 2-15 * * *"
+  workflow_dispatch: {}        # manual run button
+
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Send notifications
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python notify.py

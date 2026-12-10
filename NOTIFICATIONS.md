@@ -20,9 +20,12 @@ daytime run. Several events of one type in one run become one push
 ## How it fits the existing system
 
 ```
-GitHub Actions cron (every 2 h)
-  scraper/run_once.py        updates Supabase (unchanged)
-  scraper/notify.py          NEW step: finds due events, sends, logs
+GitHub Actions
+  scrape.yml  (asks every 2 h)    run_once.py, then notify.py
+  notify.yml  (asks every 15 min, 08:00–21:30 IST)  notify.py only
+  — GitHub delivers far fewer scheduled runs than asked (scrape.yml gets
+    2–3 a day), so alerts have their own frequent, light schedule.
+  scraper/notify.py          finds due events, sends, logs
         │  reads  Supabase ipos                     (service key)
         │  reads  Firestore push_devices, users/*/settings/notifications
         │  writes Supabase notification_events, notification_deliveries
