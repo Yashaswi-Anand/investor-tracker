@@ -600,4 +600,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifView => 'देखें';
+
+  @override
+  String get notifHistoryTitle => 'हाल के अलर्ट';
+
+  @override
+  String get notifHistoryHint => 'ऐप पर भेजे गए आख़िरी 15 अलर्ट।';
+
+  @override
+  String get notifHistoryEmpty => 'अभी तक कोई अलर्ट नहीं भेजा गया।';
+
+  @override
+  String get notifHistoryError => 'हाल के अलर्ट लोड नहीं हो सके।';
+
+  @override
+  String get notifHistoryRetry => 'फिर कोशिश करें';
 }

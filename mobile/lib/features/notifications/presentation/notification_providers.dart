@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/result/result.dart';
+import '../data/alert_history_data_source.dart';
 import '../data/notification_repository_impl.dart';
 import '../domain/notification_settings.dart';
+import '../domain/sent_alert.dart';
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) => NotificationRepositoryImpl(
@@ -122,3 +124,10 @@ final class NotificationController extends AsyncNotifier<NotificationState> {
     });
   }
 }
+
+/// The last [SentAlert.historySize] alerts, for the settings screen.
+/// Pull-to-refresh or reopening the screen fetches again.
+final alertHistoryProvider = FutureProvider.autoDispose<List<SentAlert>>(
+  (ref) => AlertHistoryDataSource(ref.watch(supabaseDioProvider)).fetchRecent(),
+  retry: noAutoRetry,
+);

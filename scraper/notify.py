@@ -66,6 +66,19 @@ def unique_tokens(devices):
     return list(by_token.values())
 
 
+def prune_history(store, today, out=print):
+    """Keep the alert history to the newest rules.HISTORY_KEEP, deleting
+    only events that can no longer be due. A failure here never stops
+    alerts from going out."""
+    try:
+        doomed = rules.history_to_delete(store.history(), today)
+        if doomed:
+            store.delete_events(doomed)
+            out(f"notify: history — removed {len(doomed)} old alert(s).")
+    except Exception as error:  # noqa: BLE001 — pruning is housekeeping
+        out(f"notify: history cleanup skipped ({error}).")
+
+
 def run(store, firebase, now_ist, dry_run=False, out=print):
     """One pass. Returns {event_key: {"recipients", "delivered", "failed"}}."""
     summary = {}
@@ -76,6 +89,9 @@ def run(store, firebase, now_ist, dry_run=False, out=print):
         out(f"notify: {now_ist:%H:%M} IST is quiet hours — nothing is sent "
             f"before {rules.QUIET_UNTIL}:00 or from {rules.QUIET_FROM}:00.")
         return summary
+
+    if not dry_run:
+        prune_history(store, now_ist.date().isoformat(), out)
 
     events = rules.due_events(store.ipos(), now_ist)
     if not events:

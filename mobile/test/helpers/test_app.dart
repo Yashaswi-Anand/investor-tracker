@@ -16,6 +16,7 @@ import 'package:investor/features/ipo/presentation/providers/ipo_providers.dart'
 import 'package:investor/features/news/domain/entities/news_article.dart';
 import 'package:investor/features/news/domain/repositories/news_repository.dart';
 import 'package:investor/features/news/presentation/providers/news_providers.dart';
+import 'package:investor/features/notifications/presentation/notification_providers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -178,6 +179,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
           newsRepository ?? FakeNewsRepository(),
         ),
         clockProvider.overrideWithValue(() => clock),
+        alertHistoryProvider.overrideWith((ref) async => const []),
         remoteFontsEnabledProvider.overrideWithValue(false),
         networkImagesEnabledProvider.overrideWithValue(false),
         launcherIconServiceProvider.overrideWithValue(

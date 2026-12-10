@@ -190,6 +190,30 @@ class Store:
                 )
             )
 
+    def history(self):
+        """Every event, small columns only — for pruning."""
+        response = self.session.get(
+            f"{self.url}/notification_events",
+            headers=self._headers(),
+            params={"select": "event_key,status,event_date,sent_at", "limit": "5000"},
+            timeout=30,
+        )
+        self._check(response)
+        return response.json()
+
+    def delete_events(self, keys):
+        """Delete events (their delivery rows go with them, ON DELETE CASCADE)."""
+        for start in range(0, len(keys), 50):
+            chunk = keys[start:start + 50]
+            quoted = ",".join('"' + key.replace('"', "") + '"' for key in chunk)
+            response = self.session.delete(
+                f"{self.url}/notification_events",
+                headers=self._headers("return=minimal"),
+                params={"event_key": f"in.({quoted})"},
+                timeout=30,
+            )
+            self._check(response)
+
     def expire_stale(self, now=None):
         """Mark deliveries stuck in 'sending' as 'unknown' — never resent."""
         now = now or datetime.datetime.now(datetime.timezone.utc)

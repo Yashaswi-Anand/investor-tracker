@@ -102,6 +102,34 @@ def in_send_window(now_ist):
     return QUIET_UNTIL <= now_ist.hour < QUIET_FROM
 
 
+# The app shows the newest HISTORY_KEEP alerts. Older ones are deleted, but
+# only once they can never be due again: notification_events is also the
+# duplicate guard, and deleting a row that is still due would send it twice.
+# The longest window is NEW_IPO_DAYS / RESULT_DAYS after event_date, so an
+# event dated more than that (plus a day of margin) before today is safe.
+HISTORY_KEEP = 15
+
+
+def history_to_delete(rows, today, keep=HISTORY_KEEP):
+    """Keys of events to delete: everything except the newest `keep` sent
+    ones, and only if dated before the last day any event could be due.
+
+    rows: [{event_key, status, event_date, sent_at}], any order.
+    """
+    cutoff = _days_before(today, max(NEW_IPO_DAYS, RESULT_DAYS) + 1)
+    sent = sorted(
+        (r for r in rows if r.get("status") == "sent"),
+        key=lambda r: r.get("sent_at") or "",
+        reverse=True,
+    )
+    kept = {r["event_key"] for r in sent[:keep]}
+    return [
+        r["event_key"]
+        for r in rows
+        if r["event_key"] not in kept and (_date(r.get("event_date")) or today) < cutoff
+    ]
+
+
 def _date(value):
     return str(value)[:10] if value else None
 

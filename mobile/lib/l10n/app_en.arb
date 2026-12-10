@@ -324,5 +324,10 @@
   "notifSavedHere": "Saved on this phone.",
   "notifSaveFailed": "Couldn't save. Check your connection and try again.",
   "notifDeviceId": "Device ID (for support)",
-  "notifView": "View"
+  "notifView": "View",
+  "notifHistoryTitle": "Recent alerts",
+  "notifHistoryHint": "The last 15 alerts sent to the app.",
+  "notifHistoryEmpty": "No alerts have been sent yet.",
+  "notifHistoryError": "Could not load recent alerts.",
+  "notifHistoryRetry": "Try again"
 }

@@ -172,5 +172,10 @@
   "notifSavedHere": "इस फ़ोन पर सेव।",
   "notifSaveFailed": "सेव नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें।",
   "notifDeviceId": "डिवाइस ID (सपोर्ट के लिए)",
-  "notifView": "देखें"
+  "notifView": "देखें",
+  "notifHistoryTitle": "हाल के अलर्ट",
+  "notifHistoryHint": "ऐप पर भेजे गए आख़िरी 15 अलर्ट।",
+  "notifHistoryEmpty": "अभी तक कोई अलर्ट नहीं भेजा गया।",
+  "notifHistoryError": "हाल के अलर्ट लोड नहीं हो सके।",
+  "notifHistoryRetry": "फिर कोशिश करें"
 }

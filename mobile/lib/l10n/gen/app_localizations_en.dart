@@ -604,4 +604,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifView => 'View';
+
+  @override
+  String get notifHistoryTitle => 'Recent alerts';
+
+  @override
+  String get notifHistoryHint => 'The last 15 alerts sent to the app.';
+
+  @override
+  String get notifHistoryEmpty => 'No alerts have been sent yet.';
+
+  @override
+  String get notifHistoryError => 'Could not load recent alerts.';
+
+  @override
+  String get notifHistoryRetry => 'Try again';
 }

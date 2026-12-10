@@ -73,10 +73,25 @@ class FakeStore:
                 row.update(status=status, error=error)
 
     def close_event(self, key, recipients, delivered, failed, error=None):
+        status = "sent" if delivered or not failed else "failed"
         self.events[key].update(
-            status="sent" if delivered or not failed else "failed",
-            recipients=recipients, delivered=delivered, failed=failed,
+            status=status, recipients=recipients, delivered=delivered, failed=failed,
         )
+        if status == "sent" and not self.events[key].get("sent_at"):
+            self.events[key]["sent_at"] = "2026-12-09T03:37:00+00:00"  # like the real store
+
+    def history(self):
+        return [
+            {"event_key": k, "status": e["status"], "event_date": e["event_date"],
+             "sent_at": e.get("sent_at")}
+            for k, e in self.events.items()
+        ]
+
+    def delete_events(self, keys):
+        for key in keys:
+            self.events.pop(key, None)
+            for pair in [p for p in self.rows if p[0] == key]:
+                del self.rows[pair]
 
     def expire_stale(self, now=None):
         for row in self.rows.values():
@@ -367,3 +382,26 @@ def test_firestore_values_decode():
     assert push.decode_fields(fields) == {
         "token": "t", "enabled": True, "uid": None, "prefs": {"listing": False}
     }
+
+
+def test_history_keeps_15_and_never_deletes_an_alert_still_due():
+    store = FakeStore([OPENING])
+    fb = FakeFirebase([device("a")])
+    # 20 old alerts from November, already sent.
+    for i in range(20):
+        store.events[f"old-{i}:ipo_open:2026-11-{i + 1:02d}"] = {
+            "status": "sent", "event_date": f"2026-11-{i + 1:02d}",
+            "sent_at": f"2026-11-{i + 1:02d}T05:00:00+00:00",
+        }
+    out = []
+    notify.run(store, fb, NOW, out=out.append)
+    # Pruning runs first: 20 old ones become 15, then today's is added.
+    assert "notify: history — removed 5 old alert(s)." in out
+    assert KEY in store.events and store.events[KEY]["status"] == "sent"
+    # The next run prunes to 15 again, today's alert among them, and does
+    # not send it a second time. (That a still-due alert is never deleted
+    # even outside the newest 15 is tested in test_notify_rules.py.)
+    notify.run(store, fb, NOW.replace(hour=11), out=silent)
+    assert KEY in store.events and len(store.events) == 15
+    assert [d for d, _, _ in fb.sent] == ["a"]
+

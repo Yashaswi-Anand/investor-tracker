@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:investor/core/errors/failure.dart';
+import 'package:investor/core/providers/core_providers.dart';
 import 'package:investor/core/result/result.dart';
 import 'package:investor/core/router/app_router.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_list_page.dart';
 import 'package:investor/features/notifications/domain/notification_settings.dart';
+import 'package:investor/features/notifications/domain/sent_alert.dart';
 import 'package:investor/features/notifications/presentation/notification_providers.dart';
 import 'package:investor/features/notifications/presentation/notification_settings_page.dart';
 import 'package:investor/features/notifications/presentation/push_messages.dart';
@@ -179,10 +181,17 @@ void main() {
   group('NotificationSettingsPage', () {
     Future<void> pumpPage(
       WidgetTester tester,
-      FakeNotificationRepository repo,
-    ) => tester.pumpWidget(
+      FakeNotificationRepository repo, {
+      Future<List<SentAlert>> Function()? history,
+    }) => tester.pumpWidget(
       ProviderScope(
-        overrides: [notificationRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(repo),
+          alertHistoryProvider.overrideWith(
+            (ref) => history?.call() ?? Future.value(const <SentAlert>[]),
+          ),
+          clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 10, 6)),
+        ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -190,6 +199,56 @@ void main() {
         ),
       ),
     );
+
+    testWidgets('recent alerts list what was sent, newest first', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(),
+        history: () async => [
+          SentAlert(
+            key: 'encube:listing:2026-12-10',
+            type: NotificationType.listing,
+            title: 'Encube Ethicals lists today',
+            body: 'Shares start trading today.',
+            url: '/ipo/encube',
+            sentAt: DateTime.utc(2026, 12, 10, 4, 55),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Recent alerts'), findsOneWidget);
+      expect(find.text('Encube Ethicals lists today'), findsOneWidget);
+      expect(find.text('Shares start trading today.'), findsOneWidget);
+      expect(find.text('1 hour ago'), findsOneWidget);
+    });
+
+    testWidgets('recent alerts: nothing sent yet', (tester) async {
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpPage(tester, FakeNotificationRepository());
+      await tester.pumpAndSettle();
+      expect(find.text('No alerts have been sent yet.'), findsOneWidget);
+    });
+
+    testWidgets('recent alerts: a failed load offers a retry', (tester) async {
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(),
+        history: () => Future.error(const NetworkFailure('offline')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load recent alerts.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+    });
 
     testWidgets('a build without Firebase says so and locks the switches', (
       tester,

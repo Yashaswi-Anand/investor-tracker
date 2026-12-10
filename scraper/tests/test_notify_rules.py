@@ -236,3 +236,31 @@ def test_master_switch_overrides_and_restores_choices():
     assert not rules.wants({"enabled": True, "prefs": prefs}, "ipo_open")
     assert rules.wants({"enabled": True, "prefs": prefs}, "listing")
     assert not rules.wants(None, "listing")
+
+
+def test_history_to_delete_keeps_newest_and_anything_still_due():
+    today = "2026-12-10"
+    rows = [
+        # 20 sent today — far more than 15, but all still due today.
+        *({"event_key": f"t{i}", "status": "sent", "event_date": today,
+           "sent_at": f"2026-12-10T05:{i:02d}:00Z"} for i in range(20)),
+        # A listing result from 3 days ago can still be due: kept.
+        {"event_key": "r3", "status": "sent", "event_date": "2026-12-07",
+         "sent_at": "2026-12-07T15:00:00Z"},
+        # 4 days old: no longer due, but kept for a day of margin.
+        {"event_key": "r4", "status": "sent", "event_date": "2026-12-06",
+         "sent_at": "2026-12-06T15:00:00Z"},
+        # 5 days old and beyond the newest 15: deleted.
+        {"event_key": "r5", "status": "sent", "event_date": "2026-12-05",
+         "sent_at": "2026-12-05T15:00:00Z"},
+        {"event_key": "f9", "status": "failed", "event_date": "2026-12-01",
+         "sent_at": None},
+    ]
+    assert sorted(rules.history_to_delete(rows, today)) == ["f9", "r5"]
+
+
+def test_history_to_delete_keeps_old_alerts_while_there_are_few():
+    rows = [{"event_key": "old", "status": "sent", "event_date": "2026-01-01",
+             "sent_at": "2026-01-01T05:00:00Z"}]
+    assert rules.history_to_delete(rows, "2026-12-10") == []
+

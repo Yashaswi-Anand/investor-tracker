@@ -1135,6 +1135,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View'**
   String get notifView;
+
+  /// No description provided for @notifHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent alerts'**
+  String get notifHistoryTitle;
+
+  /// No description provided for @notifHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 15 alerts sent to the app.'**
+  String get notifHistoryHint;
+
+  /// No description provided for @notifHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts have been sent yet.'**
+  String get notifHistoryEmpty;
+
+  /// No description provided for @notifHistoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load recent alerts.'**
+  String get notifHistoryError;
+
+  /// No description provided for @notifHistoryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get notifHistoryRetry;
 }
 
 class _AppLocalizationsDelegate
