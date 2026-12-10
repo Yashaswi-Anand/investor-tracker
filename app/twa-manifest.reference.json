@@ -1,8 +1,8 @@
 {
   "packageId": "com.socialriser.investor",
   "host": "investor.socialriser.com",
-  "name": "Investor — IPO GMP Tracker",
-  "launcherName": "Investor",
+  "name": "IPO Investor — IPO GMP Tracker",
+  "launcherName": "IPO Investor",
   "display": "standalone",
   "orientation": "portrait",
   "themeColor": "#0f5d7a",

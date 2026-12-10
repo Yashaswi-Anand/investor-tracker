@@ -1,6 +1,6 @@
 {
   "APP_FLAVOR": "staging",
-  "APP_NAME": "Investor Staging",
+  "APP_NAME": "IPO Investor Staging",
   "CONFIG_SOURCE": "rest",
   "CONFIG_URL": "https://investor.socialriser.com/app-config.staging.json",
   "CONFIG_REFRESH_MINUTES": 5,

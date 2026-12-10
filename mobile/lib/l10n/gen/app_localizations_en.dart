@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Investor';
+  String get appTitle => 'IPO Investor';
 
   @override
   String get retry => 'Try again';
@@ -40,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maintenanceMessage =>
-      'We\'re updating Investor. Please check again in a few minutes.';
+      'We\'re updating IPO Investor. Please check again in a few minutes.';
 
   @override
   String get forceUpdateTitle => 'Update required';
@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get logoLabel => 'Investor logo';
+  String get logoLabel => 'IPO Investor logo';
 
   @override
   String get navHome => 'Home';
@@ -470,7 +470,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String newsDisclaimer(String publisher) {
-    return 'Headlines and summaries are reproduced from $publisher and remain their copyright. Investor does not write, edit or endorse them, and nothing here is investment advice.';
+    return 'Headlines and summaries are reproduced from $publisher and remain their copyright. IPO Investor does not write, edit or endorse them, and nothing here is investment advice.';
   }
 
   @override
@@ -545,7 +545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifBlocked =>
-      'Notifications are blocked for Investor. Allow them in your phone\'s settings, then come back.';
+      'Notifications are blocked for IPO Investor. Allow them in your phone\'s settings, then come back.';
 
   @override
   String get notifOpenSettings => 'Open settings';

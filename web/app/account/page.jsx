@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Your account",
-  description: "Your Investor account.",
+  description: "Your IPO Investor account.",
   alternates: { canonical: "/account" },
   robots: { index: false, follow: false },
 };

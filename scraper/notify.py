@@ -223,8 +223,8 @@ def send_test(firebase, device_id, out=print):
     result = firebase.send(
         device,
         "टेस्ट नोटिफ़िकेशन" if hindi else "Test notification",
-        "इस डिवाइस पर Investor नोटिफ़िकेशन चालू हैं।" if hindi
-        else "Investor notifications are working on this device.",
+        "इस डिवाइस पर IPO Investor नोटिफ़िकेशन चालू हैं।" if hindi
+        else "IPO Investor notifications are working on this device.",
         data={"url": "/settings/notifications", "type": "test", "slug": "", "key": "test"},
         ttl_seconds=3600,
         collapse_key="test",

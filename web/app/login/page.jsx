@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Sign in",
-  description: "Sign in to Investor with Google or a phone number.",
+  description: "Sign in to IPO Investor with Google or a phone number.",
   alternates: { canonical: "/login" },
   robots: { index: false, follow: false },
 };

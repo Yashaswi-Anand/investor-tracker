@@ -1,4 +1,4 @@
-# Investor — Flutter app
+# IPO Investor — Flutter app
 
 Android and iOS app for investor.socialriser.com: live IPO tracking for India.
 It replaces the Play Store TWA under the same package id
@@ -16,9 +16,9 @@ Flutter is at `C:\src\flutter` (not on PATH):
 
 | Flavour | Android id | Name | Config document | Refresh |
 |---|---|---|---|---|
-| dev | `com.socialriser.investor.dev` | Investor Dev | `app-config.staging.json` | every resume |
-| staging | `com.socialriser.investor.staging` | Investor Beta | `app-config.staging.json` | 5 min |
-| prod | `com.socialriser.investor` | Investor | `app-config.json` | 60 min |
+| dev | `com.socialriser.investor.dev` | IPO Investor Dev | `app-config.staging.json` | every resume |
+| staging | `com.socialriser.investor.staging` | IPO Investor Beta | `app-config.staging.json` | 5 min |
+| prod | `com.socialriser.investor` | IPO Investor | `app-config.json` | 60 min |
 
 All three install side by side. The flavour must match the env file:
 `--flavor prod --dart-define-from-file=env/prod.json`.

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Investor",
+  "appTitle": "IPO Investor",
   "@appTitle": {
     "description": "App name, shown where the server has not set one."
   },
@@ -13,7 +13,7 @@
   "goHome": "Go to home",
   "openInBrowser": "Open in browser",
   "maintenanceTitle": "Back shortly",
-  "maintenanceMessage": "We're updating Investor. Please check again in a few minutes.",
+  "maintenanceMessage": "We're updating IPO Investor. Please check again in a few minutes.",
   "forceUpdateTitle": "Update required",
   "forceUpdateMessage": "This version is no longer supported. Update to keep tracking IPOs.",
   "updateNow": "Update now",
@@ -61,7 +61,7 @@
       }
     }
   },
-  "logoLabel": "Investor logo",
+  "logoLabel": "IPO Investor logo",
   "navHome": "Home",
   "navIpos": "IPOs",
   "iposTitle": "IPOs",
@@ -254,7 +254,7 @@
     }
   },
   "newsUnavailable": "Headlines are unavailable right now.",
-  "newsDisclaimer": "Headlines and summaries are reproduced from {publisher} and remain their copyright. Investor does not write, edit or endorse them, and nothing here is investment advice.",
+  "newsDisclaimer": "Headlines and summaries are reproduced from {publisher} and remain their copyright. IPO Investor does not write, edit or endorse them, and nothing here is investment advice.",
   "@newsDisclaimer": {
     "placeholders": {
       "publisher": {
@@ -306,7 +306,7 @@
   "notifOnHere": "On for this phone.",
   "notifPitch": "Get an alert on the days that matter, without opening the app.",
   "notifUnavailable": "Notifications aren't set up in this build yet.",
-  "notifBlocked": "Notifications are blocked for Investor. Allow them in your phone's settings, then come back.",
+  "notifBlocked": "Notifications are blocked for IPO Investor. Allow them in your phone's settings, then come back.",
   "notifOpenSettings": "Open settings",
   "notifAsks": "Your phone will ask for permission when you turn this on.",
   "notifNewIpo": "New IPO announced",

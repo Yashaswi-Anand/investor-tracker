@@ -324,7 +324,7 @@ def message(event, locale="en"):
                 parts.append(f"{opens} को खुलेगा।")
         else:
             title = f"New IPO: {name}"
-            parts = [f"{name} IPO is now on Investor."]
+            parts = [f"{name} IPO is now on IPO Investor."]
             if band:
                 parts.append(f"Price band {band}.")
             if opens:
@@ -364,9 +364,9 @@ def message(event, locale="en"):
     if event.type == "listing":
         if hi:
             return (f"{name} आज लिस्ट होगा",
-                    "शेयर आज लिस्ट होने वाले हैं। लिस्टिंग Investor पर देखें।")
+                    "शेयर आज लिस्ट होने वाले हैं। लिस्टिंग IPO Investor पर देखें।")
         return (f"{name} lists today",
-                "Shares are scheduled to list today. Follow the listing on Investor.")
+                "Shares are scheduled to list today. Follow the listing on IPO Investor.")
 
     if event.type == "listing_result":
         result = listing_result(ipo)
@@ -456,7 +456,7 @@ def group_message(events, locale="en"):
     hi = locale == "hi"
     if type_ == "new_ipo":
         title = f"{count} नए IPO" if hi else f"{count} new IPOs"
-        body = f"{names} की जानकारी अब उपलब्ध है।" if hi else f"{names} are now on Investor."
+        body = f"{names} की जानकारी अब उपलब्ध है।" if hi else f"{names} are now on IPO Investor."
     elif type_ == "ipo_open":
         title = f"आज {count} IPO खुले" if hi else f"{count} IPOs open today"
         body = f"{names}। बोली शुरू है।" if hi else f"{names}. Bidding has started."

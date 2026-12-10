@@ -4,9 +4,9 @@
  */
 
 export const SITE = {
-  name: "Investor",
-  shortName: "Investor",
-  // Who actually owns the thing. The product is called Investor; the notice
+  name: "IPO Investor",
+  shortName: "IPO Investor",
+  // Who actually owns the thing. The product is called IPO Investor; the notice
   // at the foot of every page is a copyright claim, and that belongs to the
   // company rather than to the product's name.
   owner: "Socialriser",

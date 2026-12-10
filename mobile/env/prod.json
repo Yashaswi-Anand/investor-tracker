@@ -1,6 +1,6 @@
 {
   "APP_FLAVOR": "prod",
-  "APP_NAME": "Investor",
+  "APP_NAME": "IPO Investor",
   "CONFIG_SOURCE": "rest",
   "CONFIG_URL": "https://investor.socialriser.com/app-config.json",
   "CONFIG_REFRESH_MINUTES": 60,

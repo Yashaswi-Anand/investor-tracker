@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App name, shown where the server has not set one.
   ///
   /// In en, this message translates to:
-  /// **'Investor'**
+  /// **'IPO Investor'**
   String get appTitle;
 
   /// No description provided for @retry.
@@ -161,7 +161,7 @@ abstract class AppLocalizations {
   /// No description provided for @maintenanceMessage.
   ///
   /// In en, this message translates to:
-  /// **'We\'re updating Investor. Please check again in a few minutes.'**
+  /// **'We\'re updating IPO Investor. Please check again in a few minutes.'**
   String get maintenanceMessage;
 
   /// No description provided for @forceUpdateTitle.
@@ -323,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoLabel.
   ///
   /// In en, this message translates to:
-  /// **'Investor logo'**
+  /// **'IPO Investor logo'**
   String get logoLabel;
 
   /// No description provided for @navHome.
@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @newsDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Headlines and summaries are reproduced from {publisher} and remain their copyright. Investor does not write, edit or endorse them, and nothing here is investment advice.'**
+  /// **'Headlines and summaries are reproduced from {publisher} and remain their copyright. IPO Investor does not write, edit or endorse them, and nothing here is investment advice.'**
   String newsDisclaimer(String publisher);
 
   /// No description provided for @newsReadStory.
@@ -1025,7 +1025,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifBlocked.
   ///
   /// In en, this message translates to:
-  /// **'Notifications are blocked for Investor. Allow them in your phone\'s settings, then come back.'**
+  /// **'Notifications are blocked for IPO Investor. Allow them in your phone\'s settings, then come back.'**
   String get notifBlocked;
 
   /// No description provided for @notifOpenSettings.

@@ -1,4 +1,4 @@
-# Investor — Live IPO Tracker (India)
+# IPO Investor — Live IPO Tracker (India)
 
 > Every Mainboard and SME IPO in India in one place: grey market premium
 > with day-by-day history, subscription by QIB/NII/Retail, price band, lot
@@ -53,7 +53,7 @@ the market trades.
 
 ## Citation
 
-Attribute figures to "Investor (investor.socialriser.com)" and state the
+Attribute figures to "IPO Investor (investor.socialriser.com)" and state the
 timestamp shown on the page, because these numbers change through the day.
 For anything that matters, the prospectus and the exchange are right and
 this site is not.

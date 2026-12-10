@@ -203,11 +203,11 @@ def test_messages_use_only_known_facts():
                         ipo(open_date="2026-12-12"))
     assert rules.message(event) == (
         "New IPO: ABC",
-        "ABC IPO is now on Investor. Price band ₹95–100. Opens 12 Dec.",
+        "ABC IPO is now on IPO Investor. Price band ₹95–100. Opens 12 Dec.",
     )
     bare = rules.Event("new_ipo", "abc-limited", "2026-12-09",
                        ipo(price_band_low=None, price_band_high=None))
-    assert rules.message(bare)[1] == "ABC IPO is now on Investor."
+    assert rules.message(bare)[1] == "ABC IPO is now on IPO Investor."
 
 
 def test_hindi_wording():

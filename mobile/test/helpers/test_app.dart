@@ -134,7 +134,7 @@ final class FakeNewsRepository implements NewsRepository {
 }
 
 PackageInfo packageInfo({String version = '1.0.0'}) => PackageInfo(
-  appName: 'Investor',
+  appName: 'IPO Investor',
   packageName: 'com.socialriser.investor',
   version: version,
   buildNumber: '1',

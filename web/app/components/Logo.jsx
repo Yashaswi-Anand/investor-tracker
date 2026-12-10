@@ -39,7 +39,7 @@ export default function Logo({ tagline = "IPO Tracker" }) {
         <LogoMark />
       </span>
       <span className="brand-text">
-        <span className="brand-name">Investor</span>
+        <span className="brand-name">IPO Investor</span>
         <span className="brand-tag">{tagline}</span>
       </span>
     </>

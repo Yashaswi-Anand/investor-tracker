@@ -26,7 +26,7 @@ abstract final class Env {
   /// Display name; differs per flavour so dev and prod can sit side by side.
   static const String appName = String.fromEnvironment(
     'APP_NAME',
-    defaultValue: 'Investor',
+    defaultValue: 'IPO Investor',
   );
 
   /// The website. The app's routes mirror its paths, so a deep link this

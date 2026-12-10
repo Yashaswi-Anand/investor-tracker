@@ -3,7 +3,7 @@
 Exact, ordered steps. Do them top to bottom.
 
 **Domain:** `investor.socialriser.com` (subdomain of socialriser.com you
-already own — zero extra cost). **Brand/app name:** Investor.
+already own — zero extra cost). **Brand/app name:** IPO Investor.
 **Android package id:** `com.socialriser.investor` (already set everywhere).
 
 **Architecture (why each piece lives where it lives):**
@@ -27,7 +27,7 @@ Everything is pre-configured for `investor.socialriser.com` with package id
 
 - `app/twa-manifest.reference.json` — host, icon URLs, package id ✅
 - `web/public/.well-known/assetlinks.json` — package name ✅
-- `web/lib/config.js` — brand name "Investor" ✅
+- `web/lib/config.js` — brand name "IPO Investor" ✅
 
 The subdomain itself gets created in Phase 3 step 7, when you attach it to
 the web app in hPanel — nothing to buy, nothing to do now.
@@ -256,7 +256,7 @@ Fine-grained tokens → Generate new token
 - Generate → token copy karein (`github_pat_...`)
 
 **2. cron-job.org** → account banayein → Create cronjob
-- Title: `Investor scrape 10:05`
+- Title: `IPO Investor scrape 10:05`
 - URL: `https://api.github.com/repos/Yashaswi-Anand/investor-tracker/actions/workflows/scrape.yml/dispatches`
 - Schedule → Custom: Days of week **Mon–Fri**, Hours **10**, Minutes **5**
 - Time zone: **Asia/Kolkata**

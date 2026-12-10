@@ -47,17 +47,17 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "Investor Dev")
+            resValue("string", "app_name", "IPO Investor Dev")
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            resValue("string", "app_name", "Investor Beta")
+            resValue("string", "app_name", "IPO Investor Beta")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Investor")
+            resValue("string", "app_name", "IPO Investor")
         }
     }
 

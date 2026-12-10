@@ -9,7 +9,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appTitle => 'Investor';
+  String get appTitle => 'IPO Investor';
 
   @override
   String get retry => 'फिर से कोशिश करें';
@@ -40,7 +40,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get maintenanceMessage =>
-      'हम Investor को अपडेट कर रहे हैं। कुछ मिनट बाद फिर देखें।';
+      'हम IPO Investor को अपडेट कर रहे हैं। कुछ मिनट बाद फिर देखें।';
 
   @override
   String get forceUpdateTitle => 'अपडेट ज़रूरी है';
@@ -131,7 +131,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get logoLabel => 'Investor लोगो';
+  String get logoLabel => 'IPO Investor लोगो';
 
   @override
   String get navHome => 'होम';
@@ -470,7 +470,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String newsDisclaimer(String publisher) {
-    return 'सुर्खियाँ और सारांश $publisher से लिए गए हैं और उनका कॉपीराइट उन्हीं का है। Investor इन्हें नहीं लिखता, संपादित नहीं करता और इनका समर्थन नहीं करता, और यहाँ कुछ भी निवेश सलाह नहीं है।';
+    return 'सुर्खियाँ और सारांश $publisher से लिए गए हैं और उनका कॉपीराइट उन्हीं का है। IPO Investor इन्हें नहीं लिखता, संपादित नहीं करता और इनका समर्थन नहीं करता, और यहाँ कुछ भी निवेश सलाह नहीं है।';
   }
 
   @override
@@ -543,7 +543,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifBlocked =>
-      'Investor के लिए नोटिफ़िकेशन बंद हैं। फ़ोन की सेटिंग में इन्हें चालू करें, फिर वापस आएँ।';
+      'IPO Investor के लिए नोटिफ़िकेशन बंद हैं। फ़ोन की सेटिंग में इन्हें चालू करें, फिर वापस आएँ।';
 
   @override
   String get notifOpenSettings => 'सेटिंग खोलें';

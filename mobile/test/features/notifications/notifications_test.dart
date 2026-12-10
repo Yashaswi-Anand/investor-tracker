@@ -334,7 +334,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Notifications are blocked for Investor'),
+        find.textContaining('Notifications are blocked for IPO Investor'),
         findsOneWidget,
       );
       expect(find.text('Open settings'), findsOneWidget);
