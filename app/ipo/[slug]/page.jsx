@@ -111,6 +111,21 @@ export async function generateMetadata({ params }) {
 }
 
 /**
+ * Backslashes the scraper copied from the source's own escaping. Rows saved
+ * before it learnt to drop them end every bullet with a backslash pair, and
+ * the description starts with one. Company copy has no use for a backslash.
+ */
+function scrubProse(text) {
+  if (typeof text !== "string") return text;
+  const clean = text.replace(/\\+/g, " ").replace(/\s{2,}/g, " ").trim();
+  return clean || null;
+}
+
+function scrubList(items) {
+  return Array.isArray(items) ? items.map(scrubProse).filter(Boolean) : items;
+}
+
+/**
  * GMP history: one bar + one table row per IST day (the day's last value).
  * Readers check this every visit, so the table leads with the most recent
  * day and shows the day-over-day change and the implied listing price.
@@ -754,16 +769,20 @@ export default async function IpoDetailPage({ params }) {
   const manual = ipo.manual || {};
   // Hand-written content always wins over anything scraped.
   const details = ipo.details || {};
-  const about = manual.about || details.about;
-  const strengths = Array.isArray(manual.strengths) && manual.strengths.length
-    ? manual.strengths
-    : details.strengths;
+  const about = scrubProse(manual.about || details.about);
+  const strengths = scrubList(
+    Array.isArray(manual.strengths) && manual.strengths.length
+      ? manual.strengths
+      : details.strengths
+  );
   // Same rule as strengths: hand-written wins, scraped fills the gap. The
   // source publishes risks for some issues and not others, so this section
   // simply does not appear when neither has any.
-  const risks = Array.isArray(manual.risks) && manual.risks.length
-    ? manual.risks
-    : details.risks;
+  const risks = scrubList(
+    Array.isArray(manual.risks) && manual.risks.length
+      ? manual.risks
+      : details.risks
+  );
   // Only stories that name this company. The feed is general IPO coverage,
   // so most of it is about other issues and showing it here would be worse
   // than showing nothing.
@@ -796,7 +815,7 @@ export default async function IpoDetailPage({ params }) {
       about: {
         "@type": "Corporation",
         name: ipo.name,
-        ...(details.about ? { description: details.about.slice(0, 400) } : {}),
+        ...(about ? { description: about.slice(0, 400) } : {}),
         ...(ipo.symbol ? { tickerSymbol: ipo.symbol } : {}),
         ...(details.sector ? { industry: details.sector } : {}),
         ...(details.incorporated
