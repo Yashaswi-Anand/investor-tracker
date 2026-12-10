@@ -143,6 +143,16 @@ def test_browsers_are_skipped_only_the_apps_get_alerts():
     assert notify.send_test(fb, "chrome", out=silent) is False
 
 
+def test_the_log_tells_this_runs_sends_from_the_running_total():
+    store = FakeStore([OPENING])
+    fb = FakeFirebase([device("a"), device("b")])
+    first, second = [], []
+    notify.run(store, fb, NOW, out=first.append)
+    notify.run(store, fb, NOW.replace(hour=11), out=second.append)
+    assert f"notify: {KEY} — 2 sent now, 2/2 delivered in all." in first
+    assert f"notify: {KEY} — 0 sent now, 2/2 delivered in all." in second
+
+
 def test_sends_once_and_never_again_on_repeated_runs():
     store = FakeStore([OPENING])
     fb = FakeFirebase([device("a"), device("b")])

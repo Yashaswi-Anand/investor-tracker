@@ -137,6 +137,7 @@ def run(store, firebase, now_ist, dry_run=False, out=print):
     for event, device, row in claims:
         groups.setdefault((device["id"], event.type), []).append((event, device, row))
     dead = set()
+    sent_now = {}  # event key -> devices reached by this run
     for (device_id, _), items in groups.items():
         device = items[0][1]
         if device_id in dead:
@@ -153,8 +154,10 @@ def run(store, firebase, now_ist, dry_run=False, out=print):
             if status == "invalid_token":
                 dead.add(device_id)
                 firebase.remove_device(device)
-        for _, _, row in items:
+        for event, _, row in items:
             store.finish(row["id"], status, detail)
+            if status == "sent":
+                sent_now[event.key] = sent_now.get(event.key, 0) + 1
 
     for event in events:
         final = store.deliveries(event.key)
@@ -165,7 +168,10 @@ def run(store, firebase, now_ist, dry_run=False, out=print):
         }
         store.close_event(event.key, **counts)
         summary[event.key] = counts
-        out(f"notify: {event.key} — {counts['delivered']}/{counts['recipients']} delivered"
+        # "sent now" is this run; the totals include earlier runs, so an
+        # alert that went out yesterday reads "0 sent now, 2/2 in all".
+        out(f"notify: {event.key} — {sent_now.get(event.key, 0)} sent now, "
+            f"{counts['delivered']}/{counts['recipients']} delivered in all"
             f"{', ' + str(counts['failed']) + ' failed' if counts['failed'] else ''}.")
     return summary
 
