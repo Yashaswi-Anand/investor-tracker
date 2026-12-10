@@ -20,11 +20,13 @@
    Serving a stale IPO list would be the wrong trade anyway: a GMP from three
    hours ago presented as current is worse than an honest "you are offline".
 
-   Bump CACHE_VERSION whenever these rules change; old caches are deleted on
-   activate — which is also how the previously cached HTML gets cleared.
+   Bump CACHE_VERSION whenever these rules change, AND whenever a file under
+   /icons/ changes: those names carry no content hash, so the cache-first
+   rule below would otherwise serve the old icon for ever. Old caches are
+   deleted on activate — which is also how stale HTML and icons get cleared.
    ========================================================================== */
 
-const CACHE_VERSION = "ipo-tracker-v2";
+const CACHE_VERSION = "ipo-tracker-v3"; // v3: new logo
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -70,8 +72,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets are content-hashed, so a cached copy is never the wrong
-  // version of the file — only ever the right one or absent.
+  // /_next/static is content-hashed, so a cached copy is never the wrong
+  // version. /icons/ is not: bump CACHE_VERSION when an icon changes.
   if (
     url.pathname.startsWith("/_next/static") ||
     url.pathname.startsWith("/icons/")

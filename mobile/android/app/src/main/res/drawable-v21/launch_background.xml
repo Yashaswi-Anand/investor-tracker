@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The native launch screen: the website's background with the logo, so
-     it hands over to the Flutter splash (SplashView) without a jump. -->
+<!-- The native launch screen before Android 12: brand teal with the
+     candles at the centre, where the Flutter splash (SplashView) takes
+     over with the same mark at the same size. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/launch_background" />
-    <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@drawable/launch_logo" />
-    </item>
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@drawable/splash_mark"
+        android:gravity="center" />
 </layer-list>
