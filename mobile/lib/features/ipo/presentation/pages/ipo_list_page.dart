@@ -89,7 +89,7 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
   }
 }
 
-class _ListBody extends ConsumerWidget {
+class _ListBody extends ConsumerStatefulWidget {
   const _ListBody({
     required this.search,
     required this.fromCache,
@@ -100,8 +100,40 @@ class _ListBody extends ConsumerWidget {
   final bool fromCache;
   final DateTime savedAt;
 
+  /// How long the cards give way to skeletons after a filter, sort or
+  /// search change. Typing restarts it, so results land once typing pauses.
+  static const Duration settle = Duration(milliseconds: 450);
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ListBody> createState() => _ListBodyState();
+}
+
+class _ListBodyState extends ConsumerState<_ListBody> {
+  Timer? _settle;
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    super.dispose();
+  }
+
+  void _filterChanged(IpoFilter? previous, IpoFilter next) {
+    if (previous == null || previous == next) return;
+    _settle?.cancel();
+    if (!_settling) setState(() => _settling = true);
+    _settle = Timer(_ListBody.settle, () {
+      if (mounted) setState(() => _settling = false);
+    });
+  }
+
+  bool _settling = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final search = widget.search;
+    final fromCache = widget.fromCache;
+    final savedAt = widget.savedAt;
+    ref.listen(ipoFilterProvider, _filterChanged);
     final l10n = AppLocalizations.of(context);
     final filtered = ref.watch(filteredIposProvider);
     final filter = ref.watch(ipoFilterProvider);
@@ -184,7 +216,17 @@ class _ListBody extends ConsumerWidget {
             ],
           ),
         ),
-        if (filtered.ipos.isEmpty)
+        if (_settling)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            sliver: SliverList.separated(
+              itemCount: 3,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (_, _) =>
+                  const ContentWidth(child: IpoCardSkeleton()),
+            ),
+          )
+        else if (filtered.ipos.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: MessageView(

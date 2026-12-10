@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:investor/core/router/app_router.dart';
+import 'package:investor/core/widgets/skeleton.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
 import 'package:investor/features/ipo/domain/entities/ipo.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
@@ -131,6 +132,26 @@ void main() {
       tester.state<ScrollableState>(list).position.pixels,
       greaterThan(800),
     );
+  });
+
+  testWidgets('a filter change shows skeletons, then the matching cards', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await tester.tap(find.text('IPOs').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SME 1'));
+    await tester.pump();
+    expect(find.byType(IpoCardSkeleton), findsWidgets);
+    expect(find.byType(IpoCard), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCardSkeleton), findsNothing);
+    expect(find.byType(IpoCard), findsOneWidget);
   });
 
   testWidgets('the IPO tab filters by status and board', (tester) async {
