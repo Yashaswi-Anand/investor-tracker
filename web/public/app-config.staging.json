@@ -36,14 +36,6 @@
       "priority": 1,
       "start": "2026-11-06T00:00:00+05:30",
       "end": "2026-11-11T23:59:59+05:30"
-    },
-    {
-      "id": "allotment",
-      "image": "https://investor.socialriser.com/app/banners/allotment.png",
-      "title": "Check your allotment",
-      "subtitle": "Every saved PAN, one tap",
-      "deep_link": "/allotment",
-      "priority": 10
     }
   ],
   "feature_flags": {
