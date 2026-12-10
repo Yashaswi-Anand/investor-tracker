@@ -116,6 +116,28 @@ final class NotificationRepositoryImpl implements NotificationRepository {
     }
   }
 
+  @override
+  Future<Result<void>> deleteDeviceData() => guard(() async {
+    // Only an id that was ever written can have a server document; reading
+    // [deviceId] here would mint a fresh one just to delete nothing.
+    final id = _prefs.getString(StorageKeys.notificationDeviceId);
+    if (available) {
+      if (id != null) await _db.collection('push_devices').doc(id).delete();
+      // The counterpart of getToken() in _register(): registration tokens,
+      // deliberately, until server and clients move to FCM's newer path.
+      // ignore: deprecated_member_use
+      await _fcm.deleteToken();
+    }
+    for (final key in const [
+      StorageKeys.notificationDeviceId,
+      StorageKeys.notificationSettings,
+      StorageKeys.notificationSyncFingerprint,
+      StorageKeys.notificationSyncAt,
+    ]) {
+      await _prefs.remove(key);
+    }
+  });
+
   Future<void> _register(
     NotificationSettings settings, {
     bool onlyIfChanged = false,

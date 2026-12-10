@@ -464,6 +464,96 @@ abstract class AppLocalizations {
   /// **'High GMP'**
   String get hotGmp;
 
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & data'**
+  String get settingsPrivacy;
+
+  /// No description provided for @deleteDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account & data'**
+  String get deleteDataTitle;
+
+  /// No description provided for @deleteDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove what we hold about you'**
+  String get deleteDataSubtitle;
+
+  /// No description provided for @deleteDataIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This app doesn\'t ask you to sign in, so it has no account of its own. The only thing it keeps on our servers is this phone\'s notification registration.'**
+  String get deleteDataIntro;
+
+  /// No description provided for @deleteDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get deleteDeviceTitle;
+
+  /// No description provided for @deleteDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your push token and alert choices. Deleting them turns IPO alerts off on this phone straight away. You can switch alerts on again later.'**
+  String get deleteDeviceBody;
+
+  /// No description provided for @deleteDeviceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this phone\'s data'**
+  String get deleteDeviceAction;
+
+  /// No description provided for @deleteDeviceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this phone\'s data?'**
+  String get deleteDeviceConfirmTitle;
+
+  /// No description provided for @deleteDeviceConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notification registration and alert choices will be deleted from our servers and this phone. This can\'t be undone.'**
+  String get deleteDeviceConfirmBody;
+
+  /// No description provided for @deleteDeviceConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteDeviceConfirmAction;
+
+  /// No description provided for @deleteDeviceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleteDeviceDone;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Website account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you signed in on investor.socialriser.com, your account, saved PANs and allotment history are held there. Delete them from your account page on the website.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open account deletion page'**
+  String get deleteAccountAction;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
   /// No description provided for @filtersButton.
   ///
   /// In en, this message translates to:

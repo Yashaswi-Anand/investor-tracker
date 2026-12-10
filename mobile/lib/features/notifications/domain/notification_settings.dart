@@ -102,4 +102,9 @@ abstract interface class NotificationRepository {
 
   /// Rewrites the registration if the token changed. Safe to call often.
   Future<void> refreshRegistration();
+
+  /// Deletes everything this install holds about the reader: its push
+  /// registration on the server, the push token, and the choices saved on
+  /// the phone. On failure nothing local is cleared, so it can be retried.
+  Future<Result<void>> deleteDeviceData();
 }

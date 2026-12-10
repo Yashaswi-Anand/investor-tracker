@@ -203,6 +203,55 @@ class AppLocalizationsHi extends AppLocalizations {
   String get hotGmp => 'ऊँचा GMP';
 
   @override
+  String get settingsPrivacy => 'प्राइवेसी और डेटा';
+
+  @override
+  String get deleteDataTitle => 'अकाउंट और डेटा हटाएँ';
+
+  @override
+  String get deleteDataSubtitle => 'हमारे पास आपका जो डेटा है, उसे हटाएँ';
+
+  @override
+  String get deleteDataIntro =>
+      'यह ऐप साइन-इन नहीं माँगता, इसलिए इसका अपना कोई अकाउंट नहीं है। हमारे सर्वर पर यह सिर्फ़ इस फ़ोन का नोटिफ़िकेशन रजिस्ट्रेशन रखता है।';
+
+  @override
+  String get deleteDeviceTitle => 'यह फ़ोन';
+
+  @override
+  String get deleteDeviceBody =>
+      'आपका पुश टोकन और अलर्ट की पसंद। इन्हें हटाते ही इस फ़ोन पर IPO अलर्ट बंद हो जाएँगे। बाद में आप अलर्ट फिर से चालू कर सकते हैं।';
+
+  @override
+  String get deleteDeviceAction => 'इस फ़ोन का डेटा हटाएँ';
+
+  @override
+  String get deleteDeviceConfirmTitle => 'इस फ़ोन का डेटा हटाएँ?';
+
+  @override
+  String get deleteDeviceConfirmBody =>
+      'आपका नोटिफ़िकेशन रजिस्ट्रेशन और अलर्ट की पसंद हमारे सर्वर और इस फ़ोन से हटा दी जाएगी। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get deleteDeviceConfirmAction => 'हटाएँ';
+
+  @override
+  String get deleteDeviceDone => 'हटा दिया गया';
+
+  @override
+  String get deleteAccountTitle => 'वेबसाइट अकाउंट';
+
+  @override
+  String get deleteAccountBody =>
+      'अगर आपने investor.socialriser.com पर साइन-इन किया है, तो आपका अकाउंट, सेव किए PAN और अलॉटमेंट हिस्ट्री वहीं रखे हैं। उन्हें वेबसाइट पर अपने अकाउंट पेज से हटाएँ।';
+
+  @override
+  String get deleteAccountAction => 'अकाउंट हटाने का पेज खोलें';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
   String get filtersButton => 'फ़िल्टर';
 
   @override

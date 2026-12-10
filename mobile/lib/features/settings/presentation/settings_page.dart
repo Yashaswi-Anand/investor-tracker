@@ -12,6 +12,7 @@ import '../../app_config/presentation/providers/app_config_providers.dart';
 import '../../app_config/presentation/providers/remote_text.dart';
 import '../../app_config/presentation/widgets/remote_logo.dart';
 import '../../notifications/presentation/notification_settings_page.dart';
+import 'delete_data_page.dart';
 import 'settings_providers.dart';
 
 /// The gear on Home: notification switches, light/dark mode, and the
@@ -46,6 +47,11 @@ class SettingsPage extends StatelessWidget {
                     Icons.notifications_active_outlined,
                     l10n.settingsNotifications,
                     const NotificationSettingsSection(),
+                  ),
+                  (
+                    Icons.shield_outlined,
+                    l10n.settingsPrivacy,
+                    const _PrivacyCard(),
                   ),
                   (
                     Icons.info_outline_rounded,
@@ -309,6 +315,35 @@ class _MiniScreen extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The way in to deleting what we hold, which Google Play requires to be
+/// reachable from inside the app.
+class _PrivacyCard extends StatelessWidget {
+  const _PrivacyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: const ValueKey('settings-delete-data'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Icon(Icons.delete_outline_rounded, color: scheme.error),
+        title: Text(
+          l10n.deleteDataTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(l10n.deleteDataSubtitle),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const DeleteDataPage())),
       ),
     );
   }

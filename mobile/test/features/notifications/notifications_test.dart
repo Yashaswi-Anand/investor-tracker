@@ -17,6 +17,7 @@ import 'package:investor/features/notifications/presentation/notification_histor
 import 'package:investor/features/notifications/presentation/notification_providers.dart';
 import 'package:investor/features/notifications/presentation/notification_settings_page.dart';
 import 'package:investor/features/notifications/presentation/push_messages.dart';
+import 'package:investor/features/settings/presentation/delete_data_page.dart';
 import 'package:investor/features/settings/presentation/settings_page.dart';
 import 'package:investor/l10n/gen/app_localizations.dart';
 
@@ -65,6 +66,15 @@ final class FakeNotificationRepository implements NotificationRepository {
 
   @override
   Future<void> refreshRegistration() async {}
+
+  int deletions = 0;
+
+  @override
+  Future<Result<void>> deleteDeviceData() async {
+    deletions++;
+    stored = NotificationSettings.initial;
+    return const Ok(null);
+  }
 }
 
 ProviderContainer container(FakeNotificationRepository repo) {
@@ -402,5 +412,37 @@ void main() {
       findsOneWidget,
     );
     expect(rootNavigatorKey.currentState!.canPop(), isTrue);
+  });
+
+  testWidgets('Settings leads to deleting this phone\'s data', (tester) async {
+    final repo = FakeNotificationRepository(current: PushPermission.granted)
+      ..stored = NotificationSettings.initial.copyWith(enabled: true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(repo),
+          alertHistoryProvider.overrideWith(
+            (ref) => Future.value(const <SentAlert>[]),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DeleteDataPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Open account deletion page'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('delete-device-data')));
+    await tester.pumpAndSettle();
+    // Nothing is deleted until the dialog is confirmed.
+    expect(repo.deletions, 0);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(repo.deletions, 1);
+    expect(repo.stored.enabled, isFalse);
+    expect(find.text('Deleted'), findsWidgets);
   });
 }

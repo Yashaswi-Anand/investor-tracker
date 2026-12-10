@@ -203,6 +203,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hotGmp => 'High GMP';
 
   @override
+  String get settingsPrivacy => 'Privacy & data';
+
+  @override
+  String get deleteDataTitle => 'Delete account & data';
+
+  @override
+  String get deleteDataSubtitle => 'Remove what we hold about you';
+
+  @override
+  String get deleteDataIntro =>
+      'This app doesn\'t ask you to sign in, so it has no account of its own. The only thing it keeps on our servers is this phone\'s notification registration.';
+
+  @override
+  String get deleteDeviceTitle => 'This phone';
+
+  @override
+  String get deleteDeviceBody =>
+      'Your push token and alert choices. Deleting them turns IPO alerts off on this phone straight away. You can switch alerts on again later.';
+
+  @override
+  String get deleteDeviceAction => 'Delete this phone\'s data';
+
+  @override
+  String get deleteDeviceConfirmTitle => 'Delete this phone\'s data?';
+
+  @override
+  String get deleteDeviceConfirmBody =>
+      'Your notification registration and alert choices will be deleted from our servers and this phone. This can\'t be undone.';
+
+  @override
+  String get deleteDeviceConfirmAction => 'Delete';
+
+  @override
+  String get deleteDeviceDone => 'Deleted';
+
+  @override
+  String get deleteAccountTitle => 'Website account';
+
+  @override
+  String get deleteAccountBody =>
+      'If you signed in on investor.socialriser.com, your account, saved PANs and allotment history are held there. Delete them from your account page on the website.';
+
+  @override
+  String get deleteAccountAction => 'Open account deletion page';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
   String get filtersButton => 'Filters';
 
   @override

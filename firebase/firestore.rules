@@ -64,6 +64,13 @@ service cloud.firestore {
           && validPrefs(request.resource.data.prefs)
           && request.resource.data.updatedAt == request.time;
       }
+
+      // Allotment history (web/lib/allotments.js). The owner may read and
+      // delete it, so "Delete account" can remove everything under the uid.
+      // Writes stay closed here until their shape is reviewed.
+      match /allotments/{id} {
+        allow read, delete: if isOwner(uid);
+      }
     }
 
     // One document per browser or app install. The id is a random 128-bit

@@ -107,6 +107,14 @@ final class NotificationController extends AsyncNotifier<NotificationState> {
     }
   }
 
+  /// Removes this phone's registration and saved choices, then starts over
+  /// from the defaults (alerts off).
+  Future<Result<void>> deleteDeviceData() async {
+    final result = await _repo.deleteDeviceData();
+    if (result.isOk && ref.mounted) ref.invalidateSelf();
+    return result;
+  }
+
   Future<void> _apply(NotificationSettings next) async {
     final before = state.value!;
     // Optimistic: the switch moves at once, and moves back on failure.
