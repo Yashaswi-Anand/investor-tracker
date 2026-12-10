@@ -229,3 +229,18 @@ def test_parse_financials_still_ignores_padding_cells_around_a_row():
     parsed = company.parse_financials(html)
     assert parsed["periods"] == ["31 Mar 2026", "31 Mar 2025"]
     assert parsed["rows"]["revenue"] == [193.44, 166.71]
+
+
+def test_highlights_drop_the_sources_stray_backslashes():
+    # The source ends each line with a literal backslash pair; it used to
+    # be stored, so every bullet read "...solutions.\\".
+    page = (
+        '<h2>Competitive Strengths</h2><ul>'
+        '<li>Comprehensive range of CNC machinery.\\\\</li>'
+        '<li>More than 25 years of experience.\\\\</li></ul>'
+    )
+    found = company.parse_highlights(page)
+    assert found["strengths"] == [
+        "Comprehensive range of CNC machinery.",
+        "More than 25 years of experience.",
+    ]

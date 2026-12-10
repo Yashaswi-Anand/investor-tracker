@@ -82,6 +82,19 @@ void main() {
       expect(ipo.details.about, 'Makes flexible packaging.');
     });
 
+    test('stray backslashes from older scrapes are not shown', () {
+      final ipo = IpoModel.fromJson({
+        ...row(),
+        'manual': null,
+        'details': {
+          'about': r'\\ Makes CNC machines.',
+          'strengths': [r'Wide range of machines.\\', r'\\'],
+        },
+      }).toEntity();
+      expect(ipo.details.about, 'Makes CNC machines.');
+      expect(ipo.details.strengths, ['Wide range of machines.']);
+    });
+
     test('financials are padded to the periods and junk is dropped', () {
       final financials = IpoModel.fromJson(
         row(),

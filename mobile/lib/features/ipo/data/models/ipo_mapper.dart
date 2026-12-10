@@ -92,14 +92,30 @@ String? _webUrl(String? value) {
 DateTime? _instant(String? value) =>
     value == null ? null : DateTime.tryParse(value)?.toUtc();
 
+/// Backslashes the scraper copied from the source's escaping: rows saved
+/// before it learnt to drop them end every bullet with a backslash pair.
+final _strayBackslashes = RegExp(r'\\+');
+final _spaces = RegExp(r'\s{2,}');
+
+String? _prose(Object? value) {
+  final text = _text(value);
+  if (text == null) return null;
+  return _text(
+    text.replaceAll(_strayBackslashes, ' ').replaceAll(_spaces, ' '),
+  );
+}
+
 /// Hand-written content wins over scraped, field by field.
 IpoDetails _details(Map<String, dynamic> scraped, Map<String, dynamic> manual) {
   List<String> list(String key) {
     final own = readStringList(manual[key]);
-    return own.isNotEmpty ? own : readStringList(scraped[key]);
+    return [
+      for (final item in own.isNotEmpty ? own : readStringList(scraped[key]))
+        ?_prose(item),
+    ];
   }
 
-  String? text(String key) => _text(manual[key]) ?? _text(scraped[key]);
+  String? text(String key) => _prose(manual[key]) ?? _prose(scraped[key]);
 
   return IpoDetails(
     about: text('about'),

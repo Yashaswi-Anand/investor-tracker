@@ -23,10 +23,18 @@ _TEXT_CHUNK = re.compile(r"^T[0-9a-f]+,")
 _TAGS = re.compile(r"<[^>]+>")
 
 
+# Backslashes left over from the source's own escaping. Its markup ends
+# lines with a literal backslash pair (a hard break in the editor it was
+# written in), which survived into the stored text at the end of every
+# bullet. Company copy has no use for a backslash, so any run of them goes.
+_STRAY_BACKSLASHES = re.compile(r"\\+")
+
+
 def _clean(text):
     """HTML fragment -> readable plain text."""
     text = _TAGS.sub(" ", text or "")
     text = html_module.unescape(html_module.unescape(text))
+    text = _STRAY_BACKSLASHES.sub(" ", text)
     return re.sub(r"\s+", " ", text).replace(" ", " ").strip()
 
 
