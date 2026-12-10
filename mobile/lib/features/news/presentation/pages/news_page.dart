@@ -41,8 +41,12 @@ class NewsPage extends ConsumerWidget {
         ),
       ),
       body: switch (news) {
-        AsyncValue(:final value?) => RefreshIndicator(
+        AsyncValue(:final value?) => SkeletonRefresh(
           onRefresh: () => _refresh(context, ref),
+          skeleton: SkeletonList(
+            itemBuilder: (_, _) =>
+                const ContentWidth(child: NewsTileSkeleton()),
+          ),
           child: _NewsList(
             fromCache: value.fromCache,
             savedAt: value.fetchedAt,

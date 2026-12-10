@@ -8,6 +8,7 @@ import '../../../../core/router/route_paths.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/providers/app_config_providers.dart';
@@ -117,8 +118,35 @@ class HomePage extends ConsumerWidget {
             ],
           ),
         ),
-        body: RefreshIndicator(
+        body: SkeletonRefresh(
           onRefresh: () => _refresh(context, ref),
+          skeleton: SkeletonList(
+            count: 2,
+            padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
+            header: const ContentWidth(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Skeleton(
+                        child: Bone(widthFactor: 1, height: 150, radius: 24),
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    MarketSummarySkeleton(),
+                  ],
+                ),
+              ),
+            ),
+            itemBuilder: (_, _) => const ContentWidth(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: IpoCardSkeleton(),
+              ),
+            ),
+          ),
           child: ListView.separated(
             // Always scrollable, so pull-to-refresh works on a short page.
             physics: const AlwaysScrollableScrollPhysics(),

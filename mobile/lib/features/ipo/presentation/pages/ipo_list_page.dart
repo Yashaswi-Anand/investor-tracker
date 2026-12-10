@@ -67,8 +67,9 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
         actions: const [_SortButton()],
       ),
       body: switch (list) {
-        AsyncValue(:final value?) => RefreshIndicator(
+        AsyncValue(:final value?) => SkeletonRefresh(
           onRefresh: _refresh,
+          skeleton: const IpoListSkeleton(),
           child: _ListBody(
             search: _search,
             fromCache: value.fromCache,
@@ -82,10 +83,7 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
           actionLabel: l10n.retry,
           onAction: () => unawaited(_refresh()),
         ),
-        _ => SkeletonList(
-          count: 4,
-          itemBuilder: (_, _) => const ContentWidth(child: IpoCardSkeleton()),
-        ),
+        _ => const IpoListSkeleton(),
       },
     );
   }
@@ -304,4 +302,46 @@ class _Notice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The IPO tab while loading: search bar, filter chips, then cards.
+class IpoListSkeleton extends StatelessWidget {
+  const IpoListSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => SkeletonList(
+    count: 4,
+    header: const ContentWidth(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: 16),
+        child: Skeleton(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Bone(widthFactor: 1, height: 52, radius: 26),
+              SizedBox(height: 14),
+              Row(
+                children: [
+                  Bone(width: 76, height: 34, radius: 10),
+                  SizedBox(width: 8),
+                  Bone(width: 70, height: 34, radius: 10),
+                  SizedBox(width: 8),
+                  Bone(width: 96, height: 34, radius: 10),
+                ],
+              ),
+              SizedBox(height: 10),
+              Row(
+                children: [
+                  Bone(width: 110, height: 34, radius: 10),
+                  SizedBox(width: 8),
+                  Bone(width: 104, height: 34, radius: 10),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+    itemBuilder: (_, _) => const ContentWidth(child: IpoCardSkeleton()),
+  );
 }

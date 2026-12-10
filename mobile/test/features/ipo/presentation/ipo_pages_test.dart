@@ -74,6 +74,31 @@ void main() {
     expect(find.byType(IpoCard), findsWidgets);
   });
 
+  testWidgets('pulling the IPO list down shows skeletons, then the list', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await tester.tap(find.text('IPOs').last);
+    await tester.pumpAndSettle();
+    await tester.fling(find.byType(IpoCard).first, const Offset(0, 400), 1000);
+    await tester.pump();
+    // The indicator settles, the refresh starts, the cross-fade runs;
+    // all inside the skeleton's minimum time.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(IpoListSkeleton), findsOneWidget);
+    expect(find.byType(IpoCard), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoListSkeleton), findsNothing);
+    expect(find.byType(IpoCard), findsNWidgets(3));
+  });
+
   testWidgets('the IPO tab filters by status and board', (tester) async {
     await pumpInvestorApp(
       tester,

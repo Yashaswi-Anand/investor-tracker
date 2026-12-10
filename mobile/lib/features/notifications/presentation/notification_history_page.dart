@@ -47,13 +47,7 @@ class NotificationHistoryPage extends ConsumerWidget {
           onAction: () => ref.invalidate(alertHistoryProvider),
         ),
       ),
-      _ => SkeletonList(
-        header: const Padding(
-          padding: EdgeInsets.only(bottom: 20),
-          child: Skeleton(child: Bone(widthFactor: 1, height: 96, radius: 24)),
-        ),
-        itemBuilder: (_, _) => const ContentWidth(child: AlertTileSkeleton()),
-      ),
+      _ => const _HistorySkeleton(),
     };
 
     return Scaffold(
@@ -63,8 +57,9 @@ class NotificationHistoryPage extends ConsumerWidget {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: RefreshIndicator(
+      body: SkeletonRefresh(
         onRefresh: () => ref.refresh(alertHistoryProvider.future),
+        skeleton: const _HistorySkeleton(),
         child: content,
       ),
     );
@@ -421,5 +416,21 @@ class _Scrollable extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// The summary card and alert cards, while loading.
+class _HistorySkeleton extends StatelessWidget {
+  const _HistorySkeleton();
+
+  @override
+  Widget build(BuildContext context) => SkeletonList(
+    header: const ContentWidth(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: 20),
+        child: Skeleton(child: Bone(widthFactor: 1, height: 96, radius: 24)),
+      ),
+    ),
+    itemBuilder: (_, _) => const ContentWidth(child: AlertTileSkeleton()),
   );
 }

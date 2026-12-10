@@ -336,3 +336,58 @@ class SkeletonList extends StatelessWidget {
     ),
   );
 }
+
+/// Pull-to-refresh without a spinner: once released, the content gives way
+/// to [skeleton] until the new data is in. The skeleton stays at least
+/// [minimum], so a fast network does not turn it into a flicker.
+class SkeletonRefresh extends StatefulWidget {
+  const SkeletonRefresh({
+    required this.onRefresh,
+    required this.skeleton,
+    required this.child,
+    this.minimum = const Duration(milliseconds: 700),
+    super.key,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget skeleton;
+  final Widget child;
+  final Duration minimum;
+
+  @override
+  State<SkeletonRefresh> createState() => _SkeletonRefreshState();
+}
+
+class _SkeletonRefreshState extends State<SkeletonRefresh> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    setState(() => _busy = true);
+    try {
+      await Future.wait([
+        widget.onRefresh(),
+        Future<void>.delayed(widget.minimum),
+      ]);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: _run,
+    // The skeleton is the progress; the indicator itself stays invisible.
+    color: Colors.transparent,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    child: AnimatedSwitcher(
+      duration: Motion.reduced(context) ? Duration.zero : Motion.medium,
+      child: _busy
+          ? KeyedSubtree(
+              key: const ValueKey('skeleton'),
+              child: widget.skeleton,
+            )
+          : KeyedSubtree(key: const ValueKey('content'), child: widget.child),
+    ),
+  );
+}

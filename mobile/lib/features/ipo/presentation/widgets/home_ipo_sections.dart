@@ -27,7 +27,7 @@ class MarketSummarySection extends ConsumerWidget {
     final loaded = ref.watch(ipoListProvider.select((list) => list.hasValue));
     final loading = ref.watch(ipoListProvider.select((list) => list.isLoading));
     if (!loaded) {
-      return loading ? const _SummarySkeleton() : const SizedBox.shrink();
+      return loading ? const MarketSummarySkeleton() : const SizedBox.shrink();
     }
     final summary = ref.watch(marketSummaryProvider);
 
@@ -221,8 +221,8 @@ class _CountTile extends StatelessWidget {
 }
 
 /// The two count tiles and the top-GMP card, while the list loads.
-class _SummarySkeleton extends StatelessWidget {
-  const _SummarySkeleton();
+class MarketSummarySkeleton extends StatelessWidget {
+  const MarketSummarySkeleton({super.key});
 
   @override
   Widget build(BuildContext context) => const Padding(

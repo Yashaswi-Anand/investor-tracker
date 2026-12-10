@@ -92,8 +92,13 @@ class IpoDetailPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: SkeletonRefresh(
         onRefresh: reload,
+        skeleton: SkeletonList(
+          count: 4,
+          itemBuilder: (_, index) =>
+              ContentWidth(child: _DetailSkeleton(index: index)),
+        ),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
