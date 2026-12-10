@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../domain/notification_settings.dart';
 import 'notification_providers.dart';
@@ -65,12 +66,7 @@ class _NotificationSettingsSectionState
 
     return switch (state) {
       AsyncValue(:final value?) => _Body(state: value, available: available),
-      _ => const Card(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ),
+      _ => const SwitchListSkeleton(rows: 5),
     };
   }
 }
@@ -84,7 +80,6 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final controller = ref.read(notificationControllerProvider.notifier);
     final blocked = state.permission == PushPermission.denied;
     final active = state.active;
@@ -150,15 +145,6 @@ class _Body extends ConsumerWidget {
                         : (on) => unawaited(controller.setType(type, on)),
                   ),
               ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-          child: Text(
-            l10n.notifSavedHere,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),

@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
@@ -81,8 +82,9 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
           actionLabel: l10n.retry,
           onAction: () => unawaited(_refresh()),
         ),
-        _ => Center(
-          child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+        _ => SkeletonList(
+          count: 4,
+          itemBuilder: (_, _) => const ContentWidth(child: IpoCardSkeleton()),
         ),
       },
     );

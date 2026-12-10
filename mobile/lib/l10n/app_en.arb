@@ -342,5 +342,7 @@
   "settingsThemeHint": "System follows your phone's light or dark mode.",
   "settingsAbout": "About",
   "settingsVersion": "App version",
-  "splashTagline": "IPO dates, GMP and allotment in one place"
+  "splashTagline": "IPO dates, GMP and allotment in one place",
+  "notifToday": "Today",
+  "notifYesterday": "Yesterday"
 }

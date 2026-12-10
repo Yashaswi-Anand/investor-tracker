@@ -7,6 +7,7 @@ import 'package:investor/core/errors/failure.dart';
 import 'package:investor/core/providers/core_providers.dart';
 import 'package:investor/core/result/result.dart';
 import 'package:investor/core/router/app_router.dart';
+import 'package:investor/core/widgets/skeleton.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_list_page.dart';
@@ -232,6 +233,26 @@ void main() {
       expect(find.text('Encube Ethicals lists today'), findsOneWidget);
       expect(find.text('Shares start trading today.'), findsOneWidget);
       expect(find.text('1 hour ago'), findsOneWidget);
+      // Grouped under its day, with its kind named.
+      expect(find.text('TODAY'), findsOneWidget);
+      expect(find.text('Listing date'), findsOneWidget);
+    });
+
+    testWidgets('recent alerts: skeleton while loading, no spinner', (
+      tester,
+    ) async {
+      final pending = Completer<List<SentAlert>>();
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(),
+        history: () => pending.future,
+      );
+      await tester.pump();
+      expect(find.byType(AlertTileSkeleton), findsWidgets);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      pending.complete(const []);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertTileSkeleton), findsNothing);
     });
 
     testWidgets('recent alerts: nothing sent yet', (tester) async {

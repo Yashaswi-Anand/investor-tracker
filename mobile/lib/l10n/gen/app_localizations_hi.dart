@@ -655,4 +655,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get splashTagline => 'IPO तारीख़ें, GMP और अलॉटमेंट एक जगह';
+
+  @override
+  String get notifToday => 'आज';
+
+  @override
+  String get notifYesterday => 'कल';
 }

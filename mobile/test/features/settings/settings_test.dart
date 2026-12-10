@@ -41,6 +41,10 @@ void main() {
     expect(find.text('System'), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
+    // Kept out of the way: no hint under the theme, no saved note, no id.
+    expect(find.textContaining('System follows'), findsNothing);
+    expect(find.text('Saved on this phone.'), findsNothing);
+    expect(find.text('Device ID (for support)'), findsNothing);
   });
 
   testWidgets('choosing Dark switches the app and is remembered', (

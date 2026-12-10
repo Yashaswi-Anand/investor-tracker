@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../config/env.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/router/route_paths.dart';
-import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
@@ -123,30 +122,12 @@ class HomePage extends ConsumerWidget {
           child: ListView.separated(
             // Always scrollable, so pull-to-refresh works on a short page.
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 32),
-            itemCount: children.length + 1,
+            padding: const EdgeInsets.only(top: 4, bottom: 32),
+            itemCount: children.length,
             separatorBuilder: (_, _) => const SizedBox(height: 20),
-            itemBuilder: (context, index) => index == 0
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: ContentWidth(
-                      child: EntranceFade(
-                        child: _Greeting(
-                          ref.remoteText(
-                            context,
-                            'home_greeting',
-                            l10n.homeGreeting,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                : ContentWidth(
-                    child: EntranceFade(
-                      index: index,
-                      child: children[index - 1],
-                    ),
-                  ),
+            itemBuilder: (context, index) => ContentWidth(
+              child: EntranceFade(index: index, child: children[index]),
+            ),
           ),
         ),
       ),
@@ -236,33 +217,6 @@ class _HeaderAction extends StatelessWidget {
           foregroundColor: scheme.primary,
         ),
         icon: Icon(icon),
-      ),
-    );
-  }
-}
-
-/// The page title, painted with the brand gradient.
-class _Greeting extends StatelessWidget {
-  const _Greeting(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) => LinearGradient(
-        colors: [scheme.onSurface, ...BrandColors.gradient(scheme)],
-        stops: const [0, 0.55, 1],
-      ).createShader(bounds),
-      child: Text(
-        text,
-        style: theme.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.3,
-        ),
       ),
     );
   }

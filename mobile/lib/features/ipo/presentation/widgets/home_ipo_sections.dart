@@ -9,6 +9,7 @@ import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/ipo.dart';
 import '../providers/ipo_providers.dart';
@@ -24,7 +25,10 @@ class MarketSummarySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final loaded = ref.watch(ipoListProvider.select((list) => list.hasValue));
-    if (!loaded) return const SizedBox.shrink();
+    final loading = ref.watch(ipoListProvider.select((list) => list.isLoading));
+    if (!loaded) {
+      return loading ? const _SummarySkeleton() : const SizedBox.shrink();
+    }
     final summary = ref.watch(marketSummaryProvider);
 
     void openList(IpoStatus status) {
@@ -216,6 +220,91 @@ class _CountTile extends StatelessWidget {
   }
 }
 
+/// The two count tiles and the top-GMP card, while the list loads.
+class _SummarySkeleton extends StatelessWidget {
+  const _SummarySkeleton();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(horizontal: 16),
+    child: LoadingSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _CountSkeleton()),
+              SizedBox(width: 12),
+              Expanded(child: _CountSkeleton()),
+            ],
+          ),
+          SizedBox(height: 12),
+          BoneCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Bone(width: 90, height: 14),
+                SizedBox(height: 16),
+                _RankRowBones(),
+                SizedBox(height: 16),
+                _RankRowBones(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _CountSkeleton extends StatelessWidget {
+  const _CountSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const BoneCard(
+    padding: EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Bone(widthFactor: 0.6, height: 11)),
+            Bone.circle(28),
+          ],
+        ),
+        SizedBox(height: 10),
+        Bone(width: 36, height: 28),
+        SizedBox(height: 10),
+        Bone(widthFactor: 0.9, height: 10),
+      ],
+    ),
+  );
+}
+
+class _RankRowBones extends StatelessWidget {
+  const _RankRowBones();
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    children: [
+      Bone.circle(32),
+      SizedBox(width: 14),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Bone(widthFactor: 0.7, height: 14),
+            SizedBox(height: 8),
+            Bone(widthFactor: 0.4, height: 10),
+          ],
+        ),
+      ),
+      SizedBox(width: 14),
+      Bone(width: 60, height: 16),
+    ],
+  );
+}
+
 /// 1, 2 in a small gradient coin, for the top-GMP list.
 class _RankBadge extends StatelessWidget {
   const _RankBadge({required this.rank});
@@ -258,8 +347,19 @@ class LiveIposSection extends ConsumerWidget {
     if (!list.hasValue) {
       if (list.isLoading) {
         return const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator()),
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: LoadingSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Bone(width: 170, height: 18),
+                SizedBox(height: 16),
+                IpoCardSkeleton(),
+                SizedBox(height: 12),
+                IpoCardSkeleton(),
+              ],
+            ),
+          ),
         );
       }
       // Failed with nothing saved: say so, and offer the way out, rather

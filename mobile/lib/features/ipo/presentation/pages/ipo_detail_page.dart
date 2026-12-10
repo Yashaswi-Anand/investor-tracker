@@ -12,6 +12,7 @@ import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../news/presentation/widgets/news_sections.dart';
 import '../../domain/entities/ipo.dart';
@@ -67,8 +68,10 @@ class IpoDetailPage extends ConsumerWidget {
             actionLabel: l10n.retry,
             onAction: () => ref.invalidate(ipoDetailProvider(slug)),
           ),
-          _ => Center(
-            child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+          _ => SkeletonList(
+            count: 4,
+            itemBuilder: (_, index) =>
+                ContentWidth(child: _DetailSkeleton(index: index)),
           ),
         },
       );
@@ -548,9 +551,20 @@ class _GmpHistory extends ConsumerWidget {
         ],
       ),
       AsyncError() => Text(l10n.errorNetwork),
-      _ => const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
+      _ => LoadingSemantics(
+        child: Skeleton(
+          child: Column(
+            children: [
+              for (var i = 0; i < 4; i++)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [Bone(width: 64), Spacer(), Bone(width: 56)],
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     };
 
@@ -675,4 +689,65 @@ class _Bullets extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The detail page's shape while it loads: the headline figures, the
+/// GMP chart, then the facts.
+class _DetailSkeleton extends StatelessWidget {
+  const _DetailSkeleton({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) => switch (index) {
+    0 => const BoneCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Bone(width: 54, height: 22, radius: 11),
+              SizedBox(width: 6),
+              Bone(width: 76, height: 22, radius: 11),
+            ],
+          ),
+          SizedBox(height: 18),
+          Bone(width: 60, height: 10),
+          SizedBox(height: 8),
+          Bone(width: 130, height: 26),
+          SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(child: Bone(widthFactor: 0.8, height: 14)),
+              Expanded(child: Bone(widthFactor: 0.8, height: 14)),
+            ],
+          ),
+        ],
+      ),
+    ),
+    1 => const BoneCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Bone(width: 110, height: 14),
+          SizedBox(height: 16),
+          Bone(widthFactor: 1, height: 150, radius: 12),
+        ],
+      ),
+    ),
+    _ => const BoneCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Bone(width: 120, height: 14),
+          SizedBox(height: 16),
+          Bone(widthFactor: 1, height: 11),
+          SizedBox(height: 10),
+          Bone(widthFactor: 0.9, height: 11),
+          SizedBox(height: 10),
+          Bone(widthFactor: 0.7, height: 11),
+        ],
+      ),
+    ),
+  };
 }

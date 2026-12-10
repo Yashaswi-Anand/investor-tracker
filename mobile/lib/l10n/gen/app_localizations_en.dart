@@ -659,4 +659,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashTagline => 'IPO dates, GMP and allotment in one place';
+
+  @override
+  String get notifToday => 'Today';
+
+  @override
+  String get notifYesterday => 'Yesterday';
 }

@@ -190,5 +190,7 @@
   "settingsThemeHint": "सिस्टम आपके फ़ोन के लाइट या डार्क मोड के अनुसार चलता है।",
   "settingsAbout": "ऐप के बारे में",
   "settingsVersion": "ऐप वर्ज़न",
-  "splashTagline": "IPO तारीख़ें, GMP और अलॉटमेंट एक जगह"
+  "splashTagline": "IPO तारीख़ें, GMP और अलॉटमेंट एक जगह",
+  "notifToday": "आज",
+  "notifYesterday": "कल"
 }

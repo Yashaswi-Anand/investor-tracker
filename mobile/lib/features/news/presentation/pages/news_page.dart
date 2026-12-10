@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../providers/news_providers.dart';
 import '../widgets/news_tile.dart';
@@ -54,8 +55,8 @@ class NewsPage extends ConsumerWidget {
           actionLabel: l10n.retry,
           onAction: () => unawaited(_refresh(context, ref)),
         ),
-        _ => Center(
-          child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+        _ => SkeletonList(
+          itemBuilder: (_, _) => const ContentWidth(child: NewsTileSkeleton()),
         ),
       },
     );

@@ -88,11 +88,12 @@ void main() {
       now: now,
       config: const AppConfig(
         texts: {
-          'en': {'home_greeting': 'Diwali week IPOs'},
+          'en': {'app_name': 'Diwali Investor'},
         },
       ),
     );
-    expect(find.text('Diwali week IPOs'), findsOneWidget);
+    expect(find.text('Diwali Investor'), findsOneWidget);
+    // The page heading is gone; the summary speaks for itself.
     expect(find.text('IPOs today'), findsNothing);
   });
 
@@ -103,7 +104,7 @@ void main() {
       locale: const Locale('hi'),
       config: const AppConfig(),
     );
-    expect(find.text('आज के IPO'), findsOneWidget);
+    expect(find.text('अभी खुले'), findsOneWidget);
   });
 
   testWidgets('says when it is showing saved content', (tester) async {

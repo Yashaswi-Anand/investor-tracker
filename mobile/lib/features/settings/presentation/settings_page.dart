@@ -11,7 +11,6 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../app_config/presentation/providers/app_config_providers.dart';
 import '../../app_config/presentation/providers/remote_text.dart';
 import '../../app_config/presentation/widgets/remote_logo.dart';
-import '../../notifications/presentation/notification_providers.dart';
 import '../../notifications/presentation/notification_settings_page.dart';
 import 'settings_providers.dart';
 
@@ -112,7 +111,6 @@ class _ThemeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final spec = ref.watch(activeThemeProvider.select((t) => t.spec));
     final current = ref.watch(themeModeChoiceProvider) ?? AppTheme.mode(spec);
     final choices = [
@@ -147,13 +145,6 @@ class _ThemeCard extends ConsumerWidget {
                   ),
                 ],
               ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.settingsThemeHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
             ),
           ],
         ),
@@ -331,7 +322,6 @@ class _AboutCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final info = ref.watch(packageInfoProvider);
-    final deviceId = ref.watch(notificationRepositoryProvider).deviceId;
     final version = [
       info.version,
       if (info.buildNumber.isNotEmpty) '(${info.buildNumber})',
@@ -382,12 +372,6 @@ class _AboutCard extends ConsumerWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-            ),
-            const Divider(height: 1, indent: 16, endIndent: 16),
-            ListTile(
-              leading: const Icon(Icons.phone_android_outlined),
-              title: Text(l10n.notifDeviceId),
-              subtitle: SelectableText(deviceId),
             ),
           ],
         ),
