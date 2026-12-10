@@ -352,7 +352,10 @@ class LiveIposSection extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Bone(width: 170, height: 18),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Skeleton(child: Bone(width: 170, height: 18)),
+                ),
                 SizedBox(height: 16),
                 IpoCardSkeleton(),
                 SizedBox(height: 12),

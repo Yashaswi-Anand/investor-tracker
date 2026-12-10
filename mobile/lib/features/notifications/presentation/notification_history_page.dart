@@ -50,7 +50,7 @@ class NotificationHistoryPage extends ConsumerWidget {
       _ => SkeletonList(
         header: const Padding(
           padding: EdgeInsets.only(bottom: 20),
-          child: Bone(widthFactor: 1, height: 96, radius: 24),
+          child: Skeleton(child: Bone(widthFactor: 1, height: 96, radius: 24)),
         ),
         itemBuilder: (_, _) => const ContentWidth(child: AlertTileSkeleton()),
       ),
