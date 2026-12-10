@@ -1,5 +1,7 @@
 /**
- * Brand mark: a rising line with an arrow head — "Investor".
+ * Brand mark: three rising candlesticks, the newest and brightest one the
+ * fresh listing. Same drawing as the app icon (tools/make_icons.py), with
+ * the wicks a touch thicker so they survive at header size.
  * Inline SVG so it is crisp at any size and inherits currentColor
  * (white on the gradient header, brand colour elsewhere).
  */
@@ -11,15 +13,21 @@ export function LogoMark({ size = 22, className = "" }) {
       height={size}
       className={className}
       aria-hidden="true"
-      fill="none"
+      fill="currentColor"
       stroke="currentColor"
-      strokeWidth="3.2"
+      strokeWidth="1.8"
       strokeLinecap="round"
-      strokeLinejoin="round"
     >
-      <path d="M5 24 L12.5 16 L18 20.5 L27 9" />
-      <path d="M20.5 9 H27 V15.5" />
-      <path d="M5 28 H27" strokeOpacity="0.45" strokeWidth="2.4" />
+      <g opacity="0.45">
+        <path d="M7.08 16.6 V29.1" />
+        <rect x="4.38" y="19.17" width="5.39" height="7.35" rx="1.3" stroke="none" />
+      </g>
+      <g opacity="0.72">
+        <path d="M16 10.7 V24.7" />
+        <rect x="13.3" y="13.28" width="5.39" height="8.83" rx="1.3" stroke="none" />
+      </g>
+      <path d="M24.92 2.9 V19.7" />
+      <rect x="22.23" y="5.48" width="5.39" height="11.68" rx="1.3" stroke="none" />
     </svg>
   );
 }
