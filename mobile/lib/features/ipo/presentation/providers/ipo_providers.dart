@@ -110,10 +110,23 @@ final class IpoFilterController extends Notifier<IpoFilter> {
   @override
   IpoFilter build() => const IpoFilter();
 
+  /// Just this status (null for every status), as Home's shortcuts ask.
   void setStatus(IpoStatus? status) =>
-      state = state.copyWith(status: () => status);
+      state = state.copyWith(statuses: {?status});
 
-  void setBoard(BoardFilter board) => state = state.copyWith(board: board);
+  /// Applies the filter sheet's choices, keeping the search and sort.
+  void applySheet(IpoFilter draft) => state = state.withSheetOf(draft);
+
+  /// Takes one sheet filter off, from its chip under the toolbar.
+  void removeStatus(IpoStatus status) =>
+      state = state.copyWith(statuses: {...state.statuses}..remove(status));
+
+  void removeBoard(IpoBoard board) =>
+      state = state.copyWith(boards: {...state.boards}..remove(board));
+
+  void clearPeriod() => state = state.copyWith(period: IpoPeriod.all);
+
+  void clearClosingToday() => state = state.copyWith(closingToday: false);
 
   void setQuery(String query) => state = state.copyWith(query: query);
 
@@ -126,7 +139,13 @@ final filteredIposProvider = Provider<FilteredIpos>(
   (ref) => const FilterIpos()(
     ref.watch(sortedIposProvider),
     ref.watch(ipoFilterProvider),
+    ref.watch(istTodayProvider),
   ),
+);
+
+/// Home's carousel slides: the highest-GMP upcoming issues.
+final hotIposProvider = Provider<List<Ipo>>(
+  (ref) => const HotIpos()(ref.watch(sortedIposProvider)),
 );
 
 final marketSummaryProvider = Provider<MarketSummary>(

@@ -18,6 +18,7 @@ import '../../../app_config/presentation/widgets/home_prompts.dart';
 import '../../../app_config/presentation/widgets/remote_logo.dart';
 import '../../../ipo/presentation/providers/ipo_providers.dart';
 import '../../../ipo/presentation/widgets/home_ipo_sections.dart';
+import '../../../ipo/presentation/widgets/hot_ipo_slide.dart';
 import '../../../news/presentation/providers/news_providers.dart';
 import '../../../news/presentation/widgets/news_sections.dart';
 import '../widgets/quick_links.dart';
@@ -65,6 +66,13 @@ class HomePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final sections = ref.watch(visibleHomeSectionsProvider);
     final banners = ref.watch(activeBannersProvider);
+    // The highest-GMP upcoming issues ride in the same carousel, after the
+    // server's banners.
+    final today = ref.watch(istTodayProvider);
+    final hot = [
+      for (final ipo in ref.watch(hotIposProvider))
+        hotIpoSlide(context, ipo, today),
+    ];
     final stale =
         ref.watch(configSyncFailureProvider) != null &&
         ref.watch(configOrFallbackProvider.select((c) => c.origin)) !=
@@ -74,10 +82,11 @@ class HomePage extends ConsumerWidget {
       if (stale) _StaleNotice(text: l10n.staleConfig),
       for (final id in sections)
         switch (id) {
-          HomeSectionIds.banners when banners.isNotEmpty => Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: BannerCarousel(banners: banners),
-          ),
+          HomeSectionIds.banners when banners.isNotEmpty || hot.isNotEmpty =>
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: BannerCarousel(banners: banners, slides: hot),
+            ),
           HomeSectionIds.marketSummary => const MarketSummarySection(),
           HomeSectionIds.liveIpos => const LiveIposSection(),
           HomeSectionIds.news => const HomeNewsSection(),

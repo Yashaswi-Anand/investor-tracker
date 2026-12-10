@@ -62,110 +62,259 @@ final class SortIpos {
   }
 }
 
-enum BoardFilter { all, mainboard, sme }
+/// The upcoming issues the grey market rates highest, for Home's carousel.
+///
+/// Ranked by GMP as a share of the price, since ₹40 on a ₹1,000 share is a
+/// smaller premium than ₹20 on a ₹100 one. Only a positive GMP counts: a
+/// slide saying "hot" about an issue trading at a discount would mislead.
+/// When fewer than [minimum] upcoming issues qualify, open ones top it up,
+/// so the carousel is not a lone card between IPO seasons.
+final class HotIpos {
+  const HotIpos({this.limit = 4, this.minimum = 3});
 
-enum IpoSort { live, gmp, gmpPercent, subscription }
+  final int limit;
+  final int minimum;
+
+  List<Ipo> call(Iterable<Ipo> ipos) {
+    List<Ipo> rated(IpoStatus status) => [
+      for (final ipo in ipos)
+        if (ipo.status == status && (ipo.gmp ?? 0) > 0) ipo,
+    ]..sort(_byPremium);
+    final picks = rated(IpoStatus.upcoming);
+    if (picks.length < minimum) picks.addAll(rated(IpoStatus.open));
+    return picks.take(limit).toList();
+  }
+
+  static int _byPremium(Ipo a, Ipo b) {
+    final pa = a.gmpPercent;
+    final pb = b.gmpPercent;
+    if (pa != null && pb != null && pa != pb) return pb.compareTo(pa);
+    if (pa != null && pb == null) return -1;
+    if (pa == null && pb != null) return 1;
+    final byGmp = (b.gmp ?? 0).compareTo(a.gmp ?? 0);
+    return byGmp != 0 ? byGmp : a.displayName.compareTo(b.displayName);
+  }
+}
+
+/// A window of days, as on the website's period filter (web/lib/format.js).
+///
+/// An IPO is in the window when any of its open, close or listing dates
+/// falls inside it: one that opens in August and lists in September belongs
+/// to both months. An IPO with no dates at all is never hidden — it has not
+/// said when it happens.
+enum IpoPeriod {
+  all,
+  thisWeek,
+  lastWeek,
+  thisMonth,
+  lastMonth;
+
+  /// First and last day, or null for [all]. Weeks start on Monday.
+  ({CalendarDate from, CalendarDate to})? range(CalendarDate today) {
+    switch (this) {
+      case IpoPeriod.all:
+        return null;
+      case IpoPeriod.thisWeek:
+      case IpoPeriod.lastWeek:
+        final weekday = DateTime.utc(
+          today.year,
+          today.month,
+          today.day,
+        ).weekday;
+        final monday = today.addDays(
+          -(weekday - 1) - (this == IpoPeriod.lastWeek ? 7 : 0),
+        );
+        return (from: monday, to: monday.addDays(6));
+      case IpoPeriod.thisMonth:
+      case IpoPeriod.lastMonth:
+        final offset = this == IpoPeriod.lastMonth ? -1 : 0;
+        // DateTime normalises month 0 and day 0, leap years and all.
+        final first = DateTime.utc(today.year, today.month + offset);
+        final last = DateTime.utc(today.year, today.month + offset + 1, 0);
+        return (
+          from: CalendarDate(first.year, first.month, first.day),
+          to: CalendarDate(last.year, last.month, last.day),
+        );
+    }
+  }
+
+  bool contains(Ipo ipo, CalendarDate today) {
+    final window = range(today);
+    if (window == null) return true;
+    final dates = [?ipo.openDate, ?ipo.closeDate, ?ipo.listingDate];
+    if (dates.isEmpty) return true;
+    return dates.any(
+      (date) => !date.isBefore(window.from) && !date.isAfter(window.to),
+    );
+  }
+}
+
+/// The list's orders, as on the website's sort menu.
+enum IpoSort {
+  live,
+  gmp,
+  gmpPercent,
+  subscription,
+  closingSoon,
+  issueSize,
+  minInvestment,
+  name,
+}
 
 /// What the reader has narrowed the list to.
+///
+/// Statuses and boards are sets, as on the site: choosing several is their
+/// union ("open or upcoming"), and an empty set is no filter at all.
 final class IpoFilter {
   const IpoFilter({
-    this.status,
-    this.board = BoardFilter.all,
+    this.statuses = const {},
+    this.boards = const {},
+    this.period = IpoPeriod.all,
+    this.closingToday = false,
     this.query = '',
     this.sort = IpoSort.live,
   });
 
-  /// Null is every status.
-  final IpoStatus? status;
-  final BoardFilter board;
+  final Set<IpoStatus> statuses;
+  final Set<IpoBoard> boards;
+  final IpoPeriod period;
+
+  /// Only issues whose bidding ends today: the last call to apply.
+  final bool closingToday;
   final String query;
   final IpoSort sort;
 
+  /// How many filters the sheet has on, for the badge on its button.
+  int get activeCount =>
+      statuses.length +
+      boards.length +
+      (closingToday ? 1 : 0) +
+      (period == IpoPeriod.all ? 0 : 1);
+
   bool get isDefault =>
-      status == null &&
-      board == BoardFilter.all &&
-      query.trim().isEmpty &&
-      sort == IpoSort.live;
+      activeCount == 0 && query.trim().isEmpty && sort == IpoSort.live;
 
   IpoFilter copyWith({
-    IpoStatus? Function()? status,
-    BoardFilter? board,
+    Set<IpoStatus>? statuses,
+    Set<IpoBoard>? boards,
+    IpoPeriod? period,
+    bool? closingToday,
     String? query,
     IpoSort? sort,
   }) => IpoFilter(
-    status: status == null ? this.status : status(),
-    board: board ?? this.board,
+    statuses: statuses ?? this.statuses,
+    boards: boards ?? this.boards,
+    period: period ?? this.period,
+    closingToday: closingToday ?? this.closingToday,
     query: query ?? this.query,
     sort: sort ?? this.sort,
   );
 
+  /// The sheet's part of the filter — everything but search and sort — taken
+  /// from [draft], so applying the sheet never undoes a search typed above.
+  IpoFilter withSheetOf(IpoFilter draft) => copyWith(
+    statuses: draft.statuses,
+    boards: draft.boards,
+    period: draft.period,
+    closingToday: draft.closingToday,
+  );
+
+  /// The sheet's part cleared, search and sort kept.
+  IpoFilter get sheetCleared => withSheetOf(const IpoFilter());
+
   @override
   bool operator ==(Object other) =>
       other is IpoFilter &&
-      other.status == status &&
-      other.board == board &&
+      _sameSet(other.statuses, statuses) &&
+      _sameSet(other.boards, boards) &&
+      other.period == period &&
+      other.closingToday == closingToday &&
       other.query == query &&
       other.sort == sort;
 
   @override
-  int get hashCode => Object.hash(status, board, query, sort);
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(statuses),
+    Object.hashAllUnordered(boards),
+    period,
+    closingToday,
+    query,
+    sort,
+  );
+
+  static bool _sameSet<T>(Set<T> a, Set<T> b) =>
+      a.length == b.length && a.containsAll(b);
 }
 
-/// The filtered list, plus the counts the filter chips show.
+/// The filtered list, plus the counts the filter sheet shows.
 final class FilteredIpos {
   const FilteredIpos({
     required this.ipos,
+    required this.total,
     required this.statusCounts,
     required this.boardCounts,
+    required this.closingTodayCount,
   });
 
   final List<Ipo> ipos;
 
-  /// Per status (null = all), within the chosen board — each row of chips
-  /// reflects what the other has narrowed, as on the site.
-  final Map<IpoStatus?, int> statusCounts;
-  final Map<BoardFilter, int> boardCounts;
+  /// Every IPO in the list, before any filter: the "of 111" in the summary.
+  final int total;
+
+  /// Per status within the chosen boards, and per board within the chosen
+  /// statuses — each group reflects what the other has narrowed, as on the
+  /// site. Both are inside the period and the search.
+  final Map<IpoStatus, int> statusCounts;
+  final Map<IpoBoard, int> boardCounts;
+
+  /// Issues closing today, whatever the period: an issue closing today is
+  /// closing today whichever window is on screen.
+  final int closingTodayCount;
 }
 
 final class FilterIpos {
   const FilterIpos();
 
   /// [sorted] must already be in [SortIpos] order; the live sort keeps it.
-  FilteredIpos call(List<Ipo> sorted, IpoFilter filter) {
+  FilteredIpos call(List<Ipo> sorted, IpoFilter filter, CalendarDate today) {
     final searched = _search(sorted, filter.query);
+    final inWindow = [
+      for (final ipo in searched)
+        if (filter.period.contains(ipo, today)) ipo,
+    ];
 
-    bool boardMatches(Ipo ipo) => switch (filter.board) {
-      BoardFilter.all => true,
-      BoardFilter.mainboard => ipo.board == IpoBoard.mainboard,
-      BoardFilter.sme => ipo.board == IpoBoard.sme,
-    };
+    bool boardMatches(Ipo ipo) =>
+        filter.boards.isEmpty || filter.boards.contains(ipo.board);
     bool statusMatches(Ipo ipo) =>
-        filter.status == null || ipo.status == filter.status;
+        filter.statuses.isEmpty || filter.statuses.contains(ipo.status);
+    bool closingMatches(Ipo ipo) =>
+        !filter.closingToday || _closesOn(ipo, today);
 
-    final byBoard = searched.where(boardMatches).toList();
-    final byStatus = searched.where(statusMatches).toList();
-
-    final statusCounts = <IpoStatus?, int>{null: byBoard.length};
-    for (final ipo in byBoard) {
-      statusCounts[ipo.status] = (statusCounts[ipo.status] ?? 0) + 1;
+    final statusCounts = <IpoStatus, int>{};
+    final boardCounts = <IpoBoard, int>{};
+    for (final ipo in inWindow) {
+      if (boardMatches(ipo)) {
+        statusCounts[ipo.status] = (statusCounts[ipo.status] ?? 0) + 1;
+      }
+      if (statusMatches(ipo)) {
+        boardCounts[ipo.board] = (boardCounts[ipo.board] ?? 0) + 1;
+      }
     }
-    final boardCounts = <BoardFilter, int>{
-      BoardFilter.all: byStatus.length,
-      BoardFilter.mainboard: byStatus
-          .where((ipo) => ipo.board == IpoBoard.mainboard)
-          .length,
-      BoardFilter.sme: byStatus
-          .where((ipo) => ipo.board == IpoBoard.sme)
-          .length,
-    };
 
-    final visible = byBoard.where(statusMatches).toList();
+    final visible = [
+      for (final ipo in inWindow)
+        if (boardMatches(ipo) && statusMatches(ipo) && closingMatches(ipo)) ipo,
+    ];
     return FilteredIpos(
-      ipos: _sorted(visible, filter.sort),
+      ipos: _sorted(visible, filter.sort, today),
+      total: sorted.length,
       statusCounts: statusCounts,
       boardCounts: boardCounts,
+      closingTodayCount: sorted.where((ipo) => _closesOn(ipo, today)).length,
     );
   }
+
+  static bool _closesOn(Ipo ipo, CalendarDate today) => ipo.closeDate == today;
 
   /// Every word must appear in the name, symbol, board, status or one of
   /// the figures. Numbers match unformatted: a reader types 1200, not 1,200.
@@ -200,15 +349,32 @@ final class FilterIpos {
     ].whereType<String>().join(' ').toLowerCase();
   }
 
-  /// A figure the issue does not have sorts last, whichever way.
-  static List<Ipo> _sorted(List<Ipo> ipos, IpoSort sort) {
+  /// A figure the issue does not have sorts last, whichever way. Ties keep
+  /// the live order.
+  static List<Ipo> _sorted(List<Ipo> ipos, IpoSort sort, CalendarDate today) {
+    if (sort == IpoSort.live) return ipos;
+    if (sort == IpoSort.name) {
+      return [...ipos]..sort(
+        (a, b) =>
+            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+      );
+    }
+    // Largest first, except where smaller is what the reader is after.
+    final ascending =
+        sort == IpoSort.closingSoon || sort == IpoSort.minInvestment;
     double? key(Ipo ipo) => switch (sort) {
-      IpoSort.live => null,
       IpoSort.gmp => ipo.gmp,
       IpoSort.gmpPercent => ipo.gmpPercent,
       IpoSort.subscription => ipo.subscriptionTotal,
+      // A countdown that has already passed has nothing left to count.
+      IpoSort.closingSoon => switch (ipo.daysToMilestone(today)) {
+        final days? when days >= 0 => days.toDouble(),
+        _ => null,
+      },
+      IpoSort.issueSize => ipo.issueSizeCrore?.value,
+      IpoSort.minInvestment => ipo.minInvestment,
+      IpoSort.live || IpoSort.name => null,
     };
-    if (sort == IpoSort.live) return ipos;
     final indexed = ipos.indexed.toList()
       ..sort((a, b) {
         final ka = key(a.$2);
@@ -216,8 +382,7 @@ final class FilterIpos {
         if (ka == null && kb == null) return a.$1.compareTo(b.$1);
         if (ka == null) return 1;
         if (kb == null) return -1;
-        final byValue = kb.compareTo(ka);
-        // Stable: equal figures keep the live order.
+        final byValue = ascending ? ka.compareTo(kb) : kb.compareTo(ka);
         return byValue != 0 ? byValue : a.$1.compareTo(b.$1);
       });
     return [for (final (_, ipo) in indexed) ipo];

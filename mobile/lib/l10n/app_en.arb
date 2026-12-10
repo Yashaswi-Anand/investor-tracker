@@ -77,9 +77,63 @@
   "boardSme": "SME",
   "sortLabel": "Sort",
   "sortLive": "Live issues first",
-  "sortGmp": "GMP (high to low)",
-  "sortGmpPercent": "GMP % (high to low)",
-  "sortSubscription": "Subscription (high to low)",
+  "sortGmp": "GMP (high → low)",
+  "sortGmpPercent": "GMP % (high → low)",
+  "sortSubscription": "Subscription (high → low)",
+  "sortClosingSoon": "Soonest first (countdown)",
+  "sortIssueSize": "Issue size (large → small)",
+  "sortMinInvestment": "Min investment (low → high)",
+  "sortName": "Company (A → Z)",
+  "hotGmp": "High GMP",
+  "filtersButton": "Filters",
+  "filtersActive": "{count, plural, =1{1 filter on} other{{count} filters on}}",
+  "@filtersActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersClose": "Close filters",
+  "filterPeriod": "Period",
+  "periodAll": "All time",
+  "periodThisWeek": "This week",
+  "periodLastWeek": "Last week",
+  "periodThisMonth": "This month",
+  "periodLastMonth": "Last month",
+  "filterStatus": "Status",
+  "filterPickMany": "Pick as many as you like",
+  "filterBoard": "Board",
+  "filterTiming": "Timing",
+  "closingToday": "Closing today",
+  "filterReset": "Reset",
+  "filterShow": "{count, plural, =0{No IPOs match} =1{Show 1 IPO} other{Show {count} IPOs}}",
+  "@filterShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSummary": "{shown} of {total} IPOs",
+  "@filterSummary": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterRemove": "Remove {name}",
+  "@filterRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "noMatches": "No IPOs match these filters.",
   "clearFilters": "Clear filters",
   "emptyList": "No IPOs to show yet.",

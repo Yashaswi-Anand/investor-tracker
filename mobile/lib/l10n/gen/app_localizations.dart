@@ -419,20 +419,158 @@ abstract class AppLocalizations {
   /// No description provided for @sortGmp.
   ///
   /// In en, this message translates to:
-  /// **'GMP (high to low)'**
+  /// **'GMP (high → low)'**
   String get sortGmp;
 
   /// No description provided for @sortGmpPercent.
   ///
   /// In en, this message translates to:
-  /// **'GMP % (high to low)'**
+  /// **'GMP % (high → low)'**
   String get sortGmpPercent;
 
   /// No description provided for @sortSubscription.
   ///
   /// In en, this message translates to:
-  /// **'Subscription (high to low)'**
+  /// **'Subscription (high → low)'**
   String get sortSubscription;
+
+  /// No description provided for @sortClosingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soonest first (countdown)'**
+  String get sortClosingSoon;
+
+  /// No description provided for @sortIssueSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue size (large → small)'**
+  String get sortIssueSize;
+
+  /// No description provided for @sortMinInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Min investment (low → high)'**
+  String get sortMinInvestment;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Company (A → Z)'**
+  String get sortName;
+
+  /// No description provided for @hotGmp.
+  ///
+  /// In en, this message translates to:
+  /// **'High GMP'**
+  String get hotGmp;
+
+  /// No description provided for @filtersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filtersButton;
+
+  /// No description provided for @filtersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 filter on} other{{count} filters on}}'**
+  String filtersActive(int count);
+
+  /// No description provided for @filtersClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close filters'**
+  String get filtersClose;
+
+  /// No description provided for @filterPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get filterPeriod;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get periodAll;
+
+  /// No description provided for @periodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get periodThisWeek;
+
+  /// No description provided for @periodLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get periodLastWeek;
+
+  /// No description provided for @periodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get periodThisMonth;
+
+  /// No description provided for @periodLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get periodLastMonth;
+
+  /// No description provided for @filterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterStatus;
+
+  /// No description provided for @filterPickMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick as many as you like'**
+  String get filterPickMany;
+
+  /// No description provided for @filterBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get filterBoard;
+
+  /// No description provided for @filterTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get filterTiming;
+
+  /// No description provided for @closingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing today'**
+  String get closingToday;
+
+  /// No description provided for @filterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filterReset;
+
+  /// No description provided for @filterShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No IPOs match} =1{Show 1 IPO} other{Show {count} IPOs}}'**
+  String filterShow(int count);
+
+  /// No description provided for @filterSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} IPOs'**
+  String filterSummary(int shown, int total);
+
+  /// No description provided for @filterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String filterRemove(String name);
 
   /// No description provided for @noMatches.
   ///

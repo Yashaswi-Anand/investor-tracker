@@ -8,19 +8,46 @@ import '../../../../core/widgets/remote_image.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/app_banner.dart';
 
-/// The home banners, server-ordered, swiping and auto-advancing.
+/// A slide the app draws itself, shown after the server's banners: the
+/// carousel sizes, spaces and announces it like a banner.
+final class CarouselSlide {
+  const CarouselSlide({
+    required this.id,
+    required this.title,
+    required this.child,
+    this.onTap,
+  });
+
+  /// Stable across rebuilds, so a refreshed list keeps the reader's place.
+  final String id;
+
+  /// What a screen reader says for it.
+  final String title;
+  final Widget child;
+  final VoidCallback? onTap;
+}
+
+/// The home banners, server-ordered, then any [slides] the app adds;
+/// swiping and auto-advancing in a loop.
 ///
-/// Auto-advance stops for good once the reader swipes — they have taken
-/// control — and never runs when the system asks for reduced motion.
+/// A swipe pauses auto-advance while the reader looks, and it picks up
+/// again after [resumeAfter] of leaving it alone. It never runs when the
+/// system asks for reduced motion.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
     required this.banners,
     super.key,
+    this.slides = const [],
     this.autoAdvance = AppConstants.bannerAutoAdvance,
+    this.resumeAfter = const Duration(seconds: 10),
     this.onOpen,
   });
 
   final List<AppBanner> banners;
+  final List<CarouselSlide> slides;
+
+  /// How long auto-advance waits after a swipe before it starts again.
+  final Duration resumeAfter;
 
   /// Null turns auto-advance off.
   final Duration? autoAdvance;
@@ -35,8 +62,11 @@ class BannerCarousel extends StatefulWidget {
 class _BannerCarouselState extends State<BannerCarousel> {
   final PageController _controller = PageController();
   Timer? _timer;
+  Timer? _resume;
   int _page = 0;
-  bool _userTookOver = false;
+  bool _paused = false;
+
+  int get _count => widget.banners.length + widget.slides.length;
 
   @override
   void didChangeDependencies() {
@@ -47,7 +77,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   void didUpdateWidget(BannerCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_page >= widget.banners.length) {
+    if (_page >= _count) {
       _page = 0;
       if (_controller.hasClients) _controller.jumpToPage(0);
     }
@@ -57,6 +87,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   void dispose() {
     _timer?.cancel();
+    _resume?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -65,15 +96,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
     _timer?.cancel();
     final interval = widget.autoAdvance;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (interval == null ||
-        widget.banners.length < 2 ||
-        _userTookOver ||
-        reduceMotion) {
+    if (interval == null || _count < 2 || _paused || reduceMotion) {
       return;
     }
     _timer = Timer.periodic(interval, (_) {
       if (!_controller.hasClients) return;
-      final next = (_page + 1) % widget.banners.length;
+      final next = (_page + 1) % _count;
       unawaited(
         _controller.animateToPage(
           next,
@@ -81,6 +109,17 @@ class _BannerCarouselState extends State<BannerCarousel> {
           curve: Curves.easeOutCubic,
         ),
       );
+    });
+  }
+
+  void _pause() {
+    _paused = true;
+    _timer?.cancel();
+    _resume?.cancel();
+    _resume = Timer(widget.resumeAfter, () {
+      if (!mounted) return;
+      _paused = false;
+      _restartTimer();
     });
   }
 
@@ -96,7 +135,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   Widget build(BuildContext context) {
     final banners = widget.banners;
-    if (banners.isEmpty) return const SizedBox.shrink();
+    final slides = widget.slides;
+    final count = _count;
+    if (count == 0) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
@@ -107,27 +148,46 @@ class _BannerCarouselState extends State<BannerCarousel> {
           child: NotificationListener<ScrollStartNotification>(
             onNotification: (notification) {
               // A drag, not our own animateToPage.
-              if (notification.dragDetails != null && !_userTookOver) {
-                _userTookOver = true;
-                _timer?.cancel();
-              }
+              if (notification.dragDetails != null) _pause();
               return false;
             },
             child: PageView.builder(
               controller: _controller,
-              itemCount: banners.length,
+              itemCount: count,
               onPageChanged: (page) => setState(() => _page = page),
               itemBuilder: (context, index) {
+                if (index >= banners.length) {
+                  final slide = slides[index - banners.length];
+                  return Padding(
+                    key: ValueKey('slide-${slide.id}'),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Semantics(
+                      button: slide.onTap != null,
+                      label: l10n.bannerLabel(slide.title, index + 1, count),
+                      onTap: slide.onTap,
+                      excludeSemantics: true,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            slide.child,
+                            Material(
+                              type: MaterialType.transparency,
+                              child: InkWell(onTap: slide.onTap),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 final banner = banners[index];
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: _BannerCard(
                     banner: banner,
-                    label: l10n.bannerLabel(
-                      banner.title,
-                      index + 1,
-                      banners.length,
-                    ),
+                    label: l10n.bannerLabel(banner.title, index + 1, count),
                     onTap: banner.deepLink == null ? null : () => _open(banner),
                   ),
                 );
@@ -135,13 +195,13 @@ class _BannerCarouselState extends State<BannerCarousel> {
             ),
           ),
         ),
-        if (banners.length > 1) ...[
+        if (count > 1) ...[
           const SizedBox(height: 10),
           ExcludeSemantics(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (var i = 0; i < banners.length; i++)
+                for (var i = 0; i < count; i++)
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.symmetric(horizontal: 3),

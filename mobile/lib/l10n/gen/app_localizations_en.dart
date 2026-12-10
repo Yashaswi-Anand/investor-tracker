@@ -179,13 +179,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortLive => 'Live issues first';
 
   @override
-  String get sortGmp => 'GMP (high to low)';
+  String get sortGmp => 'GMP (high → low)';
 
   @override
-  String get sortGmpPercent => 'GMP % (high to low)';
+  String get sortGmpPercent => 'GMP % (high → low)';
 
   @override
-  String get sortSubscription => 'Subscription (high to low)';
+  String get sortSubscription => 'Subscription (high → low)';
+
+  @override
+  String get sortClosingSoon => 'Soonest first (countdown)';
+
+  @override
+  String get sortIssueSize => 'Issue size (large → small)';
+
+  @override
+  String get sortMinInvestment => 'Min investment (low → high)';
+
+  @override
+  String get sortName => 'Company (A → Z)';
+
+  @override
+  String get hotGmp => 'High GMP';
+
+  @override
+  String get filtersButton => 'Filters';
+
+  @override
+  String filtersActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters on',
+      one: '1 filter on',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filtersClose => 'Close filters';
+
+  @override
+  String get filterPeriod => 'Period';
+
+  @override
+  String get periodAll => 'All time';
+
+  @override
+  String get periodThisWeek => 'This week';
+
+  @override
+  String get periodLastWeek => 'Last week';
+
+  @override
+  String get periodThisMonth => 'This month';
+
+  @override
+  String get periodLastMonth => 'Last month';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterPickMany => 'Pick as many as you like';
+
+  @override
+  String get filterBoard => 'Board';
+
+  @override
+  String get filterTiming => 'Timing';
+
+  @override
+  String get closingToday => 'Closing today';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String filterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count IPOs',
+      one: 'Show 1 IPO',
+      zero: 'No IPOs match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filterSummary(int shown, int total) {
+    return '$shown of $total IPOs';
+  }
+
+  @override
+  String filterRemove(String name) {
+    return 'Remove $name';
+  }
 
   @override
   String get noMatches => 'No IPOs match these filters.';

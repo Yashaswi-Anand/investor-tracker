@@ -108,19 +108,22 @@ void main() {
     test('counts each row of chips within the other', () {
       final result = const FilterIpos()(
         sorted,
-        const IpoFilter(board: BoardFilter.sme),
+        const IpoFilter(boards: {IpoBoard.sme}),
+        today,
       );
       expect(result.ipos.map((ipo) => ipo.slug), ['beta-foods']);
-      expect(result.statusCounts[null], 1);
+      expect(result.total, 3);
       expect(result.statusCounts[IpoStatus.upcoming], 1);
-      expect(result.boardCounts[BoardFilter.all], 3);
-      expect(result.boardCounts[BoardFilter.mainboard], 2);
+      expect(result.statusCounts[IpoStatus.open], isNull);
+      expect(result.boardCounts[IpoBoard.sme], 1);
+      expect(result.boardCounts[IpoBoard.mainboard], 2);
     });
 
     test('search matches every word, numbers unformatted', () {
       List<String> search(String query) => const FilterIpos()(
         sorted,
         IpoFilter(query: query),
+        today,
       ).ipos.map((ipo) => ipo.slug).toList();
       expect(search('beta sme'), ['beta-foods']);
       expect(search('1200'), ['beta-foods']);
@@ -132,12 +135,97 @@ void main() {
       final result = const FilterIpos()(
         sorted,
         const IpoFilter(sort: IpoSort.gmp),
+        today,
       );
       expect(result.ipos.map((ipo) => ipo.slug), [
         'alpha-tech',
         'beta-foods',
         'gamma-steel',
       ]);
+    });
+    test('several statuses are their union', () {
+      final result = const FilterIpos()(
+        sorted,
+        const IpoFilter(statuses: {IpoStatus.open, IpoStatus.listed}),
+        today,
+      );
+      expect(result.ipos.map((ipo) => ipo.slug), ['alpha-tech', 'gamma-steel']);
+    });
+
+    test('closing today keeps only issues whose bidding ends today', () {
+      final closing = [
+        for (final ipo in sorted)
+          if (ipo.closeDate == today) ipo.slug,
+      ];
+      final result = const FilterIpos()(
+        sorted,
+        const IpoFilter(closingToday: true),
+        today,
+      );
+      expect(result.ipos.map((ipo) => ipo.slug), closing);
+      expect(result.closingTodayCount, closing.length);
+    });
+
+    test('a filter set equals itself whatever the order', () {
+      expect(
+        const IpoFilter(statuses: {IpoStatus.open, IpoStatus.listed}),
+        const IpoFilter(statuses: {IpoStatus.listed, IpoStatus.open}),
+      );
+      expect(
+        const IpoFilter(
+          statuses: {IpoStatus.open, IpoStatus.listed},
+        ).activeCount,
+        2,
+      );
+    });
+
+    test('company sort is A to Z', () {
+      final result = const FilterIpos()(
+        sorted,
+        const IpoFilter(sort: IpoSort.name),
+        today,
+      );
+      expect(result.ipos.map((ipo) => ipo.slug), [
+        'alpha-tech',
+        'beta-foods',
+        'gamma-steel',
+      ]);
+    });
+  });
+
+  group('HotIpos', () {
+    test('upcoming first by GMP %, topped up with open issues', () {
+      final picks = const HotIpos()([
+        listedIpo(),
+        openMainboard(),
+        upcomingSme(),
+      ]);
+      // One upcoming issue is fewer than three, so the open one joins.
+      expect(picks.map((ipo) => ipo.slug), ['beta-foods', 'alpha-tech']);
+    });
+
+    test('never picks an issue without a positive GMP', () {
+      expect(const HotIpos()([listedIpo()]), isEmpty);
+    });
+  });
+
+  group('IpoPeriod', () {
+    test('weeks start on Monday and months end on their last day', () {
+      // 2026-11-08 is a Sunday.
+      final week = IpoPeriod.thisWeek.range(today)!;
+      expect(week.from, d('2026-11-02'));
+      expect(week.to, d('2026-11-08'));
+      final lastWeek = IpoPeriod.lastWeek.range(today)!;
+      expect(lastWeek.from, d('2026-10-26'));
+      final month = IpoPeriod.thisMonth.range(today)!;
+      expect(month.from, d('2026-11-01'));
+      expect(month.to, d('2026-11-30'));
+      final lastMonth = IpoPeriod.lastMonth.range(d('2026-03-15'))!;
+      expect(lastMonth.from, d('2026-02-01'));
+      expect(lastMonth.to, d('2026-02-28'));
+      final january = IpoPeriod.lastMonth.range(d('2027-01-10'))!;
+      expect(january.from, d('2026-12-01'));
+      expect(IpoPeriod.all.range(today), isNull);
     });
   });
 

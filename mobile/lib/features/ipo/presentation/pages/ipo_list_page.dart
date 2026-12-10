@@ -14,6 +14,7 @@ import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
 import '../providers/ipo_providers.dart';
 import '../widgets/ipo_card.dart';
+import '../widgets/ipo_filter_sheet.dart';
 import '../widgets/ipo_ui.dart';
 
 /// Every IPO, filterable by status and board, searchable, sortable.
@@ -64,7 +65,6 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
           l10n.iposTitle,
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
-        actions: const [_SortButton()],
       ),
       body: switch (list) {
         AsyncValue(:final value?) => SkeletonRefresh(
@@ -182,49 +182,33 @@ class _ListBodyState extends ConsumerState<_ListBody> {
                     ],
                     onChanged: controller.setQuery,
                   ),
+                  const SizedBox(height: 12),
+                  _Toolbar(filter: filter),
+                  if (filter.activeCount > 0) ...[
+                    const SizedBox(height: 10),
+                    _ActiveFilters(filter: filter),
+                  ],
+                  if (filter.activeCount > 0 || filter.query.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        [
+                          l10n.filterSummary(
+                            filtered.ipos.length,
+                            filtered.total,
+                          ),
+                          if (filter.period != IpoPeriod.all)
+                            periodLabel(l10n, filter.period),
+                        ].join(' · '),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: _ChipRow(
-            children: [
-              for (final status in <IpoStatus?>[
-                null,
-                IpoStatus.open,
-                IpoStatus.upcoming,
-                IpoStatus.allotment,
-                IpoStatus.closed,
-                IpoStatus.listed,
-              ])
-                ChoiceChip(
-                  label: Text(
-                    '${statusLabel(l10n, status)} '
-                    '${filtered.statusCounts[status] ?? 0}',
-                  ),
-                  selected: filter.status == status,
-                  onSelected: (_) => controller.setStatus(status),
-                ),
-            ],
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: _ChipRow(
-            children: [
-              for (final board in BoardFilter.values)
-                ChoiceChip(
-                  label: Text(
-                    '${switch (board) {
-                      BoardFilter.all => l10n.boardAll,
-                      BoardFilter.mainboard => l10n.boardMainboard,
-                      BoardFilter.sme => l10n.boardSme,
-                    }} ${filtered.boardCounts[board] ?? 0}',
-                  ),
-                  selected: filter.board == board,
-                  onSelected: (_) => controller.setBoard(board),
-                ),
-            ],
           ),
         ),
         if (_settling)
@@ -274,47 +258,191 @@ class _ListBodyState extends ConsumerState<_ListBody> {
   }
 }
 
-class _ChipRow extends StatelessWidget {
-  const _ChipRow({required this.children});
+/// "Filters" and the sort, side by side under the search, as on the
+/// website's phone layout.
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.filter});
 
-  final List<Widget> children;
+  final IpoFilter filter;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 48,
-    child: ListView.separated(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: children.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 8),
-      itemBuilder: (_, index) => Center(child: children[index]),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final active = filter.activeCount;
+    return Row(
+      children: [
+        _PillButton(
+          key: const ValueKey('ipo-filters-button'),
+          icon: Icons.tune_rounded,
+          label: l10n.filtersButton,
+          semanticsLabel: active > 0
+              ? '${l10n.filtersButton}, ${l10n.filtersActive(active)}'
+              : l10n.filtersButton,
+          highlighted: active > 0,
+          trailing: active > 0 ? _CountBadge(count: active) : null,
+          onTap: () => unawaited(showIpoFilterSheet(context)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _PillButton(
+            key: const ValueKey('ipo-sort-button'),
+            icon: Icons.swap_vert_rounded,
+            label: sortLabel(l10n, filter.sort),
+            semanticsLabel:
+                '${l10n.sortLabel}: ${sortLabel(l10n, filter.sort)}',
+            highlighted: filter.sort != IpoSort.live,
+            expand: true,
+            trailing: const Icon(Icons.expand_more_rounded, size: 20),
+            onTap: () => unawaited(showIpoSortSheet(context)),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-class _SortButton extends ConsumerWidget {
-  const _SortButton();
+class _PillButton extends StatelessWidget {
+  const _PillButton({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+    this.highlighted = false,
+    this.expand = false,
+    this.trailing,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+  final bool highlighted;
+  final bool expand;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground = highlighted ? scheme.primary : scheme.onSurface;
+    final radius = BorderRadius.circular(24);
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: foreground,
+      ),
+    );
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: Material(
+        color: highlighted
+            ? scheme.primary.withValues(alpha: 0.12)
+            : scheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: highlighted ? scheme.primary : scheme.outlineVariant,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 19, color: foreground),
+                  const SizedBox(width: 8),
+                  if (expand) Expanded(child: text) else text,
+                  if (trailing != null) ...[
+                    const SizedBox(width: 8),
+                    IconTheme.merge(
+                      data: IconThemeData(color: foreground),
+                      child: trailing!,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 22),
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: scheme.primary,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        '$count',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: scheme.onPrimary,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+/// What the sheet has on, one chip each, so a filter can come off without
+/// reopening the sheet.
+class _ActiveFilters extends ConsumerWidget {
+  const _ActiveFilters({required this.filter});
+
+  final IpoFilter filter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final current = ref.watch(ipoFilterProvider.select((f) => f.sort));
-    return PopupMenuButton<IpoSort>(
-      tooltip: l10n.sortLabel,
-      icon: const Icon(Icons.sort_rounded),
-      initialValue: current,
-      onSelected: ref.read(ipoFilterProvider.notifier).setSort,
-      itemBuilder: (context) => [
-        for (final sort in IpoSort.values)
-          CheckedPopupMenuItem(
-            value: sort,
-            checked: sort == current,
-            child: Text(switch (sort) {
-              IpoSort.live => l10n.sortLive,
-              IpoSort.gmp => l10n.sortGmp,
-              IpoSort.gmpPercent => l10n.sortGmpPercent,
-              IpoSort.subscription => l10n.sortSubscription,
-            }),
+    final controller = ref.read(ipoFilterProvider.notifier);
+    final chips = <(String, VoidCallback)>[
+      if (filter.period != IpoPeriod.all)
+        (periodLabel(l10n, filter.period), controller.clearPeriod),
+      for (final status in filterStatuses)
+        if (filter.statuses.contains(status))
+          (statusLabel(l10n, status), () => controller.removeStatus(status)),
+      for (final board in [IpoBoard.mainboard, IpoBoard.sme])
+        if (filter.boards.contains(board))
+          (boardLabel(l10n, board), () => controller.removeBoard(board)),
+      if (filter.closingToday)
+        (l10n.closingToday, controller.clearClosingToday),
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (label, onRemove) in chips)
+          InputChip(
+            label: Text(label),
+            onDeleted: onRemove,
+            deleteButtonTooltipMessage: l10n.filterRemove(label),
+            deleteIcon: const Icon(Icons.close_rounded, size: 16),
+            shape: const StadiumBorder(),
+            visualDensity: VisualDensity.compact,
           ),
       ],
     );
@@ -357,7 +485,7 @@ class _Notice extends StatelessWidget {
   }
 }
 
-/// The IPO tab while loading: search bar, filter chips, then cards.
+/// The IPO tab while loading: search bar, filter and sort, then cards.
 class IpoListSkeleton extends StatelessWidget {
   const IpoListSkeleton({super.key});
 
@@ -375,19 +503,9 @@ class IpoListSkeleton extends StatelessWidget {
               SizedBox(height: 14),
               Row(
                 children: [
-                  Bone(width: 76, height: 34, radius: 10),
-                  SizedBox(width: 8),
-                  Bone(width: 70, height: 34, radius: 10),
-                  SizedBox(width: 8),
-                  Bone(width: 96, height: 34, radius: 10),
-                ],
-              ),
-              SizedBox(height: 10),
-              Row(
-                children: [
-                  Bone(width: 110, height: 34, radius: 10),
-                  SizedBox(width: 8),
-                  Bone(width: 104, height: 34, radius: 10),
+                  Bone(width: 112, height: 46, radius: 23),
+                  SizedBox(width: 10),
+                  Expanded(child: Bone(widthFactor: 1, height: 46, radius: 23)),
                 ],
               ),
             ],

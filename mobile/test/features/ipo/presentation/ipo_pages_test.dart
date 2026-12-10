@@ -38,6 +38,20 @@ FakeIpoRepository repo({bool fromCache = false}) => FakeIpoRepository(
   ],
 );
 
+/// Opens the filter sheet, ticks the options with these keys, and shows.
+Future<void> chooseInSheet(WidgetTester tester, List<String> keys) async {
+  await tester.tap(find.byKey(const ValueKey('ipo-filters-button')));
+  await tester.pumpAndSettle();
+  for (final key in keys) {
+    final option = find.byKey(ValueKey(key));
+    await tester.ensureVisible(option);
+    await tester.pumpAndSettle();
+    await tester.tap(option);
+    await tester.pump();
+  }
+  await tester.tap(find.byKey(const ValueKey('filter-show')));
+}
+
 Future<void> go(WidgetTester tester, String location) async {
   final container = ProviderScope.containerOf(
     tester.element(find.byType(MaterialApp)),
@@ -150,7 +164,7 @@ void main() {
     expect(find.byType(IpoCardSkeleton), findsWidgets);
     await tester.pumpAndSettle();
     expect(find.byType(IpoCard), findsNWidgets(3));
-    await tester.tap(find.text('SME 1'));
+    await chooseInSheet(tester, ['filter-board-sme']);
     await tester.pump();
     expect(find.byType(IpoCardSkeleton), findsWidgets);
     expect(find.byType(IpoCard), findsNothing);
@@ -171,24 +185,51 @@ void main() {
     expect(find.byType(IpoListPage), findsOneWidget);
     expect(find.byType(IpoCard), findsNWidgets(3));
 
-    await tester.tap(find.text('SME 1'));
+    await chooseInSheet(tester, ['filter-board-sme']);
     await tester.pumpAndSettle();
     expect(find.byType(IpoCard), findsOneWidget);
     expect(find.text('Beta Foods'), findsOneWidget);
+    // The badge counts the filter, and its chip takes it off again.
+    expect(find.text('1 of 3 IPOs'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove SME'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsNWidgets(3));
 
-    await tester.tap(find.text('All boards 3'));
-    await tester.pumpAndSettle();
-    // The status row scrolls sideways; Listed is its last chip.
-    await tester.dragUntilVisible(
-      find.text('Listed 1'),
-      find.text('All 3'),
-      const Offset(-200, 0),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Listed 1'));
+    // Two statuses are their union.
+    await chooseInSheet(tester, ['filter-status-open', 'filter-status-listed']);
     await tester.pumpAndSettle();
     expect(find.text('Gamma Steel'), findsOneWidget);
-    expect(find.text('Alpha Tech'), findsNothing);
+    expect(find.text('Alpha Tech'), findsOneWidget);
+    expect(find.text('Beta Foods'), findsNothing);
+
+    // Reset in the sheet clears them.
+    await tester.tap(find.byKey(const ValueKey('ipo-filters-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('filter-show')));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsNWidgets(3));
+  });
+
+  testWidgets('the sort sheet reorders the list', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    await tester.tap(find.byKey(const ValueKey('ipo-sort-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sort-name')));
+    await tester.pumpAndSettle();
+    expect(find.text('Company (A → Z)'), findsOneWidget);
+    final names = tester
+        .widgetList<IpoCard>(find.byType(IpoCard))
+        .map((card) => card.ipo.slug)
+        .toList();
+    expect(names, ['alpha-tech', 'beta-foods', 'gamma-steel']);
   });
 
   testWidgets('search narrows the list and can be cleared', (tester) async {

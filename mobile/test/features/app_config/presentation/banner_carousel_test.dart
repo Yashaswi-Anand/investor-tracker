@@ -64,15 +64,55 @@ void main() {
     expect(find.text('Festive IPOs'), findsOneWidget);
   });
 
-  testWidgets('stops auto-advancing once the reader swipes', (tester) async {
+  testWidgets('a swipe pauses auto-advance, which then resumes', (
+    tester,
+  ) async {
     await pumpCarousel(tester, autoAdvance: const Duration(seconds: 5));
     await tester.drag(find.byType(PageView), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(find.text('Happy Diwali'), findsOneWidget);
-    // Long enough for two more advances, which must not happen.
-    await tester.pump(const Duration(seconds: 11));
+    // Paused: an advance would be due, but the reader is looking.
+    await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle();
     expect(find.text('Happy Diwali'), findsOneWidget);
+    // Resumed after ten idle seconds, then one interval: back to the first.
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text('Check allotment'), findsOneWidget);
+  });
+
+  testWidgets('app slides follow the banners and are announced', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var tapped = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [networkImagesEnabledProvider.overrideWithValue(false)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BannerCarousel(
+              banners: const [],
+              autoAdvance: null,
+              slides: [
+                CarouselSlide(
+                  id: 'x',
+                  title: 'Beta Foods',
+                  onTap: () => tapped = true,
+                  child: const ColoredBox(color: Colors.teal),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Beta Foods. Banner 1 of 1.'), findsOneWidget);
+    await tester.tap(find.byType(ColoredBox).last);
+    expect(tapped, isTrue);
+    handle.dispose();
   });
 
   testWidgets('announces position to screen readers', (tester) async {

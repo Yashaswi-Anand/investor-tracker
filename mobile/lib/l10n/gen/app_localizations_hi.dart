@@ -188,6 +188,96 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sortSubscription => 'सब्सक्रिप्शन (ज़्यादा से कम)';
 
   @override
+  String get sortClosingSoon => 'सबसे जल्दी पहले (काउंटडाउन)';
+
+  @override
+  String get sortIssueSize => 'इश्यू साइज़ (बड़ा → छोटा)';
+
+  @override
+  String get sortMinInvestment => 'न्यूनतम निवेश (कम → ज़्यादा)';
+
+  @override
+  String get sortName => 'कंपनी (A → Z)';
+
+  @override
+  String get hotGmp => 'ऊँचा GMP';
+
+  @override
+  String get filtersButton => 'फ़िल्टर';
+
+  @override
+  String filtersActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़िल्टर लगे हैं',
+      one: '1 फ़िल्टर लगा है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filtersClose => 'फ़िल्टर बंद करें';
+
+  @override
+  String get filterPeriod => 'अवधि';
+
+  @override
+  String get periodAll => 'सभी समय';
+
+  @override
+  String get periodThisWeek => 'इस हफ़्ते';
+
+  @override
+  String get periodLastWeek => 'पिछले हफ़्ते';
+
+  @override
+  String get periodThisMonth => 'इस महीने';
+
+  @override
+  String get periodLastMonth => 'पिछले महीने';
+
+  @override
+  String get filterStatus => 'स्थिति';
+
+  @override
+  String get filterPickMany => 'जितने चाहें चुनें';
+
+  @override
+  String get filterBoard => 'बोर्ड';
+
+  @override
+  String get filterTiming => 'समय';
+
+  @override
+  String get closingToday => 'आज बंद हो रहे';
+
+  @override
+  String get filterReset => 'रीसेट';
+
+  @override
+  String filterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count IPO दिखाएँ',
+      one: '1 IPO दिखाएँ',
+      zero: 'कोई IPO नहीं मिला',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filterSummary(int shown, int total) {
+    return '$total में से $shown IPO';
+  }
+
+  @override
+  String filterRemove(String name) {
+    return '$name हटाएँ';
+  }
+
+  @override
   String get noMatches => 'इन फ़िल्टर से कोई IPO नहीं मिला।';
 
   @override
