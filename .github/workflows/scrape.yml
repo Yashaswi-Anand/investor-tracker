@@ -49,7 +49,15 @@ on:
     # Business plan, Actions is free on a public repo), and needs only a
     # fine-grained token with Actions: read and write.
     - cron: "37 */2 * * *"
-  workflow_dispatch: {}        # manual run button, for testing
+    # 10:05 IST, Monday to Friday — the run that must happen (listings
+    # start at 10:00). GitHub may drop this one too, so the guarantee comes
+    # from cron-job.org, which calls the "Run workflow" API (below) at
+    # 10:05 Asia/Kolkata on weekdays; GitHub starts those within seconds.
+    # This line is only the backup. Both firing is harmless: runs queue
+    # (concurrency below) and alerts are sent at most once per phone.
+    # Setup: DEPLOYMENT.md -> "Roz 10:05 ka fixed run".
+    - cron: "35 4 * * 1-5"
+  workflow_dispatch: {}        # manual run button, and cron-job.org's trigger
 
 concurrency:
   group: scrape

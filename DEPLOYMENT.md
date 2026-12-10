@@ -238,3 +238,40 @@ Full walkthrough with screenshots-level detail:
 - [ ] Google Search Console: add property, submit `sitemap.xml`
 - [ ] App installed from Internal testing, no address bar visible
 - [ ] `android.keystore` backed up in two places
+
+### Roz 10:05 ka fixed run (Monday–Friday)
+
+GitHub ka apna schedule best-effort hai — runs late aate hain ya skip ho
+jaate hain. Exact 10:05 IST ke liye cron-job.org (free) GitHub ka
+"Run workflow" API call karta hai; GitHub us request ko turant start karta
+hai. `scrape.yml` me `35 4 * * 1-5` sirf backup hai.
+
+**1. GitHub token** (sirf aap banayein — kisi ko share na karein)
+GitHub → Settings → Developer settings → Personal access tokens →
+Fine-grained tokens → Generate new token
+- Name: `cron-job-org scrape trigger`
+- Expiration: sabse lamba (aur calendar me renew ka reminder lagayein)
+- Repository access: **Only select repositories** → `investor-tracker`
+- Permissions → Repository → **Actions: Read and write** (baaki sab No access)
+- Generate → token copy karein (`github_pat_...`)
+
+**2. cron-job.org** → account banayein → Create cronjob
+- Title: `Investor scrape 10:05`
+- URL: `https://api.github.com/repos/Yashaswi-Anand/investor-tracker/actions/workflows/scrape.yml/dispatches`
+- Schedule → Custom: Days of week **Mon–Fri**, Hours **10**, Minutes **5**
+- Time zone: **Asia/Kolkata**
+- Advanced:
+  - Request method: **POST**
+  - Headers:
+    - `Authorization: Bearer github_pat_...` (step 1 ka token)
+    - `Accept: application/vnd.github+json`
+    - `X-GitHub-Api-Version: 2022-11-28`
+    - `Content-Type: application/json`
+  - Request body: `{"ref":"main"}`
+- Notifications: "execution fails" ON (token expire ho to email aayega)
+- Save → **Test run**. Sahi response: **204 No Content**.
+
+Check: GitHub → Actions → scrape — nayi run "workflow_dispatch" ke saath
+dikhni chahiye. 401/403 = token galat ya permission missing; 404 = URL ya
+repository access galat.
+
