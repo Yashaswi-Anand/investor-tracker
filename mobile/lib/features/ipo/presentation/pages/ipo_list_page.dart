@@ -7,6 +7,7 @@ import '../../../../core/result/result.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
@@ -205,8 +206,14 @@ class _ListBody extends ConsumerWidget {
             sliver: SliverList.separated(
               itemCount: filtered.ipos.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) =>
-                  ContentWidth(child: IpoCard(ipo: filtered.ipos[index])),
+              itemBuilder: (context, index) => ContentWidth(
+                child: EntranceFade(
+                  // Keyed by IPO, so a new filter replays the entrance.
+                  key: ValueKey(filtered.ipos[index].slug),
+                  index: index,
+                  child: IpoCard(ipo: filtered.ipos[index]),
+                ),
+              ),
             ),
           ),
       ],

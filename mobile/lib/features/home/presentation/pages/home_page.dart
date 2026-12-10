@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../config/env.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/providers/app_config_providers.dart';
@@ -89,17 +91,18 @@ class HomePage extends ConsumerWidget {
         appBar: AppBar(
           titleSpacing: 16,
           actions: [
-            IconButton(
+            _HeaderAction(
               tooltip: l10n.notifHistoryTooltip,
-              icon: const Icon(Icons.notifications_none_outlined),
+              icon: Icons.notifications_none_rounded,
               onPressed: () => context.push(RoutePaths.notificationHistory),
             ),
-            IconButton(
+            const SizedBox(width: 8),
+            _HeaderAction(
               tooltip: l10n.notifTooltip,
-              icon: const Icon(Icons.settings_outlined),
+              icon: Icons.settings_outlined,
               onPressed: () => context.push(RoutePaths.settings),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 12),
           ],
           title: Row(
             children: [
@@ -127,18 +130,23 @@ class HomePage extends ConsumerWidget {
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     child: ContentWidth(
-                      child: Text(
-                        ref.remoteText(
-                          context,
-                          'home_greeting',
-                          l10n.homeGreeting,
+                      child: EntranceFade(
+                        child: _Greeting(
+                          ref.remoteText(
+                            context,
+                            'home_greeting',
+                            l10n.homeGreeting,
+                          ),
                         ),
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                   )
-                : ContentWidth(child: children[index - 1]),
+                : ContentWidth(
+                    child: EntranceFade(
+                      index: index,
+                      child: children[index - 1],
+                    ),
+                  ),
           ),
         ),
       ),
@@ -197,6 +205,63 @@ class _StaleNotice extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round, tinted button for the header.
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Pressable(
+      scale: 0.9,
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          backgroundColor: scheme.primary.withValues(alpha: 0.1),
+          foregroundColor: scheme.primary,
+        ),
+        icon: Icon(icon),
+      ),
+    );
+  }
+}
+
+/// The page title, painted with the brand gradient.
+class _Greeting extends StatelessWidget {
+  const _Greeting(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => LinearGradient(
+        colors: [scheme.onSurface, ...BrandColors.gradient(scheme)],
+        stops: const [0, 0.55, 1],
+      ).createShader(bounds),
+      child: Text(
+        text,
+        style: theme.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
         ),
       ),
     );

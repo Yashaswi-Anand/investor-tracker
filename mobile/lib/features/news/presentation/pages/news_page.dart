@@ -7,6 +7,7 @@ import '../../../../core/result/result.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../providers/news_providers.dart';
 import '../widgets/news_tile.dart';
@@ -155,7 +156,11 @@ class _NewsList extends ConsumerWidget {
           ContentWidth(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: NewsTile(article: article, lead: index == 0),
+              child: EntranceFade(
+                key: ValueKey(article.link),
+                index: index,
+                child: NewsTile(article: article, lead: index == 0),
+              ),
             ),
           ),
         const ContentWidth(

@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/ipo.dart';
 import '../providers/ipo_providers.dart';
@@ -43,6 +45,8 @@ class MarketSummarySection extends ConsumerWidget {
             children: [
               Expanded(
                 child: _CountTile(
+                  icon: Icons.bolt_rounded,
+                  tint: MarketColors.of(context).up,
                   label: l10n.homeOpenNow,
                   count: summary.open.length,
                   caption: summary.open.isEmpty
@@ -57,6 +61,8 @@ class MarketSummarySection extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _CountTile(
+                  icon: Icons.event_available_rounded,
+                  tint: Theme.of(context).colorScheme.primary,
                   label: l10n.homeUpcoming,
                   count: summary.upcoming.length,
                   caption: summary.upcoming.isEmpty
@@ -76,15 +82,25 @@ class MarketSummarySection extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                    child: Text(
-                      l10n.homeTopGmp,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 20,
+                          color: MarketColors.of(context).warn,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.homeTopGmp,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ],
                     ),
                   ),
-                  for (final ipo in tops)
+                  for (final (rank, ipo) in tops.indexed)
                     ListTile(
+                      leading: _RankBadge(rank: rank + 1),
                       title: Text(
                         ipo.displayName,
                         maxLines: 1,
@@ -111,12 +127,16 @@ class MarketSummarySection extends ConsumerWidget {
 
 class _CountTile extends StatelessWidget {
   const _CountTile({
+    required this.icon,
+    required this.tint,
     required this.label,
     required this.count,
     required this.caption,
     required this.onTap,
   });
 
+  final IconData icon;
+  final Color tint;
   final String label;
   final int count;
   final String caption;
@@ -125,39 +145,101 @@ class _CountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  Fmt.number(count),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                Text(
-                  caption,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
+    final isDark = theme.brightness == Brightness.dark;
+    return Pressable(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                tint.withValues(alpha: isDark ? 0.24 : 0.13),
+                theme.colorScheme.surface,
               ],
             ),
           ),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: tint.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(icon, size: 16, color: tint),
+                          ),
+                        ),
+                      ],
+                    ),
+                    CountUpText(
+                      value: count,
+                      format: Fmt.number,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: tint,
+                      ),
+                    ),
+                    Text(
+                      caption,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// 1, 2 in a small gradient coin, for the top-GMP list.
+class _RankBadge extends StatelessWidget {
+  const _RankBadge({required this.rank});
+
+  final int rank;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: BrandColors.gradient(scheme),
+        ),
+      ),
+      child: Text(
+        '$rank',
+        style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -235,8 +317,11 @@ class LiveIposSection extends ConsumerWidget {
               ),
             ],
           ),
-          for (final ipo in ipos) ...[
-            IpoCard(ipo: ipo),
+          for (final (index, ipo) in ipos.indexed) ...[
+            EntranceFade(
+              index: index,
+              child: IpoCard(ipo: ipo),
+            ),
             const SizedBox(height: 12),
           ],
         ],

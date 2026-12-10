@@ -17,6 +17,8 @@ import '../../features/notifications/presentation/notification_history_page.dart
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../widgets/animated_nav_bar.dart';
+import '../widgets/motion.dart';
 import 'route_paths.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -61,8 +63,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NotificationHistoryPage(),
       ),
       // The tabs keep their own stacks and scroll positions.
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, shell) => _TabScaffold(shell: shell),
+        navigatorContainerBuilder: (context, shell, children) =>
+            _TabSwitcher(index: shell.currentIndex, children: children),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -135,29 +139,94 @@ class _TabScaffold extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AnimatedNavBar(
         selectedIndex: shell.currentIndex,
         // Tapping the tab you are on returns it to its first screen.
-        onDestinationSelected: (index) =>
+        onSelected: (index) =>
             shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
+        items: [
+          NavItem(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
             label: l10n.navHome,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.view_list_outlined),
-            selectedIcon: const Icon(Icons.view_list_rounded),
+          NavItem(
+            icon: Icons.view_list_outlined,
+            selectedIcon: Icons.view_list_rounded,
             label: l10n.navIpos,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.newspaper_outlined),
-            selectedIcon: const Icon(Icons.newspaper_rounded),
+          NavItem(
+            icon: Icons.newspaper_outlined,
+            selectedIcon: Icons.newspaper_rounded,
             label: l10n.navNews,
           ),
         ],
       ),
     );
   }
+}
+
+/// The tabs, each keeping its own state; the one arriving fades and
+/// rises in.
+class _TabSwitcher extends StatefulWidget {
+  const _TabSwitcher({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_TabSwitcher> createState() => _TabSwitcherState();
+}
+
+class _TabSwitcherState extends State<_TabSwitcher>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: Motion.medium,
+    value: 1,
+  );
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _controller,
+    curve: Motion.enter,
+  );
+  late final Animation<Offset> _rise = Tween(
+    begin: const Offset(0, 0.02),
+    end: Offset.zero,
+  ).animate(_fade);
+
+  @override
+  void didUpdateWidget(_TabSwitcher old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !Motion.reduced(context)) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IndexedStack(
+    index: widget.index,
+    children: [
+      for (final (i, child) in widget.children.indexed)
+        TickerMode(
+          enabled: i == widget.index,
+          // The same wrappers for every tab, so no tab loses its state
+          // when it stops or starts being the current one.
+          child: FadeTransition(
+            opacity: i == widget.index ? _fade : kAlwaysCompleteAnimation,
+            child: SlideTransition(
+              position: i == widget.index
+                  ? _rise
+                  : const AlwaysStoppedAnimation(Offset.zero),
+              child: child,
+            ),
+          ),
+        ),
+    ],
+  );
 }

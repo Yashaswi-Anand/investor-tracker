@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/env.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/message_view.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../app_config/presentation/providers/app_config_providers.dart';
+import '../../app_config/presentation/providers/remote_text.dart';
+import '../../app_config/presentation/widgets/remote_logo.dart';
 import '../../notifications/presentation/notification_providers.dart';
 import '../../notifications/presentation/notification_settings_page.dart';
 import 'settings_providers.dart';
@@ -33,12 +37,33 @@ class SettingsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Heading(l10n.settingsNotifications),
-                const NotificationSettingsSection(),
-                _Heading(l10n.settingsAppearance),
-                const _ThemeCard(),
-                _Heading(l10n.settingsAbout),
-                const _AboutCard(),
+                for (final (index, section) in [
+                  (
+                    Icons.palette_outlined,
+                    l10n.settingsAppearance,
+                    const _ThemeCard(),
+                  ),
+                  (
+                    Icons.notifications_active_outlined,
+                    l10n.settingsNotifications,
+                    const NotificationSettingsSection(),
+                  ),
+                  (
+                    Icons.info_outline_rounded,
+                    l10n.settingsAbout,
+                    const _AboutCard(),
+                  ),
+                ].indexed)
+                  EntranceFade(
+                    index: index,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Heading(icon: section.$1, text: section.$2),
+                        section.$3,
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -49,38 +74,52 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text);
+  const _Heading({required this.icon, required this.text});
 
+  final IconData icon;
   final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-        ),
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Text(
+            text.toUpperCase(),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.9,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// System / Light / Dark. Before the reader picks, the selection shows
-/// what the app is following right now (the server's theme, normally
-/// "system").
+/// System / Light / Dark as three little screens. Before the reader picks,
+/// the selection shows what the app is following right now (the server's
+/// theme, normally "system").
 class _ThemeCard extends ConsumerWidget {
   const _ThemeCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final spec = ref.watch(activeThemeProvider.select((t) => t.spec));
     final current = ref.watch(themeModeChoiceProvider) ?? AppTheme.mode(spec);
+    final choices = [
+      (ThemeMode.system, l10n.settingsThemeSystem),
+      (ThemeMode.light, l10n.settingsThemeLight),
+      (ThemeMode.dark, l10n.settingsThemeDark),
+    ];
 
     return Card(
       child: Padding(
@@ -92,37 +131,191 @@ class _ThemeCard extends ConsumerWidget {
               l10n.settingsTheme,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 12),
-            SegmentedButton<ThemeMode>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: const Icon(Icons.brightness_auto_outlined),
-                  label: Text(l10n.settingsThemeSystem),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: const Icon(Icons.light_mode_outlined),
-                  label: Text(l10n.settingsThemeLight),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: const Icon(Icons.dark_mode_outlined),
-                  label: Text(l10n.settingsThemeDark),
-                ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (final (index, (mode, label)) in choices.indexed) ...[
+                  if (index > 0) const SizedBox(width: 12),
+                  Expanded(
+                    child: _ThemeOption(
+                      mode: mode,
+                      label: label,
+                      selected: mode == current,
+                      onTap: () =>
+                          ref.read(themeModeChoiceProvider.notifier).set(mode),
+                    ),
+                  ),
+                ],
               ],
-              selected: {current},
-              onSelectionChanged: (choice) =>
-                  ref.read(themeModeChoiceProvider.notifier).set(choice.first),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               l10n.settingsThemeHint,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({
+    required this.mode,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ThemeMode mode;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final duration = Motion.reduced(context) ? Duration.zero : Motion.medium;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Pressable(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: duration,
+                curve: Motion.enter,
+                height: 92,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: selected ? scheme.primary : scheme.outlineVariant,
+                    width: selected ? 2.5 : 1,
+                  ),
+                  boxShadow: [
+                    if (selected)
+                      BoxShadow(
+                        color: scheme.primary.withValues(alpha: 0.28),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: switch (mode) {
+                          ThemeMode.light => const _MiniScreen(dark: false),
+                          ThemeMode.dark => const _MiniScreen(dark: true),
+                          ThemeMode.system => const Row(
+                            children: [
+                              Expanded(child: _MiniScreen(dark: false)),
+                              Expanded(child: _MiniScreen(dark: true)),
+                            ],
+                          ),
+                        },
+                      ),
+                    ),
+                    Positioned(
+                      right: 5,
+                      bottom: 5,
+                      child: AnimatedScale(
+                        scale: selected ? 1 : 0,
+                        duration: duration,
+                        curve: Motion.spring,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 14,
+                              color: scheme.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              AnimatedDefaultTextStyle(
+                duration: duration,
+                style: (theme.textTheme.labelLarge ?? const TextStyle())
+                    .copyWith(
+                      color: selected
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                child: Text(label),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A tiny drawing of the app in one theme: a header bar and two cards.
+class _MiniScreen extends StatelessWidget {
+  const _MiniScreen({required this.dark});
+
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ground = dark
+        ? BrandColors.backgroundDark
+        : BrandColors.backgroundLight;
+    final card = dark ? BrandColors.surfaceDark : Colors.white;
+    final accent = dark ? BrandColors.primaryOnDark : BrandColors.primary;
+    Widget bar(double width, Color color, {double height = 6}) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(3),
+      ),
+    );
+    return ColoredBox(
+      color: ground,
+      child: Padding(
+        padding: const EdgeInsets.all(7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            bar(26, accent),
+            const SizedBox(height: 6),
+            for (final width in [1.0, 0.7]) ...[
+              FractionallySizedBox(
+                widthFactor: width,
+                child: Container(
+                  height: 18,
+                  margin: const EdgeInsets.only(bottom: 5),
+                  decoration: BoxDecoration(
+                    color: card,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -150,8 +343,37 @@ class _AboutCard extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              child: Row(
+                children: [
+                  const RemoteLogo(size: 44),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ref.remoteText(context, 'app_name', Env.appName),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          l10n.splashTagline,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, indent: 16, endIndent: 16),
             ListTile(
-              leading: const Icon(Icons.info_outline),
+              leading: const Icon(Icons.verified_outlined),
               title: Text(l10n.settingsVersion),
               trailing: Text(
                 version,

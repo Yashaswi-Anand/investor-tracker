@@ -16,6 +16,20 @@ abstract final class BrandColors {
   static const Color borderDark = Color(0xFF2F3C42);
 
   static const String fontFamily = 'Plus Jakarta Sans';
+
+  /// The accent as a two-stop gradient: the primary, then a brighter,
+  /// slightly bluer step of it (a darker one on dark grounds, where the
+  /// primary is already light). Follows a remote theme's primary.
+  static List<Color> gradient(ColorScheme scheme) {
+    final start = HSLColor.fromColor(scheme.primary);
+    final light = start.lightness < 0.5;
+    final end = start
+        .withHue((start.hue + 18) % 360)
+        .withLightness(
+          (start.lightness + (light ? 0.14 : -0.1)).clamp(0.0, 1.0),
+        );
+    return [scheme.primary, end.toColor()];
+  }
 }
 
 /// Gains, losses and cautions, as on the website. Separate from the brand

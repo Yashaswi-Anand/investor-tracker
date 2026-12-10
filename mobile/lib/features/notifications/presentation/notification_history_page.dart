@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/core_providers.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/failure_text.dart';
 import '../../../core/widgets/message_view.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../news/presentation/widgets/news_tile.dart' show newsAge;
 import '../domain/notification_settings.dart';
@@ -61,25 +63,28 @@ class NotificationHistoryPage extends ConsumerWidget {
           }
           final alert = value[index - 1];
           return ContentWidth(
-            child: ListTile(
+            child: EntranceFade(
               key: ValueKey(alert.key),
-              leading: Icon(_icon(alert.type)),
-              title: Text(
-                alert.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              index: index - 1,
+              child: ListTile(
+                leading: _TypeIcon(icon: _icon(alert.type)),
+                title: Text(
+                  alert.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (alert.body.isNotEmpty) Text(alert.body),
+                    if (alert.sentAt != null)
+                      Text(
+                        newsAge(l10n, alert.sentAt, now, locale: locale),
+                        style: muted,
+                      ),
+                  ],
+                ),
+                onTap: () => openPushLink(ref.read(routerProvider), alert.url),
               ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (alert.body.isNotEmpty) Text(alert.body),
-                  if (alert.sentAt != null)
-                    Text(
-                      newsAge(l10n, alert.sentAt, now, locale: locale),
-                      style: muted,
-                    ),
-                ],
-              ),
-              onTap: () => openPushLink(ref.read(routerProvider), alert.url),
             ),
           );
         },
@@ -129,4 +134,31 @@ class _Scrollable extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _TypeIcon extends StatelessWidget {
+  const _TypeIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            for (final color in BrandColors.gradient(scheme))
+              color.withValues(alpha: 0.18),
+          ],
+        ),
+      ),
+      child: Icon(icon, size: 20, color: scheme.primary),
+    );
+  }
 }

@@ -32,6 +32,10 @@ void main() {
     expect(find.text('NOTIFICATIONS'), findsOneWidget);
     expect(find.text('APPEARANCE'), findsOneWidget);
     expect(find.text('ABOUT'), findsOneWidget);
+    // Appearance first, then notifications, then about.
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('APPEARANCE'), lessThan(top('NOTIFICATIONS')));
+    expect(top('NOTIFICATIONS'), lessThan(top('ABOUT')));
     expect(find.text('App version'), findsOneWidget);
     expect(find.textContaining('1.2.3'), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
