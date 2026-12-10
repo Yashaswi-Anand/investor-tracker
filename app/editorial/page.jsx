@@ -29,7 +29,7 @@ export const revalidate = 600;
 export const metadata = {
   title: "Editorial Standards — How This IPO Data Is Sourced and Corrected",
   description:
-    "How Investor collects IPO data, what is checked and what is not, who publishes it, how it is funded, and how to get an error corrected. The accountability policy behind every figure on this site.",
+    "How IPO Investor collects IPO data, what is checked and what is not, who publishes it, how it is funded, and how to get an error corrected. The accountability policy behind every figure on this site.",
   alternates: { canonical: "/editorial" },
   robots: { index: true, follow: true },
 };

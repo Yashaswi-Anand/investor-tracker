@@ -242,7 +242,7 @@ export default function PrivacyPage() {
 
         <h2>If you turn on notifications</h2>
         <p>
-          IPO alerts are sent only by the <strong>Investor mobile app</strong>,
+          IPO alerts are sent only by the <strong>IPO Investor mobile app</strong>,
           never by this website. They are{" "}
           <strong>off unless you turn them on</strong> in the app, and your
           phone asks your permission first. They work with or without an
