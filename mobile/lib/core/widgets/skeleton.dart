@@ -374,12 +374,12 @@ class _SkeletonRefreshState extends State<SkeletonRefresh> {
   }
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
+  Widget build(BuildContext context) => RefreshIndicator.noSpinner(
+    // The skeleton is the progress, so no spinner. Not a transparent
+    // RefreshIndicator: that one arms on the first pixel of any drag, so an
+    // ordinary scroll down refreshed the list and threw the reader back to
+    // the top.
     onRefresh: _run,
-    // The skeleton is the progress; the indicator itself stays invisible.
-    color: Colors.transparent,
-    backgroundColor: Colors.transparent,
-    elevation: 0,
     child: AnimatedSwitcher(
       duration: Motion.reduced(context) ? Duration.zero : Motion.medium,
       child: _busy

@@ -99,6 +99,40 @@ void main() {
     expect(find.byType(IpoCard), findsNWidgets(3));
   });
 
+  testWidgets('scrolling down the IPO list never refreshes it', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: FakeIpoRepository(
+        ipos: [
+          for (var i = 0; i < 30; i++)
+            openMainboard(slug: 'co-$i', name: 'Company $i'),
+        ],
+      ),
+    );
+    await tester.tap(find.text('IPOs').last);
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byType(IpoListPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    // One fling down from the very top: the gesture that used to arm the
+    // hidden refresh and throw the reader back to the top.
+    await tester.fling(list, const Offset(0, -600), 2000);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(IpoListSkeleton), findsNothing);
+    await tester.pumpAndSettle();
+    expect(
+      tester.state<ScrollableState>(list).position.pixels,
+      greaterThan(800),
+    );
+  });
+
   testWidgets('the IPO tab filters by status and board', (tester) async {
     await pumpInvestorApp(
       tester,
