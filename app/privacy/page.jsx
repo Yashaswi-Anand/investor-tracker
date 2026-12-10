@@ -143,8 +143,10 @@ export default function PrivacyPage() {
         <p>
           <strong>Deleting it.</strong> Sign out any time from your account
           page; that ends the session on your device. To remove the account
-          and everything Firebase holds for it,{" "}
-          <Link href="/contact">ask us</Link> and it will be deleted. You can
+          and everything Firebase holds for it, use{" "}
+          <strong>Delete account</strong> at the bottom of your account page,
+          or <Link href="/contact">ask us</Link> (see{" "}
+          <Link href="/delete-account">how to delete your account</Link>). You can
           also revoke this site&apos;s access from your{" "}
           <a
             href="https://myaccount.google.com/permissions"
@@ -236,8 +238,9 @@ export default function PrivacyPage() {
         </ul>
         <p>
           You can remove every PAN with the <strong>Erase everything</strong>{" "}
-          button on the allotment page, or have the whole account and
-          everything under it deleted by <Link href="/contact">asking us</Link>.
+          button on the allotment page, or delete the whole account and
+          everything under it yourself from your account page (
+          <Link href="/delete-account">how</Link>).
         </p>
 
         <h2>If you turn on notifications</h2>

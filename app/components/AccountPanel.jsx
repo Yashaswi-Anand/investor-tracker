@@ -18,8 +18,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { deleteAccount, deletionErrorMessage } from "../../lib/account-deletion";
 import { watchAllotments } from "../../lib/allotments";
 import { MAX_PANS, watchPans } from "../../lib/pans";
 import { useAuth } from "./AuthProvider";
@@ -111,7 +112,101 @@ const ICONS = {
   eyeOff:
     "M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",
   out: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
+  trash: "M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
 };
+
+/** The word the reader types to confirm. Deliberate friction for an act that cannot be undone. */
+const CONFIRM_WORD = "DELETE";
+
+/**
+ * The account's end, at the bottom of the page where it cannot be hit by
+ * accident: a button that opens a panel saying exactly what goes, a typed
+ * confirmation, then the deletion. On success the page moves to
+ * /delete-account, which confirms it in words.
+ */
+function DeleteAccount({ onDeleted, onStart, onFail }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [working, setWorking] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const ready = typed.trim().toUpperCase() === CONFIRM_WORD;
+
+  async function confirm() {
+    setProblem(null);
+    setWorking(true);
+    onStart();
+    try {
+      await deleteAccount();
+      onDeleted();
+    } catch (error) {
+      onFail();
+      setProblem(deletionErrorMessage(error));
+      setWorking(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="account-delete-open" onClick={() => setOpen(true)}>
+        <Icon name="trash" size={16} />
+        Delete account
+      </button>
+    );
+  }
+
+  return (
+    <div className="account-delete" id="delete">
+      <h3>Delete your account?</h3>
+      <p>This permanently deletes, straight away:</p>
+      <ul>
+        <li>your sign-in account</li>
+        <li>every PAN you have saved</li>
+        <li>your allotment history and alert choices</li>
+      </ul>
+      <p>It cannot be undone. You can sign up again later, but nothing will come back.</p>
+      <label className="account-delete-label" htmlFor="delete-confirm">
+        Type <strong>{CONFIRM_WORD}</strong> to confirm
+      </label>
+      <input
+        id="delete-confirm"
+        className="account-delete-input"
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        disabled={working}
+      />
+      <div className="account-delete-actions">
+        <button
+          type="button"
+          className="account-delete-cancel"
+          onClick={() => {
+            setOpen(false);
+            setTyped("");
+            setProblem(null);
+          }}
+          disabled={working}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="account-delete-confirm"
+          onClick={confirm}
+          disabled={!ready || working}
+        >
+          {working ? "Deleting…" : "Delete my account"}
+        </button>
+      </div>
+      {problem ? (
+        <p className="auth-error" role="alert">
+          {problem}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 function Icon({ name, size = 18 }) {
   return (
@@ -148,9 +243,12 @@ export default function AccountPanel() {
   // Hidden by default: a PAN on screen is a PAN anyone nearby can read.
   const [showPans, setShowPans] = useState(false);
   const full = (pans?.length || 0) >= MAX_PANS;
+  // Set while a deletion runs, so the sign-out it causes goes to the
+  // confirmation page rather than bouncing to sign-in.
+  const deleting = useRef(false);
 
   useEffect(() => {
-    if (!configured) return;
+    if (!configured || deleting.current) return;
     if (!loading && !user) router.replace("/login?next=/account");
   }, [configured, loading, user, router]);
 
@@ -361,6 +459,21 @@ export default function AccountPanel() {
             {error}
           </p>
         ) : null}
+      </section>
+
+      <section
+        className="card account-card account-section account-rise"
+        style={{ "--rise-delay": "320ms" }}
+      >
+        <DeleteAccount
+          onStart={() => {
+            deleting.current = true;
+          }}
+          onFail={() => {
+            deleting.current = false;
+          }}
+          onDeleted={() => router.replace("/delete-account?deleted=1")}
+        />
       </section>
     </div>
   );
