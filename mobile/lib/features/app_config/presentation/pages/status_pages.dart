@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../config/env.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/app_config.dart';
@@ -64,9 +65,21 @@ class _SplashViewState extends ConsumerState<SplashView>
       end: Offset.zero,
     ).animate(fade);
 
+    // Same ground as the system splash a moment ago (launch_colors.xml,
+    // which follows the phone's light/dark mode, not the app's theme), so
+    // the hand-over has no colour step; the cross-fade into Home covers
+    // the change to the app's own background.
+    final platformDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final ground = platformDark
+        ? BrandColors.backgroundDark
+        : BrandColors.backgroundLight;
+    final ink = platformDark ? Colors.white : BrandColors.backgroundDark;
+
     // Two equal halves around the logo keep it at the exact centre of the
-    // window, where the system splash drew the app icon a moment ago.
+    // window, where the system splash drew the app icon.
     return Scaffold(
+      backgroundColor: ground,
       body: Column(
         children: [
           const Expanded(child: SizedBox.shrink()),
@@ -82,6 +95,7 @@ class _SplashViewState extends ConsumerState<SplashView>
                     Text(
                       ref.remoteText(context, 'app_name', Env.appName),
                       style: theme.textTheme.headlineSmall?.copyWith(
+                        color: ink,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -92,7 +106,7 @@ class _SplashViewState extends ConsumerState<SplashView>
                         l10n.splashTagline,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: ink.withValues(alpha: 0.72),
                         ),
                       ),
                     ),
@@ -101,7 +115,13 @@ class _SplashViewState extends ConsumerState<SplashView>
                       width: 120,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
-                        child: const LinearProgressIndicator(minHeight: 3),
+                        child: LinearProgressIndicator(
+                          minHeight: 3,
+                          color: platformDark
+                              ? BrandColors.primaryOnDark
+                              : BrandColors.primary,
+                          backgroundColor: ink.withValues(alpha: 0.12),
+                        ),
                       ),
                     ),
                     SizedBox(height: 48 + MediaQuery.paddingOf(context).bottom),
