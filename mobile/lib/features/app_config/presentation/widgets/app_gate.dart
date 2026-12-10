@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../settings/presentation/settings_providers.dart';
 import '../../domain/entities/app_status.dart';
 import '../pages/status_pages.dart';
 import '../providers/app_config_providers.dart';
@@ -20,7 +21,11 @@ class AppGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final loaded = ref.watch(appConfigProvider.select((c) => c.hasValue));
+    // The splash stays until the config is read AND a short minimum has
+    // passed, so a cold start shows the brand instead of a flash of it.
+    final loaded =
+        ref.watch(appConfigProvider.select((c) => c.hasValue)) &&
+        ref.watch(splashElapsedProvider);
     final status = ref.watch(appStatusProvider);
 
     final Widget body;
@@ -37,7 +42,7 @@ class AppGate extends ConsumerWidget {
     return ConfigRefresher(
       child: LauncherIconSync(
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
+          duration: const Duration(milliseconds: 350),
           child: KeyedSubtree(key: ValueKey(body.runtimeType), child: body),
         ),
       ),

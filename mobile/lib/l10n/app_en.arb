@@ -301,7 +301,7 @@
     }
   },
   "notifTitle": "Notifications",
-  "notifTooltip": "Notification settings",
+  "notifTooltip": "Settings",
   "notifAlertsTitle": "IPO alerts",
   "notifOnHere": "On for this phone.",
   "notifPitch": "Get an alert on the days that matter, without opening the app.",
@@ -329,5 +329,18 @@
   "notifHistoryHint": "The last 15 alerts sent to the app.",
   "notifHistoryEmpty": "No alerts have been sent yet.",
   "notifHistoryError": "Could not load recent alerts.",
-  "notifHistoryRetry": "Try again"
+  "notifHistoryRetry": "Try again",
+  "notifHistoryTooltip": "Notifications",
+  "notifHistoryPageTitle": "Notifications",
+  "settingsTitle": "Settings",
+  "settingsNotifications": "Notifications",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsThemeHint": "System follows your phone's light or dark mode.",
+  "settingsAbout": "About",
+  "settingsVersion": "App version",
+  "splashTagline": "IPO dates, GMP and allotment in one place"
 }

@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:investor/core/constants/storage_keys.dart';
+import 'package:investor/core/router/app_router.dart';
+import 'package:investor/features/app_config/domain/entities/app_config.dart';
+import 'package:investor/features/app_config/presentation/pages/status_pages.dart';
+import 'package:investor/features/settings/presentation/settings_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/test_app.dart';
+
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Settings'));
+  await tester.pumpAndSettle();
+  expect(find.byType(SettingsPage), findsOneWidget);
+}
+
+ThemeMode _appThemeMode(WidgetTester tester) =>
+    tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+void main() {
+  testWidgets('settings show sections, theme choice and the version', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 5000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpInvestorApp(tester, config: const AppConfig(), version: '1.2.3');
+    await _openSettings(tester);
+
+    expect(find.text('NOTIFICATIONS'), findsOneWidget);
+    expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('ABOUT'), findsOneWidget);
+    expect(find.text('App version'), findsOneWidget);
+    expect(find.textContaining('1.2.3'), findsOneWidget);
+    expect(find.text('System'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+  });
+
+  testWidgets('choosing Dark switches the app and is remembered', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 5000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpInvestorApp(tester, config: const AppConfig());
+    expect(_appThemeMode(tester), ThemeMode.system);
+    await _openSettings(tester);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(_appThemeMode(tester), ThemeMode.dark);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(StorageKeys.themeMode), 'dark');
+
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(_appThemeMode(tester), ThemeMode.light);
+  });
+
+  testWidgets('a saved choice applies from launch', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      prefs: {StorageKeys.themeMode: 'dark'},
+    );
+    expect(_appThemeMode(tester), ThemeMode.dark);
+  });
+
+  testWidgets('the old settings address still opens settings', (tester) async {
+    await pumpInvestorApp(tester, config: const AppConfig());
+    ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(routerProvider).go('/settings/notifications');
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  testWidgets('the splash shows the brand for its minimum time', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      splashMinDuration: const Duration(milliseconds: 1400),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(SplashView), findsOneWidget);
+    expect(
+      find.text('IPO dates, GMP and allotment in one place'),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.byType(SplashView), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400)); // the cross-fade
+    expect(find.byType(SplashView), findsNothing);
+  });
+}

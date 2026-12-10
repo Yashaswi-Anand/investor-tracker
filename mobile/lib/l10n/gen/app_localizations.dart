@@ -995,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Notification settings'**
+  /// **'Settings'**
   String get notifTooltip;
 
   /// No description provided for @notifAlertsTitle.
@@ -1165,6 +1165,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get notifHistoryRetry;
+
+  /// No description provided for @notifHistoryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifHistoryTooltip;
+
+  /// No description provided for @notifHistoryPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifHistoryPageTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsThemeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'System follows your phone\'s light or dark mode.'**
+  String get settingsThemeHint;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get settingsVersion;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'IPO dates, GMP and allotment in one place'**
+  String get splashTagline;
 }
 
 class _AppLocalizationsDelegate

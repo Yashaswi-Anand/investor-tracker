@@ -527,7 +527,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifTitle => 'नोटिफ़िकेशन';
 
   @override
-  String get notifTooltip => 'नोटिफ़िकेशन सेटिंग';
+  String get notifTooltip => 'सेटिंग्स';
 
   @override
   String get notifAlertsTitle => 'IPO अलर्ट';
@@ -615,4 +615,44 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifHistoryRetry => 'फिर कोशिश करें';
+
+  @override
+  String get notifHistoryTooltip => 'नोटिफ़िकेशन';
+
+  @override
+  String get notifHistoryPageTitle => 'नोटिफ़िकेशन';
+
+  @override
+  String get settingsTitle => 'सेटिंग्स';
+
+  @override
+  String get settingsNotifications => 'नोटिफ़िकेशन';
+
+  @override
+  String get settingsAppearance => 'दिखावट';
+
+  @override
+  String get settingsTheme => 'थीम';
+
+  @override
+  String get settingsThemeSystem => 'सिस्टम';
+
+  @override
+  String get settingsThemeLight => 'लाइट';
+
+  @override
+  String get settingsThemeDark => 'डार्क';
+
+  @override
+  String get settingsThemeHint =>
+      'सिस्टम आपके फ़ोन के लाइट या डार्क मोड के अनुसार चलता है।';
+
+  @override
+  String get settingsAbout => 'ऐप के बारे में';
+
+  @override
+  String get settingsVersion => 'ऐप वर्ज़न';
+
+  @override
+  String get splashTagline => 'IPO तारीख़ें, GMP और अलॉटमेंट एक जगह';
 }

@@ -149,7 +149,7 @@
   "homeNewsTitle": "ताज़ा ख़बरें",
   "newsOffline": "ऑफ़लाइन। {time} की सेव की हुई सुर्खियाँ दिख रही हैं।",
   "notifTitle": "नोटिफ़िकेशन",
-  "notifTooltip": "नोटिफ़िकेशन सेटिंग",
+  "notifTooltip": "सेटिंग्स",
   "notifAlertsTitle": "IPO अलर्ट",
   "notifOnHere": "इस फ़ोन पर चालू।",
   "notifPitch": "ज़रूरी दिनों पर अलर्ट पाएँ, ऐप खोले बिना।",
@@ -177,5 +177,18 @@
   "notifHistoryHint": "ऐप पर भेजे गए आख़िरी 15 अलर्ट।",
   "notifHistoryEmpty": "अभी तक कोई अलर्ट नहीं भेजा गया।",
   "notifHistoryError": "हाल के अलर्ट लोड नहीं हो सके।",
-  "notifHistoryRetry": "फिर कोशिश करें"
+  "notifHistoryRetry": "फिर कोशिश करें",
+  "notifHistoryTooltip": "नोटिफ़िकेशन",
+  "notifHistoryPageTitle": "नोटिफ़िकेशन",
+  "settingsTitle": "सेटिंग्स",
+  "settingsNotifications": "नोटिफ़िकेशन",
+  "settingsAppearance": "दिखावट",
+  "settingsTheme": "थीम",
+  "settingsThemeSystem": "सिस्टम",
+  "settingsThemeLight": "लाइट",
+  "settingsThemeDark": "डार्क",
+  "settingsThemeHint": "सिस्टम आपके फ़ोन के लाइट या डार्क मोड के अनुसार चलता है।",
+  "settingsAbout": "ऐप के बारे में",
+  "settingsVersion": "ऐप वर्ज़न",
+  "splashTagline": "IPO तारीख़ें, GMP और अलॉटमेंट एक जगह"
 }

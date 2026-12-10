@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'features/app_config/presentation/providers/app_config_providers.dart';
 import 'features/app_config/presentation/widgets/app_gate.dart';
 import 'features/notifications/presentation/push_messages.dart';
+import 'features/settings/presentation/settings_providers.dart';
 import 'l10n/gen/app_localizations.dart';
 
 class InvestorApp extends ConsumerWidget {
@@ -26,7 +27,7 @@ class InvestorApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       theme: AppTheme.light(spec, remoteFonts: remoteFonts),
       darkTheme: AppTheme.dark(spec, remoteFonts: remoteFonts),
-      themeMode: AppTheme.mode(spec),
+      themeMode: ref.watch(themeModeChoiceProvider) ?? AppTheme.mode(spec),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

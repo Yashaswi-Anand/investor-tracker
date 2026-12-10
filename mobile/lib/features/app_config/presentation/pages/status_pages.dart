@@ -16,12 +16,104 @@ import '../widgets/remote_logo.dart';
 
 /// Shown while the device copy of the config is read — a few milliseconds
 /// on most launches. Matches the native launch screen, so it reads as one.
-class SplashView extends ConsumerWidget {
+class SplashView extends ConsumerStatefulWidget {
   const SplashView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      const Scaffold(body: Center(child: RemoteLogo(size: 88)));
+  ConsumerState<SplashView> createState() => _SplashViewState();
+}
+
+class _SplashViewState extends ConsumerState<SplashView>
+    with SingleTickerProviderStateMixin {
+  // The logo is already on screen (the native launch screen draws it at
+  // the same place), so only the name, tagline and bar fade in under it.
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  bool _started = false;
+
+  // Reduced motion is read here, not in initState: inherited settings are
+  // only available once the element is mounted.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _intro.value = 1;
+    } else {
+      unawaited(_intro.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _intro.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final fade = CurvedAnimation(parent: _intro, curve: Curves.easeOut);
+    final rise = Tween(
+      begin: const Offset(0, 0.25),
+      end: Offset.zero,
+    ).animate(fade);
+
+    // Two equal halves around the logo keep it at the exact centre of the
+    // window, where the system splash drew the app icon a moment ago.
+    return Scaffold(
+      body: Column(
+        children: [
+          const Expanded(child: SizedBox.shrink()),
+          const RemoteLogo(size: 96),
+          Expanded(
+            child: FadeTransition(
+              opacity: fade,
+              child: SlideTransition(
+                position: rise,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 24),
+                    Text(
+                      ref.remoteText(context, 'app_name', Env.appName),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        l10n.splashTagline,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    SizedBox(
+                      width: 120,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: const LinearProgressIndicator(minHeight: 3),
+                      ),
+                    ),
+                    SizedBox(height: 48 + MediaQuery.paddingOf(context).bottom),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The app is switched off from the server.

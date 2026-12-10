@@ -27,6 +27,9 @@ abstract final class StorageKeys {
   static const String notificationSyncFingerprint = 'notifications.sync';
   static const String notificationSyncAt = 'notifications.sync_at';
 
+  /// Light / dark / system, as the reader chose in Settings.
+  static const String themeMode = 'settings.theme_mode';
+
   /// Ids of announcements already shown once.
   static const String dismissedAnnouncements = 'announcements.dismissed';
 

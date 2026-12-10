@@ -90,9 +90,14 @@ class HomePage extends ConsumerWidget {
           titleSpacing: 16,
           actions: [
             IconButton(
+              tooltip: l10n.notifHistoryTooltip,
+              icon: const Icon(Icons.notifications_none_outlined),
+              onPressed: () => context.push(RoutePaths.notificationHistory),
+            ),
+            IconButton(
               tooltip: l10n.notifTooltip,
               icon: const Icon(Icons.settings_outlined),
-              onPressed: () => context.push(RoutePaths.notificationSettings),
+              onPressed: () => context.push(RoutePaths.settings),
             ),
             const SizedBox(width: 4),
           ],

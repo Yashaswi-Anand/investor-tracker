@@ -17,6 +17,7 @@ import 'package:investor/features/news/domain/entities/news_article.dart';
 import 'package:investor/features/news/domain/repositories/news_repository.dart';
 import 'package:investor/features/news/presentation/providers/news_providers.dart';
 import 'package:investor/features/notifications/presentation/notification_providers.dart';
+import 'package:investor/features/settings/presentation/settings_providers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -152,6 +153,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
   Locale? locale,
   FakeIpoRepository? ipoRepository,
   FakeNewsRepository? newsRepository,
+  Duration splashMinDuration = Duration.zero,
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.onboardingSeen: onboardingSeen,
@@ -180,6 +182,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
         ),
         clockProvider.overrideWithValue(() => clock),
         alertHistoryProvider.overrideWith((ref) async => const []),
+        splashMinDurationProvider.overrideWithValue(splashMinDuration),
         remoteFontsEnabledProvider.overrideWithValue(false),
         networkImagesEnabledProvider.overrideWithValue(false),
         launcherIconServiceProvider.overrideWithValue(
@@ -189,6 +192,8 @@ Future<FakeConfigRepository> pumpInvestorApp(
       child: const InvestorApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  // The splash's progress bar never settles; a caller testing the splash
+  // pumps time itself.
+  if (splashMinDuration == Duration.zero) await tester.pumpAndSettle();
   return repository;
 }

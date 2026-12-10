@@ -12,9 +12,11 @@ import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_list_page.dart';
 import 'package:investor/features/notifications/domain/notification_settings.dart';
 import 'package:investor/features/notifications/domain/sent_alert.dart';
+import 'package:investor/features/notifications/presentation/notification_history_page.dart';
 import 'package:investor/features/notifications/presentation/notification_providers.dart';
 import 'package:investor/features/notifications/presentation/notification_settings_page.dart';
 import 'package:investor/features/notifications/presentation/push_messages.dart';
+import 'package:investor/features/settings/presentation/settings_page.dart';
 import 'package:investor/l10n/gen/app_localizations.dart';
 
 import '../../helpers/ipo_fixtures.dart';
@@ -178,7 +180,7 @@ void main() {
     });
   });
 
-  group('NotificationSettingsPage', () {
+  group('Notification screens', () {
     Future<void> pumpPage(
       WidgetTester tester,
       FakeNotificationRepository repo, {
@@ -192,10 +194,16 @@ void main() {
           ),
           clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 10, 6)),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: NotificationSettingsPage(),
+          home: history != null
+              ? const NotificationHistoryPage()
+              : const Scaffold(
+                  body: SingleChildScrollView(
+                    child: NotificationSettingsSection(),
+                  ),
+                ),
         ),
       ),
     );
@@ -221,7 +229,6 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
-      expect(find.text('Recent alerts'), findsOneWidget);
       expect(find.text('Encube Ethicals lists today'), findsOneWidget);
       expect(find.text('Shares start trading today.'), findsOneWidget);
       expect(find.text('1 hour ago'), findsOneWidget);
@@ -231,7 +238,11 @@ void main() {
       tester.view.physicalSize = const Size(1080, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await pumpPage(tester, FakeNotificationRepository());
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(),
+        history: () async => const [],
+      );
       await tester.pumpAndSettle();
       expect(find.text('No alerts have been sent yet.'), findsOneWidget);
     });
@@ -346,11 +357,24 @@ void main() {
     },
   );
 
-  testWidgets('the gear on Home opens the settings', (tester) async {
+  testWidgets('the bell on Home opens the alert history', (tester) async {
     await pumpInvestorApp(tester, config: const AppConfig());
-    await tester.tap(find.byTooltip('Notification settings'));
+    await tester.tap(find.byTooltip('Notifications'));
     await tester.pumpAndSettle();
-    expect(find.byType(NotificationSettingsPage), findsOneWidget);
+    expect(find.byType(NotificationHistoryPage), findsOneWidget);
+    expect(find.byType(NotificationSettingsSection), findsNothing);
+    expect(rootNavigatorKey.currentState!.canPop(), isTrue);
+  });
+
+  testWidgets('the gear on Home opens settings, without the history', (
+    tester,
+  ) async {
+    await pumpInvestorApp(tester, config: const AppConfig());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.byType(NotificationSettingsSection), findsOneWidget);
+    expect(find.byType(NotificationHistoryPage), findsNothing);
     // Not configured in tests: the honest message, no crash.
     expect(
       find.text("Notifications aren't set up in this build yet."),

@@ -527,7 +527,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifTitle => 'Notifications';
 
   @override
-  String get notifTooltip => 'Notification settings';
+  String get notifTooltip => 'Settings';
 
   @override
   String get notifAlertsTitle => 'IPO alerts';
@@ -619,4 +619,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifHistoryRetry => 'Try again';
+
+  @override
+  String get notifHistoryTooltip => 'Notifications';
+
+  @override
+  String get notifHistoryPageTitle => 'Notifications';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeHint =>
+      'System follows your phone\'s light or dark mode.';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsVersion => 'App version';
+
+  @override
+  String get splashTagline => 'IPO dates, GMP and allotment in one place';
 }
