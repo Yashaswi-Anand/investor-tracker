@@ -6,6 +6,7 @@ import {
   gmpSparklines,
 } from "../lib/data";
 import { safeJsonLd } from "../lib/format";
+import { getDisplayConfig } from "../lib/site-config";
 import IpoList from "./components/IpoList";
 import Reveal from "./components/Reveal";
 import TopGmp from "./components/TopGmp";
@@ -22,9 +23,13 @@ export const metadata = {
 };
 
 export default async function HomePage() {
+  // The admin's Home switch (/configuration): subscription in place of GMP.
+  const { home: hideGmp } = await getDisplayConfig();
   const [rawIpos, snapshots] = await Promise.all([
     getAllIpos(),
-    getRecentGmpSnapshots(),
+    // The admin's "Replace GMP with subscription" switch: no GMP is shown,
+    // so none is fetched.
+    hideGmp ? [] : getRecentGmpSnapshots(),
   ]);
   // Day-over-day GMP movement + a 3-day sparkline per IPO for the dashboard.
   const deltas = gmpDeltas(snapshots);
@@ -111,7 +116,9 @@ export default async function HomePage() {
                 the strongest on-page signal there is — reinforced nothing
                 the title tag was competing for. */}
             <span className="hero-sub">
-              Live GMP, subscription &amp; allotment for every Indian IPO
+              {hideGmp
+                ? "Live subscription, dates & allotment for every Indian IPO"
+                : "Live GMP, subscription & allotment for every Indian IPO"}
             </span>
           </h1>
 
@@ -140,13 +147,13 @@ export default async function HomePage() {
                   : "Nothing announced yet"}
               </div>
             </div>
-            <TopGmp ipos={ipos} />
+            <TopGmp ipos={ipos} bySubscription={hideGmp} />
           </Reveal>
         </div>
       </section>
 
       <div className="container sheet">
-        <IpoList ipos={ipos} />
+        <IpoList ipos={ipos} hideGmp={hideGmp} />
       </div>
     </>
   );

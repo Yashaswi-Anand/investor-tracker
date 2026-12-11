@@ -3,6 +3,7 @@ import Link from "next/link";
 import { organizationLd, SITE, webSiteLd } from "../../lib/config";
 import { getIposPage } from "../../lib/data";
 import { fmtDate, fmtIssueSize, inr, priceBand, safeJsonLd } from "../../lib/format";
+import { getDisplayConfig } from "../../lib/site-config";
 
 /**
  * Every issue we hold, in one crawlable list.
@@ -80,7 +81,7 @@ const GROUPS = [
   },
 ];
 
-function Row({ ipo }) {
+function Row({ ipo, hideGmp }) {
   const band = priceBand(ipo);
   return (
     <li className="ipo-index-row">
@@ -90,7 +91,7 @@ function Row({ ipo }) {
           {ipo.board}
           {band !== "—" && ` · ${band}`}
           {ipo.lot_size ? ` · lot ${ipo.lot_size}` : ""}
-          {ipo.gmp != null && ` · GMP ${inr(ipo.gmp)}`}
+          {!hideGmp && ipo.gmp != null && ` · GMP ${inr(ipo.gmp)}`}
         </span>
       </Link>
       <span className="ipo-index-dates">
@@ -170,7 +171,10 @@ function IpoPager({ page, pageCount, from, to, total }) {
 
 export default async function IpoIndexPage({ searchParams }) {
   const page = pageFrom((await searchParams)?.page);
-  const { rows: ipos, total } = await getIposPage(page, PER_PAGE);
+  const [{ rows: ipos, total }, { ipoList: hideGmp }] = await Promise.all([
+    getIposPage(page, PER_PAGE),
+    getDisplayConfig(),
+  ]);
   const pageCount = Math.max(1, Math.ceil(total / PER_PAGE));
   const from = total ? (page - 1) * PER_PAGE + 1 : 0;
   const to = Math.min(page * PER_PAGE, total);
@@ -236,7 +240,7 @@ export default async function IpoIndexPage({ searchParams }) {
               <p className="subtitle subtitle-flush">{group.blurb}</p>
               <ul className="ipo-index-list">
                 {group.rows.map((ipo) => (
-                  <Row key={ipo.slug} ipo={ipo} />
+                  <Row key={ipo.slug} ipo={ipo} hideGmp={hideGmp} />
                 ))}
               </ul>
             </section>

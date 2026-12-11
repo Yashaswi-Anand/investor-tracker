@@ -4532,3 +4532,68 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   color: var(--text);
   font-weight: 600;
 }
+
+/* Configuration (admins only) */
+.config-title { margin: 0 0 6px; font-size: 1.35rem; }
+.config-list { display: grid; gap: 12px; margin-top: 18px; }
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.config-text { display: grid; gap: 4px; }
+.config-text small { color: var(--text-2); line-height: 1.45; }
+.config-switch {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.config-switch[data-on] { background: var(--brand-1); border-color: var(--brand-1); }
+.config-switch:disabled { opacity: 0.6; cursor: progress; }
+.config-switch:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 2px; }
+.config-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease;
+}
+.config-switch[data-on] .config-switch-knob { transform: translateX(20px); }
+.config-text strong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.config-where {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.config-mode {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-3);
+}
+.config-mode[data-on] { color: var(--on-brand, #fff); background: var(--brand-1); }
+.config-state { margin: 12px 0 0; color: var(--text-muted); font-size: 0.92rem; }
+@media (prefers-reduced-motion: reduce) {
+  .config-switch, .config-switch-knob { transition: none; }
+}

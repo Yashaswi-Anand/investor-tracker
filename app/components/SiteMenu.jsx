@@ -18,6 +18,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import useIsAdmin from "./useIsAdmin";
+
 const ITEMS = [
   {
     href: "/",
@@ -80,6 +82,22 @@ const ITEMS = [
   },
 ]
 
+// Shown only to site admins (see useIsAdmin).
+const ADMIN_ITEM = {
+  href: "/configuration",
+  label: "Configuration",
+  note: "Site-wide display switches",
+  icon: (
+    <path
+      d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2-1.2L14.5 3h-4l-.4 2.6a7.6 7.6 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+  ),
+};
+
 // Check allotment is now offered again: the page supports checking several
 // issues at once, and the menu is how a reader finds it. See
 // app/allotment/page.jsx for the three things that hid it and what restores
@@ -89,6 +107,8 @@ export default function SiteMenu() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const pathname = usePathname();
+  const { admin } = useIsAdmin();
+  const items = admin ? [...ITEMS, ADMIN_ITEM] : ITEMS;
 
   // Navigating is the end of the menu's job. Without this it survives a
   // client-side route change and sits open over the page it just opened.
@@ -141,7 +161,7 @@ export default function SiteMenu() {
 
       {open && (
         <nav className="menu-pop" aria-label="Site sections">
-          {ITEMS.map((item) => {
+          {items.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (

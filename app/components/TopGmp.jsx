@@ -12,6 +12,10 @@
  * ₹120 issue is a different proposition from ₹60 on a ₹900 one, and ranking
  * by the rupee figure would hand the top spot to the most expensive issue
  * every time.
+ *
+ * With `bySubscription` (the admin's "Replace GMP with subscription" switch)
+ * the same tile ranks by total subscription instead: open issues, and those
+ * that closed and await allotment. Upcoming issues have no subscription yet.
  */
 
 import Link from "next/link";
@@ -22,11 +26,6 @@ const BOARDS = [
   { key: "sme", label: "SME" },
 ];
 
-const STAGES = [
-  ["Open", "open"],
-  ["Upcoming", "upcoming"],
-];
-
 const boardOf = (ipo) => (ipo.board || "Mainboard").toLowerCase();
 
 const pct = (ipo) =>
@@ -34,21 +33,51 @@ const pct = (ipo) =>
     ? (Number(ipo.gmp) / Number(ipo.price_band_high)) * 100
     : null;
 
-function best(ipos, board, status) {
+const subs = (ipo) =>
+  ipo.subscription_total != null && Number(ipo.subscription_total) > 0
+    ? Number(ipo.subscription_total)
+    : null;
+
+const GMP_MODE = {
+  title: "Top GMP (% of price)",
+  stages: [
+    ["Open", ["open"]],
+    ["Upcoming", ["upcoming"]],
+  ],
+  score: pct,
+  empty: "No premium yet",
+  value: (ipo) => `${pct(ipo) > 0 ? "+" : ""}${pct(ipo).toFixed(0)}%`,
+  hint: (ipo) => `${ipo.name} — GMP ₹${ipo.gmp} on ₹${ipo.price_band_high}`,
+};
+
+const SUBS_MODE = {
+  title: "Top subscribed",
+  stages: [
+    ["Open", ["open"]],
+    ["Closed", ["closed", "allotment"]],
+  ],
+  score: subs,
+  empty: "No bids yet",
+  value: (ipo) => `${subs(ipo).toFixed(subs(ipo) >= 100 ? 0 : 1)}x`,
+  hint: (ipo) => `${ipo.name} — subscribed ${subs(ipo).toFixed(2)} times`,
+};
+
+function best(ipos, board, statuses, score) {
   const candidates = ipos.filter(
-    (i) => boardOf(i) === board && i.status === status && pct(i) != null
+    (i) => boardOf(i) === board && statuses.includes(i.status) && score(i) != null
   );
   if (!candidates.length) return null;
-  return candidates.reduce((top, i) => (pct(i) > pct(top) ? i : top));
+  return candidates.reduce((top, i) => (score(i) > score(top) ? i : top));
 }
 
-export default function TopGmp({ ipos }) {
+export default function TopGmp({ ipos, bySubscription = false }) {
   const [board, setBoard] = useState("mainboard");
+  const mode = bySubscription ? SUBS_MODE : GMP_MODE;
 
   return (
     <div className="stat-tile stat-tile-wide">
       <div className="top-gmp-head">
-        <div className="k">Top GMP (% of price)</div>
+        <div className="k">{mode.title}</div>
         <div className="top-gmp-boards" role="tablist" aria-label="Board">
           {BOARDS.map((item) => (
             <button
@@ -67,26 +96,26 @@ export default function TopGmp({ ipos }) {
       </div>
 
       <div className="top-gmp">
-        {STAGES.map(([label, status]) => {
-          const ipo = best(ipos, board, status);
+        {mode.stages.map(([label, statuses]) => {
+          const status = statuses[0];
+          const ipo = best(ipos, board, statuses, mode.score);
           return ipo ? (
             <Link
               key={status}
               href={`/ipo/${ipo.slug}`}
               className="top-gmp-row"
-              title={`${ipo.name} — GMP ₹${ipo.gmp} on ₹${ipo.price_band_high}`}
+              title={mode.hint(ipo)}
             >
               <span className="top-gmp-label">{label}</span>
               <span className="top-gmp-name">{ipo.short_name || ipo.name}</span>
               <span className="top-gmp-pct num">
-                {pct(ipo) > 0 ? "+" : ""}
-                {pct(ipo).toFixed(0)}%
+                {mode.value(ipo)}
               </span>
             </Link>
           ) : (
             <div key={status} className="top-gmp-row" data-empty="true">
               <span className="top-gmp-label">{label}</span>
-              <span className="top-gmp-name">No premium yet</span>
+              <span className="top-gmp-name">{mode.empty}</span>
             </div>
           );
         })}
