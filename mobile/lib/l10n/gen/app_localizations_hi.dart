@@ -600,20 +600,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get newsKicker => 'दिन भर अपडेट';
 
   @override
-  String newsLede(String publisher) {
-    return '$publisher से भारतीय IPO की सुर्खियाँ।';
-  }
+  String get newsLede => 'भारतीय IPO में आज क्या हो रहा है, आसान शब्दों में।';
 
   @override
-  String get newsUnavailable => 'अभी सुर्खियाँ उपलब्ध नहीं हैं।';
+  String get newsUnavailable => 'अभी कोई ख़बर नहीं है। थोड़ी देर बाद देखें।';
 
   @override
-  String newsDisclaimer(String publisher) {
-    return 'सुर्खियाँ और सारांश $publisher से लिए गए हैं और उनका कॉपीराइट उन्हीं का है। IPO Investor इन्हें नहीं लिखता, संपादित नहीं करता और इनका समर्थन नहीं करता, और यहाँ कुछ भी निवेश सलाह नहीं है।';
-  }
+  String get newsDisclaimer =>
+      'ये लेख IPO Investor ने रिपोर्ट किए गए तथ्यों और हमारे अपने IPO डेटा से लिखे हैं। GMP एक अनौपचारिक ग्रे-मार्केट संकेत है। यहाँ कुछ भी निवेश सलाह नहीं है।';
 
   @override
-  String get newsReadStory => 'पूरी ख़बर पढ़ें';
+  String get newsReadStory => 'आगे पढ़ें';
 
   @override
   String get newsJustNow => 'अभी';
@@ -800,4 +797,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifYesterday => 'कल';
+
+  @override
+  String get playUpdateReady => 'अपडेट तैयार है';
+
+  @override
+  String get playUpdateRestart => 'रीस्टार्ट करें';
+
+  @override
+  String get newsArticleDisclaimer =>
+      'GMP एक अनौपचारिक ग्रे-मार्केट संकेत है और जल्दी बदल सकता है। यह लेख सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।';
+
+  @override
+  String get newsViewIpo => 'IPO की पूरी जानकारी देखें';
+
+  @override
+  String get newsArticleMissing => 'यह लेख अभी उपलब्ध नहीं है।';
 }

@@ -10,12 +10,17 @@ import '../../domain/entities/app_config.dart';
 import '../../domain/entities/app_status.dart';
 import '../pages/status_pages.dart';
 import '../providers/app_config_providers.dart';
+import '../providers/play_update_providers.dart';
 
 /// Shows the server's dialogs over the home screen, one at a time.
 ///
 /// A pending soft update goes first, then the announcement. Each is
 /// remembered once dismissed, so a reader sees a given prompt once — and a
 /// config refresh that brings a new one shows it without a restart.
+///
+/// The soft update waits while Google Play is being asked, and gives way
+/// to Play's own update flow when there is one (see
+/// [softUpdatePromptProvider]).
 class HomePrompts extends ConsumerStatefulWidget {
   const HomePrompts({required this.child, super.key});
 
@@ -36,7 +41,7 @@ class _HomePromptsState extends ConsumerState<HomePrompts> {
 
   Future<void> _next() async {
     if (_showing || !mounted) return;
-    final update = ref.read(pendingSoftUpdateProvider);
+    final update = ref.read(softUpdatePromptProvider);
     final announcement = ref.read(homeAnnouncementProvider);
     if (update == null && announcement == null) return;
 
@@ -120,7 +125,7 @@ class _HomePromptsState extends ConsumerState<HomePrompts> {
   @override
   Widget build(BuildContext context) {
     ref
-      ..listen(pendingSoftUpdateProvider, (_, next) {
+      ..listen(softUpdatePromptProvider, (_, next) {
         if (next != null) unawaited(_next());
       })
       ..listen(homeAnnouncementProvider, (_, next) {

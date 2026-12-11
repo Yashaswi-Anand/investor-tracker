@@ -50,8 +50,10 @@ class HomeNewsSection extends ConsumerWidget {
               ),
             ],
           ),
-          for (final article in articles.take(limit)) ...[
-            NewsTile(article: article),
+          for (final (index, article) in articles.take(limit).indexed) ...[
+            // One picture leads the section; the rest stay headlines so
+            // the home screen does not turn into the news tab.
+            NewsTile(article: article, showImage: index == 0),
             const SizedBox(height: 12),
           ],
         ],
@@ -83,7 +85,7 @@ class IpoNewsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final article in matched.take(limit)) ...[
-              NewsTile(article: article),
+              NewsTile(article: article, showImage: false),
               const SizedBox(height: 8),
             ],
             const NewsCredit(),

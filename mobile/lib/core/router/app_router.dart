@@ -12,6 +12,7 @@ import '../../features/app_config/presentation/providers/app_config_providers.da
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/ipo/presentation/pages/ipo_detail_page.dart';
 import '../../features/ipo/presentation/pages/ipo_list_page.dart';
+import '../../features/news/presentation/pages/news_article_page.dart';
 import '../../features/news/presentation/pages/news_page.dart';
 import '../../features/notifications/presentation/notification_history_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -99,6 +100,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RoutePaths.news,
                 builder: (context, state) => const NewsPage(),
+                routes: [
+                  // Full screen over the tabs, like an IPO's detail.
+                  GoRoute(
+                    path: ':slug',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => NewsArticlePage(
+                      slug: state.pathParameters['slug']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

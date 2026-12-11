@@ -101,7 +101,7 @@ class _NewsList extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.newsLede(NewsSource.publisher),
+                  l10n.newsLede,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

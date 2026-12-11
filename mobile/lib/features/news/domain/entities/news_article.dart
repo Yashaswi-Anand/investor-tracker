@@ -1,20 +1,41 @@
-/// One headline from the publisher's feed.
+/// One IPO Investor article.
 ///
-/// Headline, link and a trimmed summary only — never the article body. The
-/// story stays on the publisher's page, with its byline and advertising.
+/// Written by IPO Investor: the website's writer turns the facts of the
+/// day's IPO reporting and our own issue data into original text, so the
+/// whole article is ours to show in the app. Nothing here comes from a
+/// publisher.
 final class NewsArticle {
   const NewsArticle({
     required this.title,
     required this.link,
+    this.slug = '',
     this.summary = '',
+    this.body = const [],
+    this.image,
+    this.company,
+    this.ipoSlug,
     this.published,
   });
 
   final String title;
 
-  /// Always an http(s) URL; anything else is dropped when the feed is read.
+  /// The article's page on the website, always an http(s) URL. The
+  /// identity of an article, and what Share sends.
   final String link;
+
+  /// The website's slug; the app's own address is `/news/<slug>`.
+  final String slug;
   final String summary;
+
+  /// The paragraphs. Empty only for a copy cached by an older version.
+  final List<String> body;
+
+  /// The article's branded card image on the website.
+  final String? image;
+  final String? company;
+
+  /// The IPO the article was written about, when there is one.
+  final String? ipoSlug;
   final DateTime? published;
 
   @override
@@ -24,19 +45,15 @@ final class NewsArticle {
   int get hashCode => link.hashCode;
 }
 
-/// The headlines, who published them, and how fresh they are.
+/// The articles and how fresh they are.
 final class NewsFeed {
   const NewsFeed({
     required this.articles,
-    required this.publisher,
-    required this.publisherUrl,
     required this.fetchedAt,
     this.fromCache = false,
   });
 
   final List<NewsArticle> articles;
-  final String publisher;
-  final String publisherUrl;
   final DateTime fetchedAt;
 
   /// True when this is the copy saved on the device, shown offline.

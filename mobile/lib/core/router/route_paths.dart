@@ -16,12 +16,16 @@ abstract final class RoutePaths {
 
   static String ipoDetail(String slug) => '/ipo/${Uri.encodeComponent(slug)}';
 
+  static String newsArticle(String slug) =>
+      '/news/${Uri.encodeComponent(slug)}';
+
   static final List<RegExp> _native = [
     RegExp(r'^/$'),
     RegExp(r'^/onboarding$'),
     RegExp(r'^/ipo$'),
     RegExp(r'^/ipo/[^/]+$'),
     RegExp(r'^/news$'),
+    RegExp(r'^/news/[^/]+$'),
     RegExp(r'^/settings$'),
     RegExp(r'^/settings/notifications$'),
     RegExp(r'^/notifications$'),

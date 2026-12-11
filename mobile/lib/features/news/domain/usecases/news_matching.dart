@@ -45,6 +45,9 @@ List<String> nameTokens(Ipo ipo) {
 
 /// Articles that are actually about [ipo].
 ///
+/// The writer links an article to the IPO it was written about, and that
+/// link wins. Otherwise the name has to appear, as below.
+///
 /// The leading distinctive word must appear as a whole word — substring
 /// matching put "ABH" inside "abhi", and a story filed under the wrong
 /// company is worse than none on a page people read before spending money.
@@ -52,18 +55,25 @@ List<String> nameTokens(Ipo ipo) {
 /// first is long enough (six letters) to be distinctive alone.
 List<NewsArticle> matchNews(Iterable<NewsArticle> articles, Ipo ipo) {
   final tokens = nameTokens(ipo);
-  if (tokens.isEmpty) return const [];
 
   RegExp whole(String word) => RegExp(
     '(^|[^a-z0-9])${RegExp.escape(word)}([^a-z0-9]|\$)',
     caseSensitive: false,
   );
-  final lead = whole(tokens.first);
+  final lead = tokens.isEmpty ? null : whole(tokens.first);
   final second = tokens.length > 1 ? whole(tokens[1]) : null;
 
   return [
     for (final article in articles)
-      if (_matches('${article.title} ${article.summary}', lead, second, tokens))
+      if (article.ipoSlug != null
+          ? article.ipoSlug == ipo.slug
+          : lead != null &&
+                _matches(
+                  '${article.title} ${article.summary}',
+                  lead,
+                  second,
+                  tokens,
+                ))
         article,
   ];
 }

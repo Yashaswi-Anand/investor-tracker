@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/router/route_paths.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/remote_image.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/news_article.dart';
 import '../providers/news_providers.dart';
@@ -30,26 +32,28 @@ String newsAge(
   return Fmt.date(CalendarDate.istOf(published), locale: locale, year: true);
 }
 
-/// Opens a story in an in-app browser tab: the reader comes straight back
-/// to the list, and the publisher's page loads as the publisher built it.
-Future<void> openArticle(NewsArticle article) async {
-  final uri = Uri.tryParse(article.link);
-  if (uri == null) return;
-  try {
-    await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-  } on Object catch (error) {
-    debugPrint('Could not open ${article.link}: $error');
-  }
+/// Opens an article on its own screen in the app.
+void openArticle(BuildContext context, NewsArticle article) {
+  if (article.slug.isEmpty) return;
+  unawaited(GoRouter.of(context).push(RoutePaths.newsArticle(article.slug)));
 }
 
-/// One headline.
+/// One article in a list: its card image, headline and summary.
 class NewsTile extends ConsumerWidget {
-  const NewsTile({required this.article, super.key, this.lead = false});
+  const NewsTile({
+    required this.article,
+    super.key,
+    this.lead = false,
+    this.showImage = true,
+  });
 
   final NewsArticle article;
 
   /// The first story on the page, set a little larger.
   final bool lead;
+
+  /// False in compact lists, such as the one on an IPO's screen.
+  final bool showImage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,14 +71,25 @@ class NewsTile extends ConsumerWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => unawaited(openArticle(article)),
-        child: Padding(
+        onTap: () => openArticle(context, article),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (showImage && article.image != null)
+              AspectRatio(
+                aspectRatio: 1200 / 630,
+                child: RemoteImage(url: article.image),
+              ),
+            Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                [NewsSource.publisher, if (age.isNotEmpty) age].join(' · '),
+                [
+                  article.company ?? NewsSource.author,
+                  if (age.isNotEmpty) age,
+                ].join(' · '),
                 style: theme.textTheme.labelMedium?.copyWith(color: muted),
               ),
               const SizedBox(height: 6),
@@ -120,13 +135,15 @@ class NewsTile extends ConsumerWidget {
               ),
             ],
           ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// The copyright line every headline list ends with.
+/// The note every article list ends with.
 class NewsCredit extends StatelessWidget {
   const NewsCredit({super.key});
 
@@ -134,7 +151,7 @@ class NewsCredit extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Text(
-      AppLocalizations.of(context).newsDisclaimer(NewsSource.publisher),
+      AppLocalizations.of(context).newsDisclaimer,
       style: theme.textTheme.bodySmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),

@@ -8,8 +8,11 @@ import 'package:investor/core/platform/launcher_icon_service.dart';
 import 'package:investor/core/providers/core_providers.dart';
 import 'package:investor/core/result/result.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
+import 'package:investor/features/app_config/domain/entities/play_update.dart';
 import 'package:investor/features/app_config/domain/repositories/app_config_repository.dart';
+import 'package:investor/features/app_config/domain/services/play_update_service.dart';
 import 'package:investor/features/app_config/presentation/providers/app_config_providers.dart';
+import 'package:investor/features/app_config/presentation/providers/play_update_providers.dart';
 import 'package:investor/features/ipo/domain/entities/ipo.dart';
 import 'package:investor/features/ipo/domain/repositories/ipo_repository.dart';
 import 'package:investor/features/ipo/presentation/providers/ipo_providers.dart';
@@ -54,6 +57,57 @@ final class FakeLauncherIconService implements LauncherIconService {
   @override
   Future<bool> apply(String name) async {
     applied.add(name);
+    return true;
+  }
+}
+
+/// Google Play's in-app updates, scripted. Counts every call.
+final class FakePlayUpdateService implements PlayUpdateService {
+  FakePlayUpdateService({
+    this.info = const PlayUpdateInfo(),
+    this.checkError,
+    this.immediateOutcome = PlayUpdateOutcome.success,
+    this.flexibleOutcome = PlayUpdateOutcome.success,
+  });
+
+  PlayUpdateInfo info;
+
+  /// Thrown by [check] when set, as Play does for a sideloaded build.
+  Object? checkError;
+  PlayUpdateOutcome immediateOutcome;
+  PlayUpdateOutcome flexibleOutcome;
+
+  int checks = 0;
+  int immediateCalls = 0;
+  int flexibleCalls = 0;
+  int completeCalls = 0;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<PlayUpdateInfo> check() async {
+    checks++;
+    final error = checkError;
+    if (error != null) throw error;
+    return info;
+  }
+
+  @override
+  Future<PlayUpdateOutcome> performImmediateUpdate() async {
+    immediateCalls++;
+    return immediateOutcome;
+  }
+
+  @override
+  Future<PlayUpdateOutcome> startFlexibleUpdate() async {
+    flexibleCalls++;
+    return flexibleOutcome;
+  }
+
+  @override
+  Future<bool> completeFlexibleUpdate() async {
+    completeCalls++;
     return true;
   }
 }
@@ -113,7 +167,7 @@ final class FakeIpoRepository implements IpoRepository {
       fail ? const Err(_offline) : Ok(snapshots);
 }
 
-/// Headlines from memory.
+/// Articles from memory.
 final class FakeNewsRepository implements NewsRepository {
   FakeNewsRepository({this.articles = const [], this.fail = false});
 
@@ -126,8 +180,6 @@ final class FakeNewsRepository implements NewsRepository {
       : Ok(
           NewsFeed(
             articles: articles,
-            publisher: 'The Economic Times',
-            publisherUrl: 'https://economictimes.indiatimes.com',
             fetchedAt: DateTime.utc(2026, 11, 8, 4),
           ),
         );
@@ -154,6 +206,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
   FakeIpoRepository? ipoRepository,
   FakeNewsRepository? newsRepository,
   Duration splashMinDuration = Duration.zero,
+  PlayUpdateService playUpdateService = const NoopPlayUpdateService(),
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.onboardingSeen: onboardingSeen,
@@ -188,6 +241,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
         launcherIconServiceProvider.overrideWithValue(
           FakeLauncherIconService(),
         ),
+        playUpdateServiceProvider.overrideWithValue(playUpdateService),
       ],
       child: const InvestorApp(),
     ),

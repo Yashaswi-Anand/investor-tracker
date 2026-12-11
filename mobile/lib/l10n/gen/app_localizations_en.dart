@@ -600,20 +600,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newsKicker => 'Updated through the day';
 
   @override
-  String newsLede(String publisher) {
-    return 'Indian IPO headlines from $publisher.';
-  }
+  String get newsLede =>
+      'What is happening in Indian IPOs today, explained simply.';
 
   @override
-  String get newsUnavailable => 'Headlines are unavailable right now.';
+  String get newsUnavailable => 'No news yet. Check back soon.';
 
   @override
-  String newsDisclaimer(String publisher) {
-    return 'Headlines and summaries are reproduced from $publisher and remain their copyright. IPO Investor does not write, edit or endorse them, and nothing here is investment advice.';
-  }
+  String get newsDisclaimer =>
+      'Articles are written by IPO Investor from reported facts and our own IPO data. GMP is an unofficial grey-market indicator. Nothing here is investment advice.';
 
   @override
-  String get newsReadStory => 'Read the story';
+  String get newsReadStory => 'Read more';
 
   @override
   String get newsJustNow => 'Just now';
@@ -804,4 +802,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifYesterday => 'Yesterday';
+
+  @override
+  String get playUpdateReady => 'Update ready';
+
+  @override
+  String get playUpdateRestart => 'Restart';
+
+  @override
+  String get newsArticleDisclaimer =>
+      'GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.';
+
+  @override
+  String get newsViewIpo => 'View IPO details';
+
+  @override
+  String get newsArticleMissing => 'This article isn\'t available right now.';
 }

@@ -37,6 +37,10 @@ abstract final class StorageKeys {
   /// prompt returns only when an even newer version ships.
   static const String softUpdateDismissedFor = 'update.soft.dismissed_for';
 
+  /// The Play versionCode whose in-app (flexible) update was declined, so
+  /// Play's dialog returns only for a newer build.
+  static const String playUpdateDismissedFor = 'update.play.dismissed_for';
+
   /// The launcher icon last applied, so iOS does not show its system alert
   /// for a change that has already happened.
   static const String launcherIconApplied = 'launcher_icon.applied';

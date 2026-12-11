@@ -1139,25 +1139,25 @@ abstract class AppLocalizations {
   /// No description provided for @newsLede.
   ///
   /// In en, this message translates to:
-  /// **'Indian IPO headlines from {publisher}.'**
-  String newsLede(String publisher);
+  /// **'What is happening in Indian IPOs today, explained simply.'**
+  String get newsLede;
 
   /// No description provided for @newsUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Headlines are unavailable right now.'**
+  /// **'No news yet. Check back soon.'**
   String get newsUnavailable;
 
   /// No description provided for @newsDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Headlines and summaries are reproduced from {publisher} and remain their copyright. IPO Investor does not write, edit or endorse them, and nothing here is investment advice.'**
-  String newsDisclaimer(String publisher);
+  /// **'Articles are written by IPO Investor from reported facts and our own IPO data. GMP is an unofficial grey-market indicator. Nothing here is investment advice.'**
+  String get newsDisclaimer;
 
   /// No description provided for @newsReadStory.
   ///
   /// In en, this message translates to:
-  /// **'Read the story'**
+  /// **'Read more'**
   String get newsReadStory;
 
   /// No description provided for @newsJustNow.
@@ -1483,6 +1483,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get notifYesterday;
+
+  /// Snack bar shown when a Google Play update has downloaded in the background.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready'**
+  String get playUpdateReady;
+
+  /// Snack bar action that restarts the app to install the downloaded update.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get playUpdateRestart;
+
+  /// No description provided for @newsArticleDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.'**
+  String get newsArticleDisclaimer;
+
+  /// No description provided for @newsViewIpo.
+  ///
+  /// In en, this message translates to:
+  /// **'View IPO details'**
+  String get newsViewIpo;
+
+  /// No description provided for @newsArticleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This article isn\'t available right now.'**
+  String get newsArticleMissing;
 }
 
 class _AppLocalizationsDelegate

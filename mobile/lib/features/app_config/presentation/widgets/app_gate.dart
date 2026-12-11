@@ -7,6 +7,7 @@ import '../pages/status_pages.dart';
 import '../providers/app_config_providers.dart';
 import 'config_refresher.dart';
 import 'launcher_icon_sync.dart';
+import 'play_update_watcher.dart';
 
 /// Sits above the router and decides whether the app may be used at all.
 ///
@@ -40,10 +41,12 @@ class AppGate extends ConsumerWidget {
     }
 
     return ConfigRefresher(
-      child: LauncherIconSync(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          child: KeyedSubtree(key: ValueKey(body.runtimeType), child: body),
+      child: PlayUpdateWatcher(
+        child: LauncherIconSync(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            child: KeyedSubtree(key: ValueKey(body.runtimeType), child: body),
+          ),
         ),
       ),
     );

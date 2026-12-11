@@ -42,18 +42,10 @@ abstract final class Env {
     defaultValue: 'https://investor.socialriser.com/app-config.json',
   );
 
-  /// IPO headlines as JSON, served by the website from the publisher's
-  /// feed behind a 15-minute cache.
+  /// IPO Investor's own articles as JSON, served by the website.
   static const String newsApiUrl = String.fromEnvironment(
     'NEWS_API_URL',
     defaultValue: 'https://investor.socialriser.com/api/news',
-  );
-
-  /// The publisher's RSS feed, read directly only when the website is down.
-  static const String newsFeedUrl = String.fromEnvironment(
-    'NEWS_FEED_URL',
-    defaultValue:
-        'https://economictimes.indiatimes.com/markets/ipos/fpos/rssfeeds/14655708.cms',
   );
 
   /// How stale the config may get before it is fetched again. Zero means on

@@ -14,31 +14,23 @@ import '../../domain/entities/news_article.dart';
 import '../../domain/repositories/news_repository.dart';
 import '../../domain/usecases/news_matching.dart';
 
-/// Credit shown wherever a headline is.
+/// Byline shown on every article.
 abstract final class NewsSource {
-  static const String publisher = 'The Economic Times';
-  static const String publisherUrl =
-      'https://economictimes.indiatimes.com/markets/ipos/fpos';
+  static const String author = 'IPO Investor Desk';
 }
 
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {
-  // Its own client: no database key may travel to a news server.
+  // Its own client: the database key has no business on this request.
   final dio = buildDio();
   ref.onDispose(dio.close);
   return NewsRepositoryImpl(
-    remote: NewsRemoteDataSource(
-      dio,
-      apiUrl: Env.newsApiUrl,
-      feedUrl: Env.newsFeedUrl,
-    ),
+    remote: NewsRemoteDataSource(dio, apiUrl: Env.newsApiUrl),
     local: NewsLocalDataSource(ref.watch(sharedPreferencesProvider)),
-    publisher: NewsSource.publisher,
-    publisherUrl: NewsSource.publisherUrl,
     clock: ref.watch(clockProvider),
   );
 });
 
-/// The headlines. Like the IPO list, a failed refresh keeps what is on
+/// The articles. Like the IPO list, a failed refresh keeps what is on
 /// screen and only an empty screen shows the error.
 final newsProvider = AsyncNotifierProvider<NewsController, NewsFeed>(
   NewsController.new,
@@ -46,8 +38,7 @@ final newsProvider = AsyncNotifierProvider<NewsController, NewsFeed>(
 );
 
 final class NewsController extends AsyncNotifier<NewsFeed> {
-  /// The website caches the feed for 15 minutes; asking more often than
-  /// that would only return the same answer.
+  /// New articles arrive a few times a day; every 15 minutes is plenty.
   static const Duration autoRefresh = Duration(minutes: 15);
 
   @override
@@ -96,7 +87,7 @@ final class NewsCompanyFilter extends Notifier<String?> {
   void select(String? slug) => state = state == slug ? null : slug;
 }
 
-/// The headlines on screen, after the company filter.
+/// The articles on screen, after the company filter.
 final visibleNewsProvider = Provider<List<NewsArticle>>((ref) {
   final articles = ref.watch(newsProvider).value?.articles ?? const [];
   final slug = ref.watch(newsCompanyFilterProvider);
@@ -108,4 +99,10 @@ final visibleNewsProvider = Provider<List<NewsArticle>>((ref) {
   // The chosen company dropped out of the news since: show everything
   // rather than an empty list with a filter nobody can see.
   return company?.articles ?? articles;
+});
+
+/// One article by its slug, from the loaded feed, or null.
+final newsArticleProvider = Provider.family<NewsArticle?, String>((ref, slug) {
+  final articles = ref.watch(newsProvider).value?.articles ?? const [];
+  return articles.where((article) => article.slug == slug).firstOrNull;
 });

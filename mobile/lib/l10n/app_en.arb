@@ -314,24 +314,10 @@
   "navNews": "News",
   "newsTitle": "IPO news",
   "newsKicker": "Updated through the day",
-  "newsLede": "Indian IPO headlines from {publisher}.",
-  "@newsLede": {
-    "placeholders": {
-      "publisher": {
-        "type": "String"
-      }
-    }
-  },
-  "newsUnavailable": "Headlines are unavailable right now.",
-  "newsDisclaimer": "Headlines and summaries are reproduced from {publisher} and remain their copyright. IPO Investor does not write, edit or endorse them, and nothing here is investment advice.",
-  "@newsDisclaimer": {
-    "placeholders": {
-      "publisher": {
-        "type": "String"
-      }
-    }
-  },
-  "newsReadStory": "Read the story",
+  "newsLede": "What is happening in Indian IPOs today, explained simply.",
+  "newsUnavailable": "No news yet. Check back soon.",
+  "newsDisclaimer": "Articles are written by IPO Investor from reported facts and our own IPO data. GMP is an unofficial grey-market indicator. Nothing here is investment advice.",
+  "newsReadStory": "Read more",
   "newsJustNow": "Just now",
   "newsMinutesAgo": "{count} min ago",
   "@newsMinutesAgo": {
@@ -413,5 +399,16 @@
   "settingsVersion": "App version",
   "splashTagline": "IPO dates, GMP and allotment in one place",
   "notifToday": "Today",
-  "notifYesterday": "Yesterday"
+  "notifYesterday": "Yesterday",
+  "playUpdateReady": "Update ready",
+  "@playUpdateReady": {
+    "description": "Snack bar shown when a Google Play update has downloaded in the background."
+  },
+  "playUpdateRestart": "Restart",
+  "@playUpdateRestart": {
+    "description": "Snack bar action that restarts the app to install the downloaded update."
+  },
+  "newsArticleDisclaimer": "GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.",
+  "newsViewIpo": "View IPO details",
+  "newsArticleMissing": "This article isn't available right now."
 }

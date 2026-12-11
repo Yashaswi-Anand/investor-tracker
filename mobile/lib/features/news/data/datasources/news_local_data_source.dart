@@ -6,7 +6,7 @@ import '../../../../core/constants/storage_keys.dart';
 import '../../domain/entities/news_article.dart';
 import 'news_parsers.dart';
 
-/// The last headlines fetched, for reading offline.
+/// The last articles fetched, whole, for reading offline.
 class NewsLocalDataSource {
   const NewsLocalDataSource(this._prefs);
 
@@ -34,9 +34,14 @@ class NewsLocalDataSource {
       'articles': [
         for (final article in articles)
           {
+            'slug': article.slug,
             'title': article.title,
-            'link': article.link,
+            'url': article.link,
             'summary': article.summary,
+            'body': article.body,
+            'image': article.image,
+            'company': article.company,
+            'ipoSlug': article.ipoSlug,
             'published': article.published?.toIso8601String(),
           },
       ],
