@@ -153,3 +153,38 @@ def test_build_rows_publishes_rejects_and_retries():
     # Nothing from the source is stored.
     for value in row.values():
         assert "example.com" not in str(value)
+
+
+class _Resp:
+    def __init__(self, status, body=None):
+        self.status_code = status
+        self._body = body or {}
+        self.text = ""
+
+    def json(self):
+        return self._body
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+
+def test_call_model_retries_when_google_is_busy(monkeypatch):
+    import json as _json
+
+    answer = {"candidates": [{"content": {"parts": [{"text": _json.dumps([GOOD])}]}}]}
+    replies = [_Resp(503), _Resp(503), _Resp(200, answer)]
+    calls = []
+    monkeypatch.setattr(nw.time, "sleep", lambda s: None)
+    monkeypatch.setattr(nw.requests, "post", lambda *a, **k: calls.append(1) or replies.pop(0))
+    assert nw.call_model([{"id": 1}]) == [GOOD]
+    assert len(calls) == 3
+
+
+def test_call_model_gives_up_after_three_tries(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(nw.time, "sleep", lambda s: None)
+    monkeypatch.setattr(nw.requests, "post", lambda *a, **k: _Resp(503))
+    with pytest.raises(RuntimeError):
+        nw.call_model([{"id": 1}])

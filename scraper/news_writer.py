@@ -276,6 +276,10 @@ class QuotaExhausted(Exception):
     """The free-tier quota (or rate limit) said no. Try again next run."""
 
 
+RETRY_STATUSES = {500, 502, 503, 504}
+RETRY_WAIT_SECONDS = 20
+
+
 def call_model(stories):
     """[{id, headline, summary, our_data}] -> [{id, title, summary, paragraphs, tags}]"""
     payload = {
@@ -292,12 +296,20 @@ def call_model(stories):
             "responseSchema": RESPONSE_SCHEMA,
         },
     }
-    response = requests.post(
-        config.GEMINI_URL.format(model=config.GEMINI_MODEL),
-        headers={"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"},
-        json=payload,
-        timeout=120,
-    )
+    # 500/502/503/504 from Google mean the model is briefly overloaded, not
+    # that anything is wrong here: wait and ask again, three tries in all.
+    # Anything else (and 429, the daily quota) is final for this run.
+    for attempt in range(3):
+        response = requests.post(
+            config.GEMINI_URL.format(model=config.GEMINI_MODEL),
+            headers={"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"},
+            json=payload,
+            timeout=120,
+        )
+        if response.status_code not in RETRY_STATUSES or attempt == 2:
+            break
+        print(f"news: model busy (HTTP {response.status_code}), retrying")
+        time.sleep(RETRY_WAIT_SECONDS * (attempt + 1))
     if response.status_code == 429:
         raise QuotaExhausted(response.text[:300])
     response.raise_for_status()
