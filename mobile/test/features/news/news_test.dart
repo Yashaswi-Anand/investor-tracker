@@ -37,9 +37,12 @@ void main() {
             'body': ['First paragraph.', '', 'Second paragraph.', 7],
             'company': 'Alpha Tech Limited',
             'ipoSlug': 'alpha-tech',
-            'url': 'https://investor.socialriser.com/news/alpha-tech-ipo-opens-abc123',
-            'link': 'https://investor.socialriser.com/news/alpha-tech-ipo-opens-abc123',
-            'image': 'https://investor.socialriser.com/news/alpha-tech-ipo-opens-abc123/opengraph-image',
+            'url':
+                'https://investor.socialriser.com/news/alpha-tech-ipo-opens-abc123',
+            'link':
+                'https://investor.socialriser.com/news/alpha-tech-ipo-opens-abc123',
+            'image':
+                'https://investor.socialriser.com/news/alpha-tech-ipo-opens-abc123/opengraph-image',
             'published': '2026-11-07T03:30:00.000Z',
           },
         ],

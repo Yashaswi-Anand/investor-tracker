@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
 import '../providers/ipo_providers.dart';
@@ -195,7 +196,8 @@ class _SortSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final current = ref.watch(ipoFilterProvider.select((f) => f.sort));
+    final current = ref.watch(appliedIpoFilterProvider.select((f) => f.sort));
+    final hideGmp = ref.watch(hideGmpIpoListProvider);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.86,
@@ -216,16 +218,17 @@ class _SortSheet extends ConsumerWidget {
               ),
               children: [
                 for (final sort in IpoSort.values)
-                  _OptionTile(
-                    key: ValueKey('sort-${sort.name}'),
-                    label: sortLabel(l10n, sort),
-                    selected: sort == current,
-                    multi: false,
-                    onTap: () {
-                      ref.read(ipoFilterProvider.notifier).setSort(sort);
-                      Navigator.of(context).pop();
-                    },
-                  ),
+                  if (!(hideGmp && sort.usesGmp))
+                    _OptionTile(
+                      key: ValueKey('sort-${sort.name}'),
+                      label: sortLabel(l10n, sort),
+                      selected: sort == current,
+                      multi: false,
+                      onTap: () {
+                        ref.read(ipoFilterProvider.notifier).setSort(sort);
+                        Navigator.of(context).pop();
+                      },
+                    ),
               ],
             ),
           ),

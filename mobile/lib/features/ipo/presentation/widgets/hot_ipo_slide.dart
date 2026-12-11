@@ -18,8 +18,14 @@ const _sky = Color(0xFF52B2D5);
 const _mint = Color(0xFF5EE6A8);
 const _amber = Color(0xFFFFC56B);
 
-/// One high-GMP issue as a carousel slide for Home.
-CarouselSlide hotIpoSlide(BuildContext context, Ipo ipo, CalendarDate today) {
+/// One high-GMP issue as a carousel slide for Home — or, while the site
+/// owner has GMP hidden ([hideGmp]), one highly subscribed issue.
+CarouselSlide hotIpoSlide(
+  BuildContext context,
+  Ipo ipo,
+  CalendarDate today, {
+  bool hideGmp = false,
+}) {
   final l10n = AppLocalizations.of(context);
   final countdown = timelineLabel(l10n, ipo, today)?.text;
   final percent = ipo.gmpPercent;
@@ -28,20 +34,31 @@ CarouselSlide hotIpoSlide(BuildContext context, Ipo ipo, CalendarDate today) {
     title: [
       ipo.displayName,
       statusLabel(l10n, ipo.status),
-      '${l10n.labelGmp} ${Fmt.inr(ipo.gmp)}'
-          '${percent == null ? '' : ' (${Fmt.percent(percent)})'}',
+      if (hideGmp)
+        '${l10n.labelSubscription} ${Fmt.times(ipo.subscriptionTotal)}'
+      else
+        '${l10n.labelGmp} ${Fmt.inr(ipo.gmp)}'
+            '${percent == null ? '' : ' (${Fmt.percent(percent)})'}',
       ?countdown,
     ].join(', '),
     onTap: () => context.push(RoutePaths.ipoDetail(ipo.slug)),
-    child: HotIpoCard(ipo: ipo, countdown: countdown),
+    child: HotIpoCard(ipo: ipo, countdown: countdown, hideGmp: hideGmp),
   );
 }
 
 class HotIpoCard extends StatelessWidget {
-  const HotIpoCard({required this.ipo, this.countdown, super.key});
+  const HotIpoCard({
+    required this.ipo,
+    this.countdown,
+    this.hideGmp = false,
+    super.key,
+  });
 
   final Ipo ipo;
   final String? countdown;
+
+  /// Rated by subscription instead of GMP, and showing that figure.
+  final bool hideGmp;
 
   @override
   Widget build(BuildContext context) {
@@ -86,8 +103,10 @@ class HotIpoCard extends StatelessWidget {
                   Row(
                     children: [
                       _Tag(
-                        icon: Icons.local_fire_department_rounded,
-                        label: l10n.hotGmp,
+                        icon: hideGmp
+                            ? Icons.star_rounded
+                            : Icons.local_fire_department_rounded,
+                        label: hideGmp ? l10n.hotRated : l10n.hotGmp,
                         color: _amber,
                       ),
                       const Spacer(),
@@ -147,60 +166,80 @@ class HotIpoCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _Caption(l10n.labelGmp),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                Fmt.inr(ipo.gmp),
-                                style: text.headlineSmall?.copyWith(
-                                  color: _mint,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.1,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
+                      if (hideGmp)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _Caption(l10n.labelSubscription),
+                            Text(
+                              Fmt.times(ipo.subscriptionTotal),
+                              style: text.headlineSmall?.copyWith(
+                                color: _mint,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                              if (percent != null) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: _mint.withValues(alpha: 0.18),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.trending_up_rounded,
-                                        size: 14,
-                                        color: _mint,
-                                      ),
-                                      const SizedBox(width: 3),
-                                      Text(
-                                        Fmt.percent(percent),
-                                        style: text.labelMedium?.copyWith(
-                                          color: _mint,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
+                            ),
+                          ],
+                        )
+                      else
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _Caption(l10n.labelGmp),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  Fmt.inr(ipo.gmp),
+                                  style: text.headlineSmall?.copyWith(
+                                    color: _mint,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.1,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
+                                if (percent != null) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _mint.withValues(alpha: 0.18),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.trending_up_rounded,
+                                          size: 14,
+                                          color: _mint,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          Fmt.percent(percent),
+                                          style: text.labelMedium?.copyWith(
+                                            color: _mint,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
                       const Spacer(),
                       if (ipo.minInvestment != null)
                         Column(

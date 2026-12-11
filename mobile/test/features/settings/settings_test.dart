@@ -20,6 +20,30 @@ ThemeMode _appThemeMode(WidgetTester tester) =>
     tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
 
 void main() {
+  testWidgets('privacy & data offers the privacy policy and terms', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 5000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpInvestorApp(tester, config: const AppConfig());
+    await _openSettings(tester);
+
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('Terms & conditions'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('settings-privacy-policy')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('settings-terms')), findsOneWidget);
+    // Above the way in to deleting data, in the same card.
+    double top(Key key) => tester.getTopLeft(find.byKey(key)).dy;
+    expect(
+      top(const ValueKey('settings-terms')),
+      lessThan(top(const ValueKey('settings-delete-data'))),
+    );
+  });
+
   testWidgets('settings show sections, theme choice and the version', (
     tester,
   ) async {
@@ -89,6 +113,7 @@ void main() {
   testWidgets('the splash shows the brand for its minimum time', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await pumpInvestorApp(
       tester,
       config: const AppConfig(),
@@ -96,14 +121,21 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(SplashView), findsOneWidget);
+    // What the app does, as chips; allotment is not offered yet.
+    expect(find.text('IPO dates'), findsOneWidget);
+    expect(find.text('Live GMP'), findsOneWidget);
+    expect(find.text('Subscription'), findsOneWidget);
+    expect(find.textContaining('allotment'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1000));
+    // Once faded in, a screen reader hears the tagline, not three chips.
     expect(
-      find.text('IPO dates, GMP and allotment in one place'),
+      find.bySemanticsLabel(RegExp('IPO dates, GMP and subscription')),
       findsOneWidget,
     );
-    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(SplashView), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400)); // the cross-fade
     expect(find.byType(SplashView), findsNothing);
+    semantics.dispose();
   });
 }

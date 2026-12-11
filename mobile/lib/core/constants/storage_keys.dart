@@ -41,6 +41,11 @@ abstract final class StorageKeys {
   /// Play's dialog returns only for a newer build.
   static const String playUpdateDismissedFor = 'update.play.dismissed_for';
 
+  /// The site owner's "Replace GMP with subscription" switches, page by
+  /// page, as Firestore last said them (JSON), so the app opens without
+  /// flashing GMP.
+  static const String gmpVisibility = 'display.gmp_visibility';
+
   /// The launcher icon last applied, so iOS does not show its system alert
   /// for a change that has already happened.
   static const String launcherIconApplied = 'launcher_icon.applied';

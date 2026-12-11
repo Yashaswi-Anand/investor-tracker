@@ -79,7 +79,10 @@ void main() {
     expect(find.byType(NewsTile), findsNWidgets(3));
     expect(find.text('Alpha Tech Limited · 2 hours ago'), findsOneWidget);
     expect(find.text('IPO Investor Desk · 5 hours ago'), findsOneWidget);
-    expect(find.textContaining('written by IPO Investor'), findsOneWidget);
+    // The tagline, lede and credit note are gone from this page.
+    expect(find.text('Updated through the day'), findsNothing);
+    expect(find.textContaining('What is happening'), findsNothing);
+    expect(find.textContaining('written by IPO Investor'), findsNothing);
     expect(find.textContaining('Economic Times'), findsNothing);
   });
 
@@ -101,7 +104,10 @@ void main() {
   ) async {
     await pump(tester);
     await go(tester, '/news/no-such-article');
-    expect(find.text("This article isn't available right now."), findsOneWidget);
+    expect(
+      find.text("This article isn't available right now."),
+      findsOneWidget,
+    );
     expect(find.text('Open in browser'), findsOneWidget);
   });
 
@@ -110,7 +116,7 @@ void main() {
     await go(tester, '/news');
     // Alpha Tech and Beta Foods are live and in the news; Sebi's story is
     // about no company.
-    await tester.tap(find.text('Alpha Tech 1'));
+    await tester.tap(find.text('Alpha Tech'));
     await tester.pumpAndSettle();
     expect(find.byType(NewsTile), findsOneWidget);
     expect(find.textContaining('Alpha Tech IPO subscribed'), findsOneWidget);
@@ -118,6 +124,25 @@ void main() {
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
     expect(find.byType(NewsTile), findsNWidgets(3));
+  });
+
+  testWidgets('company chips get arrows only when they overflow', (
+    tester,
+  ) async {
+    await pump(tester);
+    await go(tester, '/news');
+    // Wide screen: every chip fits, so no arrows.
+    expect(find.byTooltip('Next page'), findsNothing);
+    expect(find.byTooltip('Previous page'), findsNothing);
+
+    // A narrow phone: more chips to the right, and the arrow slides there.
+    tester.view.physicalSize = const Size(840, 6000);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Next page'), findsOneWidget);
+    expect(find.byTooltip('Previous page'), findsNothing);
+    await tester.tap(find.byTooltip('Next page'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Previous page'), findsOneWidget);
   });
 
   testWidgets('home shows the latest headlines', (tester) async {

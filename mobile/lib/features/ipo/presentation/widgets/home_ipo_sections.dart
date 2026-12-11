@@ -11,13 +11,15 @@ import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
 import '../providers/ipo_providers.dart';
 import 'ipo_card.dart';
 import 'ipo_ui.dart';
 
 /// Open now, upcoming, and the best GMP per board: the three things people
-/// open the app to check.
+/// open the app to check. While the site owner has GMP hidden, the most
+/// subscribed issue per board takes the GMP card's place.
 class MarketSummarySection extends ConsumerWidget {
   const MarketSummarySection({super.key});
 
@@ -30,6 +32,7 @@ class MarketSummarySection extends ConsumerWidget {
       return loading ? const MarketSummarySkeleton() : const SizedBox.shrink();
     }
     final summary = ref.watch(marketSummaryProvider);
+    final hideGmp = ref.watch(hideGmpHomeProvider);
 
     void openList(IpoStatus status) {
       ref.read(ipoFilterProvider.notifier)
@@ -38,7 +41,8 @@ class MarketSummarySection extends ConsumerWidget {
       context.go(RoutePaths.ipos);
     }
 
-    final tops = [?summary.topMainboard, ?summary.topSme];
+    // Highest first, so the 1 badge goes to the bigger figure.
+    final tops = hideGmp ? summary.subscriptionLeaders : summary.gmpLeaders;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -89,13 +93,15 @@ class MarketSummarySection extends ConsumerWidget {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.local_fire_department_rounded,
+                          hideGmp
+                              ? Icons.groups_rounded
+                              : Icons.local_fire_department_rounded,
                           size: 20,
                           color: MarketColors.of(context).warn,
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          l10n.homeTopGmp,
+                          hideGmp ? l10n.homeTopSubscribed : l10n.homeTopGmp,
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
@@ -115,7 +121,9 @@ class MarketSummarySection extends ConsumerWidget {
                         '${boardLabel(l10n, ipo.board)} · '
                         '${statusLabel(l10n, ipo.status)}',
                       ),
-                      trailing: GmpValue(ipo: ipo),
+                      trailing: hideGmp
+                          ? SubscriptionValue(ipo: ipo)
+                          : GmpValue(ipo: ipo),
                       onTap: () => context.push(RoutePaths.ipoDetail(ipo.slug)),
                     ),
                   const SizedBox(height: 4),
@@ -220,7 +228,8 @@ class _CountTile extends StatelessWidget {
   }
 }
 
-/// The two count tiles and the top-GMP card, while the list loads.
+/// The two count tiles and the top-GMP (or top-subscribed) card, while the
+/// list loads. Both cards have the same shape, so one skeleton serves.
 class MarketSummarySkeleton extends StatelessWidget {
   const MarketSummarySkeleton({super.key});
 
@@ -305,7 +314,7 @@ class _RankRowBones extends StatelessWidget {
   );
 }
 
-/// 1, 2 in a small gradient coin, for the top-GMP list.
+/// 1, 2 in a small gradient coin, for the top-GMP or top-subscribed list.
 class _RankBadge extends StatelessWidget {
   const _RankBadge({required this.rank});
 
@@ -336,7 +345,7 @@ class _RankBadge extends StatelessWidget {
 
 /// The first few live and upcoming issues, with a way to the full list.
 class LiveIposSection extends ConsumerWidget {
-  const LiveIposSection({super.key, this.limit = 5});
+  const LiveIposSection({super.key, this.limit = 10});
 
   final int limit;
 
@@ -392,6 +401,7 @@ class LiveIposSection extends ConsumerWidget {
     // allotments and listings, which is what people check next.
     final ipos = ref.watch(sortedIposProvider).take(limit).toList();
     if (ipos.isEmpty) return const SizedBox.shrink();
+    final hideGmp = ref.watch(hideGmpHomeProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -423,7 +433,7 @@ class LiveIposSection extends ConsumerWidget {
           for (final (index, ipo) in ipos.indexed) ...[
             EntranceFade(
               index: index,
-              child: IpoCard(ipo: ipo),
+              child: IpoCard(ipo: ipo, hideGmp: hideGmp),
             ),
             const SizedBox(height: 12),
           ],

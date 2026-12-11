@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/env.dart';
 import '../../../core/providers/core_providers.dart';
+import '../../../core/router/deep_link_handler.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/message_view.dart';
@@ -320,8 +321,9 @@ class _MiniScreen extends StatelessWidget {
   }
 }
 
-/// The way in to deleting what we hold, which Google Play requires to be
-/// reachable from inside the app.
+/// The privacy policy and terms (the website's pages, in an in-app
+/// browser tab), and the way in to deleting what we hold, which Google
+/// Play requires to be reachable from inside the app.
 class _PrivacyCard extends StatelessWidget {
   const _PrivacyCard();
 
@@ -329,21 +331,59 @@ class _PrivacyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    Widget link(
+      String key,
+      IconData icon,
+      String title,
+      String subtitle,
+      String path,
+    ) => ListTile(
+      key: ValueKey(key),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Icon(icon, color: scheme.primary),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.open_in_new_rounded, size: 20),
+      onTap: () => DeepLinkHandler.open(context, path),
+    );
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        key: const ValueKey('settings-delete-data'),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Icon(Icons.delete_outline_rounded, color: scheme.error),
-        title: Text(
-          l10n.deleteDataTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(l10n.deleteDataSubtitle),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const DeleteDataPage())),
+      child: Column(
+        children: [
+          link(
+            'settings-privacy-policy',
+            Icons.privacy_tip_outlined,
+            l10n.settingsPrivacyPolicy,
+            l10n.settingsPrivacyPolicySubtitle,
+            '/privacy',
+          ),
+          const Divider(height: 1, indent: 16, endIndent: 16),
+          link(
+            'settings-terms',
+            Icons.gavel_rounded,
+            l10n.settingsTerms,
+            l10n.settingsTermsSubtitle,
+            '/terms',
+          ),
+          const Divider(height: 1, indent: 16, endIndent: 16),
+          ListTile(
+            key: const ValueKey('settings-delete-data'),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 4,
+            ),
+            leading: Icon(Icons.delete_outline_rounded, color: scheme.error),
+            title: Text(
+              l10n.deleteDataTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(l10n.deleteDataSubtitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DeleteDataPage()),
+            ),
+          ),
+        ],
       ),
     );
   }

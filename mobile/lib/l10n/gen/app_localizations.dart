@@ -464,6 +464,12 @@ abstract class AppLocalizations {
   /// **'High GMP'**
   String get hotGmp;
 
+  /// No description provided for @hotRated.
+  ///
+  /// In en, this message translates to:
+  /// **'High Rated'**
+  String get hotRated;
+
   /// No description provided for @settingsPrivacy.
   ///
   /// In en, this message translates to:
@@ -481,6 +487,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove what we hold about you'**
   String get deleteDataSubtitle;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsPrivacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How we handle your data'**
+  String get settingsPrivacyPolicySubtitle;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & conditions'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsTermsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules for using IPO Investor'**
+  String get settingsTermsSubtitle;
 
   /// No description provided for @deleteDataIntro.
   ///
@@ -739,6 +769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GMP'**
   String get labelGmp;
+
+  /// No description provided for @labelSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get labelSubscription;
 
   /// No description provided for @labelPriceBand.
   ///
@@ -1099,6 +1135,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top GMP'**
   String get homeTopGmp;
+
+  /// No description provided for @homeTopSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Top subscribed'**
+  String get homeTopSubscribed;
 
   /// No description provided for @homeLiveTitle.
   ///
@@ -1469,8 +1511,26 @@ abstract class AppLocalizations {
   /// No description provided for @splashTagline.
   ///
   /// In en, this message translates to:
-  /// **'IPO dates, GMP and allotment in one place'**
+  /// **'IPO dates, GMP and subscription in one place'**
   String get splashTagline;
+
+  /// No description provided for @splashChipDates.
+  ///
+  /// In en, this message translates to:
+  /// **'IPO dates'**
+  String get splashChipDates;
+
+  /// No description provided for @splashChipGmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Live GMP'**
+  String get splashChipGmp;
+
+  /// No description provided for @splashChipSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get splashChipSubscription;
 
   /// No description provided for @notifToday.
   ///

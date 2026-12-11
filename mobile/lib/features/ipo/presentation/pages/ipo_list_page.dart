@@ -10,6 +10,7 @@ import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
 import '../providers/ipo_providers.dart';
@@ -147,7 +148,9 @@ class _ListBodyState extends ConsumerState<_ListBody> {
     ref.listen(ipoFilterProvider, _filterChanged);
     final l10n = AppLocalizations.of(context);
     final filtered = ref.watch(filteredIposProvider);
-    final filter = ref.watch(ipoFilterProvider);
+    final hideGmp = ref.watch(hideGmpIpoListProvider);
+    // As applied: a GMP sort hidden by the site owner shows as the live one.
+    final filter = ref.watch(appliedIpoFilterProvider);
     final controller = ref.read(ipoFilterProvider.notifier);
 
     return CustomScrollView(
@@ -248,7 +251,7 @@ class _ListBodyState extends ConsumerState<_ListBody> {
                   // Keyed by IPO, so a new filter replays the entrance.
                   key: ValueKey(filtered.ipos[index].slug),
                   index: index,
-                  child: IpoCard(ipo: filtered.ipos[index]),
+                  child: IpoCard(ipo: filtered.ipos[index], hideGmp: hideGmp),
                 ),
               ),
             ),

@@ -12,13 +12,16 @@ import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../../news/presentation/widgets/news_sections.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/gmp_series.dart';
 import '../providers/ipo_providers.dart';
 import '../widgets/ipo_charts.dart';
+import '../widgets/ipo_detail_hero.dart';
 import '../widgets/ipo_ui.dart';
 
 /// Everything about one IPO.
@@ -35,12 +38,13 @@ class IpoDetailPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(ipoDetailProvider(slug));
     final ipo = detail.value ?? ref.watch(ipoPreviewProvider(slug));
+    // The site owner's switch: no GMP figure, history or share line.
+    final hideGmp = ref.watch(hideGmpIpoDetailProvider);
 
     Future<void> reload() async {
-      ref
-        ..invalidate(ipoDetailProvider(slug))
-        ..invalidate(gmpHistoryProvider(slug))
-        ..invalidate(subscriptionHistoryProvider(slug));
+      ref.invalidate(ipoDetailProvider(slug));
+      if (!hideGmp) ref.invalidate(gmpHistoryProvider(slug));
+      ref.invalidate(subscriptionHistoryProvider(slug));
       try {
         await ref.read(ipoDetailProvider(slug).future);
       } on Object {
@@ -85,10 +89,16 @@ class IpoDetailPage extends ConsumerWidget {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.actionShare,
-            icon: const Icon(Icons.ios_share_rounded),
-            onPressed: () => unawaited(_share(context, ipo)),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Pressable(
+              child: IconButton.filledTonal(
+                tooltip: l10n.actionShare,
+                icon: const Icon(Icons.share_rounded, size: 20),
+                onPressed: () =>
+                    unawaited(_share(context, ipo, hideGmp: hideGmp)),
+              ),
+            ),
           ),
         ],
       ),
@@ -107,15 +117,23 @@ class IpoDetailPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  EntranceFade(
+                    offset: 16,
+                    child: IpoDetailHero(ipo: ipo, hideGmp: hideGmp),
+                  ),
+                  const SizedBox(height: 12),
                   _Header(ipo: ipo),
-                  const SizedBox(height: 16),
-                  _IssueDetails(ipo: ipo),
                   const SizedBox(height: 12),
-                  _Timetable(ipo: ipo),
+                  EntranceFade(index: 3, child: _Timetable(ipo: ipo)),
                   const SizedBox(height: 12),
-                  _GmpHistory(ipo: ipo),
+                  EntranceFade(index: 4, child: _IssueDetails(ipo: ipo)),
                   const SizedBox(height: 12),
-                  _Subscription(ipo: ipo),
+                  // Not built while hidden, so its history is not fetched.
+                  if (!hideGmp) ...[
+                    EntranceFade(index: 5, child: _GmpHistory(ipo: ipo)),
+                    const SizedBox(height: 12),
+                  ],
+                  EntranceFade(index: 6, child: _Subscription(ipo: ipo)),
                   if (ipo.details.financials case final financials?) ...[
                     const SizedBox(height: 12),
                     SectionCard(
@@ -159,11 +177,16 @@ class IpoDetailPage extends ConsumerWidget {
   }
 
   /// A summary, not a bare link: a URL alone in a group chat tells nobody
-  /// whether it is worth opening. Lines with no figure are left out.
-  static Future<void> _share(BuildContext context, Ipo ipo) async {
+  /// whether it is worth opening. Lines with no figure are left out, and
+  /// the GMP line while the site owner has GMP hidden.
+  static Future<void> _share(
+    BuildContext context,
+    Ipo ipo, {
+    required bool hideGmp,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final lines = <String>['${ipo.name} IPO'];
-    if (ipo.gmp != null) {
+    if (!hideGmp && ipo.gmp != null) {
       final est = ipo.estimatedListing == null
           ? ''
           : ' → ${Fmt.inr(ipo.estimatedListing)}';
@@ -189,134 +212,178 @@ class IpoDetailPage extends ConsumerWidget {
   }
 }
 
-class _Header extends ConsumerWidget {
+/// The facts under the hero as one panel, then the allotment action.
+class _Header extends StatelessWidget {
   const _Header({required this.ipo});
 
   final Ipo ipo;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final today = ref.watch(istTodayProvider);
-    final countdown = timelineLabel(l10n, ipo, today);
     final allotmentOut =
         ipo.status == IpoStatus.allotment ||
         ipo.status == IpoStatus.listed ||
         ipo.status == IpoStatus.closed;
 
-    final stats = <Widget>[
-      StatTile(
-        label: l10n.labelGmp,
-        note: ipo.gmpUpdatedAt == null
-            ? null
-            : l10n.gmpUpdated(Fmt.stamp(ipo.gmpUpdatedAt, locale: locale)),
-        child: GmpValue(ipo: ipo),
-      ),
-      StatTile(label: l10n.labelPriceBand, child: Text(priceBand(ipo))),
-      StatTile(label: l10n.labelIssueSize, child: Text(issueSize(ipo))),
-      StatTile(label: l10n.labelLotSize, child: Text(Fmt.number(ipo.lotSize))),
-      StatTile(
-        label: l10n.labelMinInvestment,
+    final stats = <_Fact>[
+      _Fact(Icons.sell_rounded, l10n.labelPriceBand, priceBand(ipo)),
+      _Fact(Icons.account_balance_rounded, l10n.labelIssueSize, issueSize(ipo)),
+      _Fact(Icons.layers_rounded, l10n.labelLotSize, Fmt.number(ipo.lotSize)),
+      _Fact(
+        Icons.account_balance_wallet_rounded,
+        l10n.labelMinInvestment,
+        Fmt.inr(ipo.minInvestment),
         note: minLotsNote(l10n, ipo),
-        child: Text(Fmt.inr(ipo.minInvestment)),
       ),
-      if (ipo.listingPrice != null)
-        StatTile(
-          label: l10n.labelListedAt,
-          note: ipo.listingGainPct == null
-              ? null
-              : Fmt.percent(ipo.listingGainPct),
-          child: Text(Fmt.inr(ipo.listingPrice)),
-        )
-      else
-        StatTile(
-          label: l10n.labelEstListing,
-          child: Text(Fmt.inr(ipo.estimatedListing)),
-        ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            StatusPill(status: ipo.status),
-            BoardPill(board: ipo.board),
-            if (ipo.symbol != null) Pill(label: ipo.symbol!),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Semantics(
-          header: true,
-          child: Text(
-            '${ipo.name} IPO',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          [
-            '${Fmt.date(ipo.openDate, locale: locale, year: true)} – '
-                '${Fmt.date(ipo.closeDate, locale: locale, year: true)}',
-            ?countdown?.text,
-          ].join(' · '),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 520 ? 3 : 2;
-                final width =
-                    (constraints.maxWidth - 16 * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: 16,
-                  runSpacing: 18,
-                  children: [
-                    for (final stat in stats)
-                      SizedBox(width: width, child: stat),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-        if (allotmentOut || ipo.registrarUrl != null) ...[
+        EntranceFade(index: 1, offset: 18, child: _FactPanel(facts: stats)),
+        // The registrar link was removed at the owner's request; allotment
+        // is checked from our own page.
+        if (allotmentOut) ...[
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (allotmentOut)
-                FilledButton.icon(
-                  icon: const Icon(Icons.verified_rounded),
-                  label: Text(l10n.actionCheckAllotment),
-                  onPressed: () =>
-                      unawaited(DeepLinkHandler.open(context, '/allotment')),
-                ),
-              if (ipo.registrarUrl != null)
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.open_in_new_rounded),
-                  label: Text(l10n.actionRegistrar),
-                  onPressed: () => unawaited(
-                    DeepLinkHandler.open(context, ipo.registrarUrl),
-                  ),
-                ),
-            ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.verified_rounded),
+              label: Text(l10n.actionCheckAllotment),
+              onPressed: () =>
+                  unawaited(DeepLinkHandler.open(context, '/allotment')),
+            ),
           ),
         ],
       ],
+    );
+  }
+}
+
+/// One headline fact: what it is, and its figure.
+class _Fact {
+  const _Fact(this.icon, this.label, this.value, {this.note});
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? note;
+}
+
+/// The four facts under the hero as one panel: a two-by-two grid split by
+/// hairlines (four in a row on a wide screen), each label led by a small
+/// tinted icon.
+class _FactPanel extends StatelessWidget {
+  const _FactPanel({required this.facts});
+
+  final List<_Fact> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final line = BorderSide(
+      color: scheme.outlineVariant.withValues(alpha: 0.7),
+    );
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 520 ? 4 : 2;
+          final rows = (facts.length / columns).ceil();
+          return Column(
+            children: [
+              for (var r = 0; r < rows; r++)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var c = 0; c < columns; c++)
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(
+                                left: c == 0 ? BorderSide.none : line,
+                                top: r == 0 ? BorderSide.none : line,
+                              ),
+                            ),
+                            child: r * columns + c < facts.length
+                                ? _FactCell(fact: facts[r * columns + c])
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FactCell extends StatelessWidget {
+  const _FactCell({required this.fact});
+
+  final _Fact fact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Icon(fact.icon, size: 14, color: scheme.primary),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    fact.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              fact.value,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (fact.note != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                fact.note!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -409,6 +476,9 @@ class _Timetable extends ConsumerWidget {
       (l10n.stepDemat, ipo.dematDate),
       (l10n.stepListing, ipo.listingDate),
     ].where((step) => step.$2 != null).toList();
+    // The step the issue is at: today's, else the next one coming.
+    final current = steps.indexWhere((step) => !step.$2!.isBefore(today));
+    final moving = Motion.ambient(context, ref);
 
     return SectionCard(
       title: l10n.sectionTimetable,
@@ -422,6 +492,8 @@ class _Timetable extends ConsumerWidget {
                     date: Fmt.date(date, locale: locale, year: true),
                     done: !date!.isAfter(today),
                     isToday: date == today,
+                    current: index == current,
+                    moving: moving,
                     last: index == steps.length - 1,
                     theme: theme,
                   ),
@@ -437,6 +509,8 @@ class _Step extends StatelessWidget {
     required this.date,
     required this.done,
     required this.isToday,
+    required this.current,
+    required this.moving,
     required this.last,
     required this.theme,
   });
@@ -445,6 +519,10 @@ class _Step extends StatelessWidget {
   final String date;
   final bool done;
   final bool isToday;
+
+  /// Where the issue is now: a live dot instead of a tick or ring.
+  final bool current;
+  final bool moving;
   final bool last;
   final ThemeData theme;
 
@@ -462,11 +540,14 @@ class _Step extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  Icon(
-                    done ? Icons.check_circle_rounded : Icons.circle_outlined,
-                    size: 16,
-                    color: dot,
-                  ),
+                  if (current)
+                    PulseDot(color: scheme.primary, moving: moving, size: 16)
+                  else
+                    Icon(
+                      done ? Icons.check_circle_rounded : Icons.circle_outlined,
+                      size: 16,
+                      color: dot,
+                    ),
                   if (!last)
                     Expanded(
                       child: Container(
@@ -488,9 +569,10 @@ class _Step extends StatelessWidget {
                       child: Text(
                         label,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: isToday
+                          fontWeight: isToday || current
                               ? FontWeight.w800
                               : FontWeight.w500,
+                          color: current ? scheme.primary : null,
                         ),
                       ),
                     ),
@@ -531,7 +613,7 @@ class _GmpHistory extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (value.length > 1) ...[
-            GmpLineChart(days: value),
+            GmpLineChart(days: value, pulse: Motion.ambient(context, ref)),
             const SizedBox(height: 12),
           ],
           for (final (day, previous) in _lastDays(value, 7))

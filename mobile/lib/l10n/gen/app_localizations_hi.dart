@@ -203,6 +203,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get hotGmp => 'ऊँचा GMP';
 
   @override
+  String get hotRated => 'टॉप रेटेड';
+
+  @override
   String get settingsPrivacy => 'प्राइवेसी और डेटा';
 
   @override
@@ -210,6 +213,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteDataSubtitle => 'हमारे पास आपका जो डेटा है, उसे हटाएँ';
+
+  @override
+  String get settingsPrivacyPolicy => 'प्राइवेसी पॉलिसी';
+
+  @override
+  String get settingsPrivacyPolicySubtitle => 'हम आपका डेटा कैसे संभालते हैं';
+
+  @override
+  String get settingsTerms => 'नियम और शर्तें';
+
+  @override
+  String get settingsTermsSubtitle => 'IPO Investor इस्तेमाल करने के नियम';
 
   @override
   String get deleteDataIntro =>
@@ -378,6 +393,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get labelGmp => 'GMP';
+
+  @override
+  String get labelSubscription => 'सब्सक्रिप्शन';
 
   @override
   String get labelPriceBand => 'प्राइस बैंड';
@@ -580,6 +598,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeTopGmp => 'टॉप GMP';
+
+  @override
+  String get homeTopSubscribed => 'सबसे ज़्यादा सब्सक्राइब्ड';
 
   @override
   String get homeLiveTitle => 'लाइव और आने वाले';
@@ -790,7 +811,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsVersion => 'ऐप वर्ज़न';
 
   @override
-  String get splashTagline => 'IPO तारीख़ें, GMP और अलॉटमेंट एक जगह';
+  String get splashTagline => 'IPO तारीख़ें, GMP और सब्सक्रिप्शन एक जगह';
+
+  @override
+  String get splashChipDates => 'IPO तारीख़ें';
+
+  @override
+  String get splashChipGmp => 'लाइव GMP';
+
+  @override
+  String get splashChipSubscription => 'सब्सक्रिप्शन';
 
   @override
   String get notifToday => 'आज';

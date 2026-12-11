@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/utils/calendar_date.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../data/datasources/ipo_local_data_source.dart';
 import '../../data/datasources/ipo_remote_data_source.dart';
 import '../../data/repositories/ipo_repository_impl.dart';
@@ -135,18 +136,30 @@ final class IpoFilterController extends Notifier<IpoFilter> {
   void reset() => state = const IpoFilter();
 }
 
+/// The filter as it is applied: the reader's choice, except that a GMP
+/// sort reads as the live order while the site owner has GMP hidden — so a
+/// sort chosen before the switch was flipped cannot keep ordering by GMP.
+final appliedIpoFilterProvider = Provider<IpoFilter>((ref) {
+  final filter = ref.watch(ipoFilterProvider);
+  return ref.watch(hideGmpIpoListProvider) ? filter.withoutGmp() : filter;
+});
+
 final filteredIposProvider = Provider<FilteredIpos>(
   (ref) => const FilterIpos()(
     ref.watch(sortedIposProvider),
-    ref.watch(ipoFilterProvider),
+    ref.watch(appliedIpoFilterProvider),
     ref.watch(istTodayProvider),
   ),
 );
 
-/// Home's carousel slides: the highest-GMP upcoming issues.
-final hotIposProvider = Provider<List<Ipo>>(
-  (ref) => const HotIpos()(ref.watch(sortedIposProvider)),
-);
+/// Home's carousel slides: the highest-GMP upcoming issues, or the most
+/// subscribed ones while GMP is hidden.
+final hotIposProvider = Provider<List<Ipo>>((ref) {
+  final ipos = ref.watch(sortedIposProvider);
+  return ref.watch(hideGmpCarouselProvider)
+      ? const HighRatedIpos()(ipos)
+      : const HotIpos()(ipos);
+});
 
 final marketSummaryProvider = Provider<MarketSummary>(
   (ref) => MarketSummary.of(ref.watch(sortedIposProvider)),

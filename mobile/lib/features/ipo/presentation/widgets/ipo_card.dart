@@ -15,18 +15,23 @@ import 'ipo_ui.dart';
 /// One IPO in the list: what it is, where it stands, and the three numbers
 /// people scan for — GMP, price band, minimum investment.
 class IpoCard extends ConsumerWidget {
-  const IpoCard({required this.ipo, super.key});
+  const IpoCard({required this.ipo, this.hideGmp = false, super.key});
 
   final Ipo ipo;
+
+  /// Subscription in GMP's place, without the GMP trend (sparkline, change
+  /// since yesterday). The page showing the card decides, since the site
+  /// owner switches GMP off page by page.
+  final bool hideGmp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final today = ref.watch(istTodayProvider);
-    final trend = ref.watch(
-      gmpTrendsProvider.select((trends) => trends[ipo.slug]),
-    );
+    final trend = hideGmp
+        ? null
+        : ref.watch(gmpTrendsProvider.select((trends) => trends[ipo.slug]));
     final countdown = timelineLabel(l10n, ipo, today);
     final market = MarketColors.of(context);
 
@@ -93,11 +98,16 @@ class IpoCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: StatTile(
-                        label: l10n.labelGmp,
-                        note: _deltaNote(l10n, trend),
-                        child: GmpValue(ipo: ipo),
-                      ),
+                      child: hideGmp
+                          ? StatTile(
+                              label: l10n.labelSubscription,
+                              child: SubscriptionValue(ipo: ipo),
+                            )
+                          : StatTile(
+                              label: l10n.labelGmp,
+                              note: _deltaNote(l10n, trend),
+                              child: GmpValue(ipo: ipo),
+                            ),
                     ),
                     Expanded(
                       child: StatTile(

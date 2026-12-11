@@ -81,60 +81,63 @@ class NewsTile extends ConsumerWidget {
                 child: RemoteImage(url: article.image),
               ),
             Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                [
-                  article.company ?? NewsSource.author,
-                  if (age.isNotEmpty) age,
-                ].join(' · '),
-                style: theme.textTheme.labelMedium?.copyWith(color: muted),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                article.title,
-                style:
-                    (lead
-                            ? theme.textTheme.titleLarge
-                            : theme.textTheme.titleMedium)
-                        ?.copyWith(fontWeight: FontWeight.w800, height: 1.25),
-              ),
-              if (article.summary.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  article.summary,
-                  maxLines: lead ? 4 : 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: muted,
-                    height: 1.4,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    [
+                      article.company ?? NewsSource.author,
+                      if (age.isNotEmpty) age,
+                    ].join(' · '),
+                    style: theme.textTheme.labelMedium?.copyWith(color: muted),
                   ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              ExcludeSemantics(
-                child: Row(
-                  children: [
+                  const SizedBox(height: 6),
+                  Text(
+                    article.title,
+                    style:
+                        (lead
+                                ? theme.textTheme.titleLarge
+                                : theme.textTheme.titleMedium)
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              height: 1.25,
+                            ),
+                  ),
+                  if (article.summary.isNotEmpty) ...[
+                    const SizedBox(height: 6),
                     Text(
-                      l10n.newsReadStory,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                      article.summary,
+                      maxLines: lead ? 4 : 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: muted,
+                        height: 1.4,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
                   ],
-                ),
+                  const SizedBox(height: 8),
+                  ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        Text(
+                          l10n.newsReadStory,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
             ),
           ],
         ),

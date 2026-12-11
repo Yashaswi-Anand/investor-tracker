@@ -5,6 +5,22 @@ import 'package:investor/features/ipo/domain/usecases/ipo_list_rules.dart';
 
 import '../../../helpers/ipo_fixtures.dart';
 
+/// An issue with only what the subscription rankings read.
+Ipo subscribed(
+  String slug,
+  IpoStatus status,
+  double? total, {
+  IpoBoard board = IpoBoard.mainboard,
+}) => Ipo(
+  slug: slug,
+  name: slug,
+  status: status,
+  board: board,
+  subscriptionTotal: total,
+);
+
+List<String> slugs(Iterable<Ipo> ipos) => [for (final ipo in ipos) ipo.slug];
+
 void main() {
   final today = d('2026-11-08');
 
@@ -209,6 +225,71 @@ void main() {
     });
   });
 
+  group('HighRatedIpos', () {
+    test('open issues first, by total subscription', () {
+      final picks = const HighRatedIpos()([
+        subscribed('low', IpoStatus.open, 1.5),
+        subscribed('high', IpoStatus.open, 40),
+        subscribed('mid', IpoStatus.open, 12.4),
+        subscribed('closed-huge', IpoStatus.closed, 300),
+      ]);
+      // Three open issues meet the minimum: no top-up from closed ones.
+      expect(slugs(picks), ['high', 'mid', 'low']);
+    });
+
+    test('tops up with closed and allotment issues, never others', () {
+      final picks = const HighRatedIpos()([
+        subscribed('open', IpoStatus.open, 2),
+        subscribed('closed', IpoStatus.closed, 80),
+        subscribed('allotment', IpoStatus.allotment, 150),
+        subscribed('listed', IpoStatus.listed, 500),
+        subscribed('upcoming', IpoStatus.upcoming, 9),
+      ]);
+      expect(slugs(picks), ['open', 'allotment', 'closed']);
+    });
+
+    test('only a positive subscription counts, and the limit holds', () {
+      final picks = const HighRatedIpos(limit: 2)([
+        subscribed('none', IpoStatus.open, null),
+        subscribed('zero', IpoStatus.open, 0),
+        subscribed('a', IpoStatus.closed, 3),
+        subscribed('b', IpoStatus.closed, 5),
+        subscribed('c', IpoStatus.allotment, 4),
+      ]);
+      expect(slugs(picks), ['b', 'c']);
+      expect(const HighRatedIpos()([listedIpo(), upcomingSme()]), isEmpty);
+    });
+  });
+
+  group('IpoFilter.withoutGmp', () {
+    test('a GMP sort falls back to the live order', () {
+      for (final sort in [IpoSort.gmp, IpoSort.gmpPercent]) {
+        expect(
+          IpoFilter(sort: sort, query: 'x').withoutGmp(),
+          const IpoFilter(query: 'x'),
+        );
+      }
+    });
+
+    test('any other sort is kept', () {
+      const filter = IpoFilter(sort: IpoSort.subscription);
+      expect(filter.withoutGmp(), filter);
+    });
+
+    test('FilterIpos with a GMP sort hidden keeps the live order', () {
+      final sorted = [
+        openMainboard(slug: 'small', gmp: 3),
+        openMainboard(slug: 'big', gmp: 60),
+      ];
+      final hidden = const FilterIpos()(
+        sorted,
+        const IpoFilter(sort: IpoSort.gmp).withoutGmp(),
+        today,
+      );
+      expect(slugs(hidden.ipos), ['small', 'big']);
+    });
+  });
+
   group('IpoPeriod', () {
     test('weeks start on Monday and months end on their last day', () {
       // 2026-11-08 is a Sunday.
@@ -278,5 +359,40 @@ void main() {
     expect(summary.upcoming.single.slug, 'beta-foods');
     expect(summary.topMainboard!.slug, 'big');
     expect(summary.topSme!.slug, 'beta-foods');
+  });
+
+  test('market summary picks the most subscribed issue per board', () {
+    final summary = MarketSummary.of([
+      subscribed('open-main', IpoStatus.open, 4),
+      subscribed('closed-main', IpoStatus.closed, 90),
+      subscribed('closed-sme', IpoStatus.closed, 12, board: IpoBoard.sme),
+      subscribed('allot-sme', IpoStatus.allotment, 30, board: IpoBoard.sme),
+      subscribed('listed-sme', IpoStatus.listed, 400, board: IpoBoard.sme),
+    ]);
+    // An open issue wins its board; with none open, the most subscribed
+    // of the just-closed ones fills in.
+    expect(summary.topSubscribedMainboard!.slug, 'open-main');
+    expect(summary.topSubscribedSme!.slug, 'allot-sme');
+    expect(MarketSummary.of([listedIpo()]).topSubscribedMainboard, isNull);
+  });
+
+  test('market summary leaders read highest first, whatever the board', () {
+    // Beta Foods' GMP is 12.8% of its price, Alpha Tech's 10%.
+    final byGmp = MarketSummary.of([openMainboard(), upcomingSme()]);
+    expect(slugs(byGmp.gmpLeaders), ['beta-foods', 'alpha-tech']);
+    // Mainboard ahead when it is the bigger figure.
+    final mainboardAhead = MarketSummary.of([
+      openMainboard(gmp: 60),
+      upcomingSme(),
+    ]);
+    expect(slugs(mainboardAhead.gmpLeaders), ['alpha-tech', 'beta-foods']);
+
+    final bySubscription = MarketSummary.of([
+      subscribed('main', IpoStatus.open, 4),
+      subscribed('sme', IpoStatus.open, 40, board: IpoBoard.sme),
+    ]);
+    expect(slugs(bySubscription.subscriptionLeaders), ['sme', 'main']);
+    final single = MarketSummary.of([subscribed('main', IpoStatus.open, 4)]);
+    expect(slugs(single.subscriptionLeaders), ['main']);
   });
 }

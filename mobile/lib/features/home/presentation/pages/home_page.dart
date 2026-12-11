@@ -12,6 +12,7 @@ import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/providers/app_config_providers.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../../app_config/presentation/providers/remote_text.dart';
 import '../../../app_config/presentation/widgets/banner_carousel.dart';
 import '../../../app_config/presentation/widgets/home_prompts.dart';
@@ -67,11 +68,12 @@ class HomePage extends ConsumerWidget {
     final sections = ref.watch(visibleHomeSectionsProvider);
     final banners = ref.watch(activeBannersProvider);
     // The highest-GMP upcoming issues ride in the same carousel, after the
-    // server's banners.
+    // server's banners — the most subscribed ones while GMP is hidden.
     final today = ref.watch(istTodayProvider);
+    final hideGmp = ref.watch(hideGmpCarouselProvider);
     final hot = [
       for (final ipo in ref.watch(hotIposProvider))
-        hotIpoSlide(context, ipo, today),
+        hotIpoSlide(context, ipo, today, hideGmp: hideGmp),
     ];
     final stale =
         ref.watch(configSyncFailureProvider) != null &&

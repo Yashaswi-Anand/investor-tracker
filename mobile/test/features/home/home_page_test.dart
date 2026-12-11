@@ -135,6 +135,30 @@ void main() {
     );
   });
 
+  testWidgets('onboarding steps through its pages to Get started', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      now: now,
+      onboardingSeen: false,
+      config: const AppConfig(),
+    );
+    expect(find.text('1 / 2'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('GMP and subscription'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+    // Allotment is not built yet, so it is not introduced.
+    expect(find.text('Allotment in one tap'), findsNothing);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(find.byType(QuickLinks), findsOneWidget);
+  });
+
   testWidgets('first launch starts with onboarding, then home', (tester) async {
     await pumpInvestorApp(
       tester,

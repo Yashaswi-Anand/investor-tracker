@@ -35,7 +35,7 @@ final class ThemeModeChoice extends Notifier<ThemeMode?> {
 
 /// How long the splash stays at least, on a cold start. Tests set zero.
 final splashMinDurationProvider = Provider<Duration>(
-  (ref) => const Duration(milliseconds: 1400),
+  (ref) => const Duration(milliseconds: 1700),
 );
 
 /// False until [splashMinDurationProvider] has passed since launch.

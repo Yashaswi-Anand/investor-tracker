@@ -1,8 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Whether decorative loops may run (the moving chart behind an IPO's
+/// headline). Tests turn it off: a loop never settles.
+final ambientMotionProvider = Provider<bool>((ref) => true);
 
 /// Shared motion: one timing system, so the app moves as one thing.
-/// Every effect is a single short play (never a loop), and all of them
-/// stand still when the phone asks for reduced motion.
+/// Effects are single short plays. The one exception is ambient
+/// decoration that carries no information (see [ambientMotionProvider]);
+/// everything stands still when the phone asks for reduced motion.
 abstract final class Motion {
   static const Duration quick = Duration(milliseconds: 180);
   static const Duration medium = Duration(milliseconds: 320);
@@ -20,6 +28,10 @@ abstract final class Motion {
 
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  /// True when a decorative loop may run here.
+  static bool ambient(BuildContext context, WidgetRef ref) =>
+      ref.watch(ambientMotionProvider) && !reduced(context);
 }
 
 /// Fades and lifts its child into place the first time it is shown.
@@ -155,4 +167,87 @@ class CountUpText extends StatelessWidget {
       builder: (context, shown, _) => Text(format(shown.round()), style: style),
     );
   }
+}
+
+/// A dot with a ring breathing out of it: "this one is live".
+class PulseDot extends StatefulWidget {
+  const PulseDot({
+    required this.color,
+    required this.moving,
+    this.size = 10,
+    super.key,
+  });
+
+  final Color color;
+
+  /// Breathes only when true (see [Motion.ambient]); still otherwise.
+  final bool moving;
+  final double size;
+
+  @override
+  State<PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<PulseDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(PulseDot old) {
+    super.didUpdateWidget(old);
+    if (old.moving != widget.moving) _sync();
+  }
+
+  void _sync() {
+    if (widget.moving) {
+      unawaited(_controller.repeat());
+    } else {
+      _controller.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: widget.size,
+    child: CustomPaint(painter: _PulsePainter(_controller, widget.color)),
+  );
+}
+
+class _PulsePainter extends CustomPainter {
+  _PulsePainter(this.pulse, this.color) : super(repaint: pulse);
+
+  final Animation<double> pulse;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final t = pulse.value;
+    if (t > 0) {
+      canvas.drawCircle(
+        center,
+        size.width * (0.3 + 0.6 * t),
+        Paint()..color = color.withValues(alpha: 0.5 * (1 - t)),
+      );
+    }
+    canvas.drawCircle(center, size.width * 0.34, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PulsePainter old) => old.color != color;
 }

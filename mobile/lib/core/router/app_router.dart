@@ -105,9 +105,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: ':slug',
                     parentNavigatorKey: rootNavigatorKey,
-                    builder: (context, state) => NewsArticlePage(
-                      slug: state.pathParameters['slug']!,
-                    ),
+                    builder: (context, state) =>
+                        NewsArticlePage(slug: state.pathParameters['slug']!),
                   ),
                 ],
               ),

@@ -1,5 +1,6 @@
 import '../../../../core/utils/calendar_date.dart';
 import '../entities/ipo.dart';
+import 'ipo_list_rules.dart';
 
 /// One day's GMP: the last reading of that IST day.
 final class DailyGmp {
@@ -86,6 +87,8 @@ final class MarketSummary {
     required this.upcoming,
     this.topMainboard,
     this.topSme,
+    this.topSubscribedMainboard,
+    this.topSubscribedSme,
   });
 
   final List<Ipo> open;
@@ -95,6 +98,34 @@ final class MarketSummary {
   /// its price, per board.
   final Ipo? topMainboard;
   final Ipo? topSme;
+
+  /// The most subscribed issue per board — open, else just closed — shown
+  /// in place of the GMP leaders while GMP is hidden.
+  final Ipo? topSubscribedMainboard;
+  final Ipo? topSubscribedSme;
+
+  /// The GMP leaders, highest GMP % first: rank 1 is the bigger premium,
+  /// whichever board it is on.
+  List<Ipo> get gmpLeaders =>
+      _ranked([?topMainboard, ?topSme], (ipo) => ipo.gmpPercent);
+
+  /// The subscription leaders, most subscribed first.
+  List<Ipo> get subscriptionLeaders => _ranked([
+    ?topSubscribedMainboard,
+    ?topSubscribedSme,
+  ], (ipo) => ipo.subscriptionTotal);
+
+  /// Highest [value] first; ties (and missing figures) keep board order.
+  static List<Ipo> _ranked(List<Ipo> ipos, double? Function(Ipo) value) {
+    final indexed = ipos.indexed.toList()
+      ..sort((a, b) {
+        final byValue = (value(b.$2) ?? double.negativeInfinity).compareTo(
+          value(a.$2) ?? double.negativeInfinity,
+        );
+        return byValue != 0 ? byValue : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, ipo) in indexed) ipo];
+  }
 
   static MarketSummary of(List<Ipo> sorted) {
     Ipo? best(IpoBoard board) {
@@ -111,6 +142,11 @@ final class MarketSummary {
       return top;
     }
 
+    Ipo? mostSubscribed(IpoBoard board) => const HighRatedIpos(
+      limit: 1,
+      minimum: 1,
+    )(sorted.where((ipo) => ipo.board == board)).firstOrNull;
+
     return MarketSummary(
       open: [
         for (final ipo in sorted)
@@ -122,6 +158,8 @@ final class MarketSummary {
       ],
       topMainboard: best(IpoBoard.mainboard),
       topSme: best(IpoBoard.sme),
+      topSubscribedMainboard: mostSubscribed(IpoBoard.mainboard),
+      topSubscribedSme: mostSubscribed(IpoBoard.sme),
     );
   }
 }

@@ -96,6 +96,38 @@ final class HotIpos {
   }
 }
 
+/// The most subscribed issues, for Home's carousel when the site owner has
+/// GMP switched off for it (see `hideGmpCarouselProvider`).
+///
+/// Ranked by total subscription. Open issues first, since that is where
+/// bidding is happening; when fewer than [minimum] qualify, issues that
+/// have just closed (bidding over, allotment pending or out) top it up.
+/// Only a positive figure counts: an issue with no bids yet says nothing.
+final class HighRatedIpos {
+  const HighRatedIpos({this.limit = 4, this.minimum = 3});
+
+  final int limit;
+  final int minimum;
+
+  List<Ipo> call(Iterable<Ipo> ipos) {
+    List<Ipo> rated(Set<IpoStatus> statuses) => [
+      for (final ipo in ipos)
+        if (statuses.contains(ipo.status) && (ipo.subscriptionTotal ?? 0) > 0)
+          ipo,
+    ]..sort(_bySubscription);
+    final picks = rated({IpoStatus.open});
+    if (picks.length < minimum) {
+      picks.addAll(rated({IpoStatus.closed, IpoStatus.allotment}));
+    }
+    return picks.take(limit).toList();
+  }
+
+  static int _bySubscription(Ipo a, Ipo b) {
+    final byTotal = b.subscriptionTotal!.compareTo(a.subscriptionTotal!);
+    return byTotal != 0 ? byTotal : a.displayName.compareTo(b.displayName);
+  }
+}
+
 /// A window of days, as on the website's period filter (web/lib/format.js).
 ///
 /// An IPO is in the window when any of its open, close or listing dates
@@ -158,7 +190,10 @@ enum IpoSort {
   closingSoon,
   issueSize,
   minInvestment,
-  name,
+  name;
+
+  /// Orders by the grey market premium, which the site owner can hide.
+  bool get usesGmp => this == gmp || this == gmpPercent;
 }
 
 /// What the reader has narrowed the list to.
@@ -221,6 +256,10 @@ final class IpoFilter {
 
   /// The sheet's part cleared, search and sort kept.
   IpoFilter get sheetCleared => withSheetOf(const IpoFilter());
+
+  /// This filter as applied while GMP is hidden: a GMP sort, perhaps chosen
+  /// before the switch was flipped, falls back to the live order.
+  IpoFilter withoutGmp() => sort.usesGmp ? copyWith(sort: IpoSort.live) : this;
 
   @override
   bool operator ==(Object other) =>

@@ -7,11 +7,14 @@ import 'package:investor/core/errors/failure.dart';
 import 'package:investor/core/platform/launcher_icon_service.dart';
 import 'package:investor/core/providers/core_providers.dart';
 import 'package:investor/core/result/result.dart';
+import 'package:investor/core/widgets/motion.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
+import 'package:investor/features/app_config/domain/entities/gmp_visibility.dart';
 import 'package:investor/features/app_config/domain/entities/play_update.dart';
 import 'package:investor/features/app_config/domain/repositories/app_config_repository.dart';
 import 'package:investor/features/app_config/domain/services/play_update_service.dart';
 import 'package:investor/features/app_config/presentation/providers/app_config_providers.dart';
+import 'package:investor/features/app_config/presentation/providers/display_providers.dart';
 import 'package:investor/features/app_config/presentation/providers/play_update_providers.dart';
 import 'package:investor/features/ipo/domain/entities/ipo.dart';
 import 'package:investor/features/ipo/domain/repositories/ipo_repository.dart';
@@ -130,6 +133,9 @@ final class FakeIpoRepository implements IpoRepository {
   bool fail;
   bool fromCache;
 
+  /// How many times a GMP history was asked for.
+  int gmpHistoryCalls = 0;
+
   static const Failure _offline = NetworkFailure('offline in tests');
 
   @override
@@ -154,8 +160,10 @@ final class FakeIpoRepository implements IpoRepository {
   }
 
   @override
-  Future<Result<List<GmpPoint>>> getGmpHistory(String slug) async =>
-      fail ? const Err(_offline) : Ok(gmpHistory[slug] ?? const []);
+  Future<Result<List<GmpPoint>>> getGmpHistory(String slug) async {
+    gmpHistoryCalls++;
+    return fail ? const Err(_offline) : Ok(gmpHistory[slug] ?? const []);
+  }
 
   @override
   Future<Result<List<SubscriptionPoint>>> getSubscriptionHistory(
@@ -178,10 +186,7 @@ final class FakeNewsRepository implements NewsRepository {
   Future<Result<NewsFeed>> getNews() async => fail
       ? const Err(NetworkFailure('offline in tests'))
       : Ok(
-          NewsFeed(
-            articles: articles,
-            fetchedAt: DateTime.utc(2026, 11, 8, 4),
-          ),
+          NewsFeed(articles: articles, fetchedAt: DateTime.utc(2026, 11, 8, 4)),
         );
 }
 
@@ -193,7 +198,9 @@ PackageInfo packageInfo({String version = '1.0.0'}) => PackageInfo(
 );
 
 /// Pumps the whole app on [config], offline, with onboarding already seen
-/// unless [onboardingSeen] says otherwise.
+/// unless [onboardingSeen] says otherwise. [gmpVisibility] stands in for the
+/// site owner's "Replace GMP with subscription" switches; no Firebase is
+/// touched.
 Future<FakeConfigRepository> pumpInvestorApp(
   WidgetTester tester, {
   required AppConfig config,
@@ -207,6 +214,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
   FakeNewsRepository? newsRepository,
   Duration splashMinDuration = Duration.zero,
   PlayUpdateService playUpdateService = const NoopPlayUpdateService(),
+  GmpVisibility gmpVisibility = GmpVisibility.none,
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.onboardingSeen: onboardingSeen,
@@ -225,6 +233,8 @@ Future<FakeConfigRepository> pumpInvestorApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
+        // Decorative loops never settle; tests see the still picture.
+        ambientMotionProvider.overrideWithValue(false),
         packageInfoProvider.overrideWithValue(packageInfo(version: version)),
         appConfigRepositoryProvider.overrideWithValue(repository),
         ipoRepositoryProvider.overrideWithValue(
@@ -242,6 +252,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
           FakeLauncherIconService(),
         ),
         playUpdateServiceProvider.overrideWithValue(playUpdateService),
+        gmpVisibilityProvider.overrideWithValue(gmpVisibility),
       ],
       child: const InvestorApp(),
     ),

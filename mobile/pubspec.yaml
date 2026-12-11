@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # versionName+versionCode. The force-update gate compares the first half
 # against `min_app_version` in the remote config, so bump it on every release.
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.12.2

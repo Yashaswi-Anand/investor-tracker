@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/ipo.dart';
 
@@ -147,27 +148,55 @@ class GmpValue extends StatelessWidget {
     super.key,
     this.style,
     this.showPercent = true,
+    this.color,
+    this.countUp = false,
   });
 
   final Ipo ipo;
   final TextStyle? style;
   final bool showPercent;
 
+  /// In place of the up/down colour, for use on a coloured ground.
+  final Color? color;
+
+  /// Counts the rupees up from zero when first shown.
+  final bool countUp;
+
   @override
   Widget build(BuildContext context) {
     final gmp = ipo.gmp;
     final base = style ?? Theme.of(context).textTheme.titleMedium!;
     if (gmp == null) return Text(Fmt.dash, style: base);
-    final color = MarketColors.of(context).forSign(gmp);
+    final color = this.color ?? MarketColors.of(context).forSign(gmp);
     final pct = ipo.gmpPercent;
+    if (countUp && !Motion.reduced(context)) {
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: gmp),
+        duration: const Duration(milliseconds: 1100),
+        curve: Curves.easeOutQuart,
+        builder: (context, shown, _) => _text(
+          // The last frame shows the exact figure, not a rounded one.
+          shown == gmp ? Fmt.inr(gmp) : Fmt.inr(shown.roundToDouble()),
+          pct,
+          base,
+          color,
+        ),
+      );
+    }
+    return _text(Fmt.inr(gmp), pct, base, color);
+  }
+
+  Widget _text(String amount, double? pct, TextStyle base, Color? color) {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: Fmt.inr(gmp)),
+          TextSpan(text: amount),
           if (showPercent && pct != null)
             TextSpan(
               text: ' (${Fmt.percent(pct)})',
               style: base.copyWith(
+                // The theme's text colour would otherwise win here.
+                color: color,
                 fontSize: (base.fontSize ?? 16) * 0.78,
                 fontWeight: FontWeight.w600,
               ),
@@ -180,6 +209,50 @@ class GmpValue extends StatelessWidget {
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
+  }
+}
+
+/// Total subscription as a multiple, "12.40x" — what stands in for GMP
+/// while the site owner has GMP hidden.
+class SubscriptionValue extends StatelessWidget {
+  const SubscriptionValue({
+    required this.ipo,
+    super.key,
+    this.style,
+    this.color,
+    this.countUp = false,
+  });
+
+  final Ipo ipo;
+  final TextStyle? style;
+
+  /// In place of the demand colour, for use on a coloured ground.
+  final Color? color;
+
+  /// Counts up from zero when first shown.
+  final bool countUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = ipo.subscriptionTotal;
+    final base = style ?? Theme.of(context).textTheme.titleMedium!;
+    if (total == null) return Text(Fmt.dash, style: base);
+    final textStyle = base.copyWith(
+      // Oversubscribed reads as demand; under one time, as the lack of it.
+      color: color ?? (total >= 1 ? MarketColors.of(context).up : null),
+      fontWeight: FontWeight.w800,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    if (countUp && !Motion.reduced(context)) {
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: total),
+        duration: const Duration(milliseconds: 1100),
+        curve: Curves.easeOutQuart,
+        builder: (context, shown, _) =>
+            Text(Fmt.times(shown), style: textStyle),
+      );
+    }
+    return Text(Fmt.times(total), style: textStyle);
   }
 }
 
