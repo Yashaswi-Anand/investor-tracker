@@ -1,6 +1,6 @@
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
-import { SITE } from "../lib/config";
+import { FEATURES, SITE } from "../lib/config";
 import Logo from "./components/Logo";
 import ServiceWorker from "./components/ServiceWorker";
 import ThemeToggle from "./components/ThemeToggle";
@@ -177,7 +177,9 @@ export default async function RootLayout({ children }) {
             <div className="footer-row">
               <div className="footer-links">
                 <Link href="/">Live dashboard</Link>
-                <Link href="/allotment">Check allotment</Link>
+                {FEATURES.allotmentCheck ? (
+                  <Link href="/allotment">Check allotment</Link>
+                ) : null}
                 <Link href="/ipo">All IPOs</Link>
                 <Link href="/about">About</Link>
                 <Link href="/editorial">Editorial Standards</Link>

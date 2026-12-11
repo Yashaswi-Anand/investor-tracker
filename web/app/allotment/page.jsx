@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-import { organizationLd, SITE, webSiteLd } from "../../lib/config";
+import { FEATURES, organizationLd, SITE, webSiteLd } from "../../lib/config";
 import { getAllIpos } from "../../lib/data";
 import { fmtDate, istToday, safeJsonLd } from "../../lib/format";
 import { registrarFor } from "../../lib/registrars";
@@ -102,6 +103,9 @@ function issueOf(ipo) {
 }
 
 export default async function AllotmentPage() {
+  // Not finished yet: the page answers 404 until FEATURES.allotmentCheck is on.
+  if (!FEATURES.allotmentCheck) notFound();
+
   const all = await getAllIpos();
   const issues = all.filter((ipo) => SHOWN.has(ipo.status)).sort(order).map(issueOf);
 

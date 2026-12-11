@@ -8,6 +8,7 @@ rules_version = '2';
 //   push_devices/{deviceId}              one browser's or phone's push token
 //   admins/{uid}                         who may use /configuration
 //   site_config/display                  site-wide switches (public read)
+//   site_config/hidden_ipos              IPOs an admin hid (public read)
 //
 // A PAN is a government identifier, so these rules are the guarantee, not the
 // client. The client's checks are a convenience; anything that reaches the
@@ -94,7 +95,7 @@ service cloud.firestore {
     // website's server and signed-out phones can follow it; only an admin
     // may change it, always writing all four switches and nothing else.
     match /site_config/{doc} {
-      allow get: if doc == 'display';
+      allow get: if doc == 'display' || doc == 'hidden_ipos';
       allow list, delete: if false;
       allow create, update: if isAdmin()
         && doc == 'display'
@@ -104,6 +105,14 @@ service cloud.firestore {
         && request.resource.data.hideGmpCarousel is bool
         && request.resource.data.hideGmpIpoList is bool
         && request.resource.data.hideGmpIpoDetail is bool
+        && request.resource.data.updatedAt == request.time;
+      // Slugs of hidden IPOs. A list of strings; the size cap keeps a
+      // runaway client from bloating a document every reader downloads.
+      allow create, update: if isAdmin()
+        && doc == 'hidden_ipos'
+        && request.resource.data.keys().hasOnly(['slugs', 'updatedAt'])
+        && request.resource.data.slugs is list
+        && request.resource.data.slugs.size() <= 1000
         && request.resource.data.updatedAt == request.time;
     }
 

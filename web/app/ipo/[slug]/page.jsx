@@ -28,6 +28,7 @@ import {
 } from "../../../lib/format";
 import { getDisplayConfig } from "../../../lib/site-config";
 import { documentsFor, documentUrl } from "../../../lib/documents";
+import AdminIpoHide from "../../components/AdminIpoHide";
 import Financials from "../../components/Financials";
 import LiveChart from "../../components/LiveChart";
 import { dailyBars } from "../../../lib/bars";
@@ -887,6 +888,7 @@ export default async function IpoDetailPage({ params }) {
         <p className="subtitle subtitle-flush">
           {fmtDate(ipo.open_date, true)} – {fmtDate(ipo.close_date, true)}
         </p>
+        <AdminIpoHide slug={ipo.slug} name={ipo.short_name || ipo.name} />
 
         <Reveal className="hero-stats-detail" count>
           {hideGmp ? (

@@ -18,9 +18,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { FEATURES } from "../../lib/config";
 import useIsAdmin from "./useIsAdmin";
 
-const ITEMS = [
+const ALL_ITEMS = [
   {
     href: "/",
     label: "All IPOs",
@@ -83,6 +84,11 @@ const ITEMS = [
 ]
 
 // Shown only to site admins (see useIsAdmin).
+// Unfinished features are left out of the menu entirely.
+const ITEMS = ALL_ITEMS.filter(
+  (item) => item.href !== "/allotment" || FEATURES.allotmentCheck
+);
+
 const ADMIN_ITEM = {
   href: "/configuration",
   label: "Configuration",

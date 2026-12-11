@@ -405,3 +405,25 @@ def test_history_keeps_15_and_never_deletes_an_alert_still_due():
     assert KEY in store.events and len(store.events) == 15
     assert [d for d, _, _ in fb.sent] == ["a"]
 
+
+
+def test_an_ipo_the_admin_hid_gets_no_alert():
+    store = FakeStore([OPENING])
+    fb = FakeFirebase([device("a")])
+    fb.hidden_ipo_slugs = lambda: {OPENING["slug"]}
+    notify.run(store, fb, NOW, out=silent)
+    assert fb.sent == []
+
+
+def test_an_unreadable_hidden_list_still_sends():
+    store = FakeStore([OPENING])
+    fb = FakeFirebase([device("a")])
+
+    def broken():
+        raise RuntimeError("firestore down")
+
+    fb.hidden_ipo_slugs = broken
+    log = []
+    notify.run(store, fb, NOW, out=log.append)
+    assert [d for d, _, _ in fb.sent] == ["a"]
+    assert any("could not read hidden IPOs" in line for line in log)

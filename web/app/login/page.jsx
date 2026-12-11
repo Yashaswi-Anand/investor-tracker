@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { FEATURES } from "../../lib/config";
 import LoginPanel from "../components/LoginPanel";
 
 /**
@@ -14,7 +15,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Sign in",
-  description: "Sign in to IPO Investor with Google or a phone number.",
+  description: FEATURES.phoneSignIn
+    ? "Sign in to IPO Investor with Google or a phone number."
+    : "Sign in to IPO Investor with Google.",
   alternates: { canonical: "/login" },
   robots: { index: false, follow: false },
 };
@@ -25,7 +28,9 @@ export default function LoginPage() {
       <div className="auth-wrap">
         <h1 className="auth-h1">Sign in</h1>
         <p className="subtitle auth-lede">
-          Sign in with Google or a phone number. No password needed.
+          {FEATURES.phoneSignIn
+            ? "Sign in with Google or a phone number. No password needed."
+            : "Sign in with your Google account. No password needed."}
         </p>
         {/* useSearchParams reads the `next` parameter, which Next requires be
             wrapped so the surrounding page can still be streamed. */}

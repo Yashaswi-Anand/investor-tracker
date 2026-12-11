@@ -37,6 +37,7 @@ function toNational(raw) {
   return digits.slice(0, 10);
 }
 
+import { FEATURES } from "../../lib/config";
 import { useAuth } from "./AuthProvider";
 import GoogleMark from "./GoogleMark";
 import Modal from "./Modal";
@@ -44,7 +45,11 @@ import Modal from "./Modal";
 export default function SignInDialog({ onClose, initialMode = "choose" }) {
   const { busy, error, signInWithGoogle, startPhoneSignIn, confirmPhoneCode } =
     useAuth();
-  const [mode, setMode] = useState(initialMode); // choose | phone | code
+  // Phone sign-in can be switched off (lib/config FEATURES); then only the
+  // Google step is ever shown, whatever the caller asked for.
+  const [mode, setMode] = useState(
+    FEATURES.phoneSignIn ? initialMode : "choose"
+  ); // choose | phone | code
   // Ten national digits only. The +91 is fixed and lives outside the input,
   // so there is nothing in here for a reader to delete by accident and no
   // length to get wrong.
@@ -75,7 +80,9 @@ export default function SignInDialog({ onClose, initialMode = "choose" }) {
       {mode === "choose" ? (
         <>
           <p className="modal-lede">
-            Your PAN is saved to your account, visible only to you.
+            {FEATURES.allotmentCheck
+              ? "Your PAN is saved to your account, visible only to you."
+              : "Sign in with your Google account. No password needed."}
           </p>
 
           <button
@@ -88,14 +95,16 @@ export default function SignInDialog({ onClose, initialMode = "choose" }) {
             <span>{busy ? "Opening Google…" : "Continue with Google"}</span>
           </button>
 
-          <button
-            type="button"
-            className="ghost-btn modal-alt"
-            onClick={() => setMode("phone")}
-            disabled={busy}
-          >
-            Use a phone number instead
-          </button>
+          {FEATURES.phoneSignIn ? (
+            <button
+              type="button"
+              className="ghost-btn modal-alt"
+              onClick={() => setMode("phone")}
+              disabled={busy}
+            >
+              Use a phone number instead
+            </button>
+          ) : null}
         </>
       ) : null}
 

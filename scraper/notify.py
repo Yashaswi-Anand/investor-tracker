@@ -79,6 +79,18 @@ def prune_history(store, today, out=print):
         out(f"notify: history cleanup skipped ({error}).")
 
 
+def hidden_slugs(firebase, out=print):
+    """IPOs the admin has hidden. If the list cannot be read, nothing is
+    skipped: a missed hide is better than silencing every alert."""
+    if not firebase.configured or not hasattr(firebase, "hidden_ipo_slugs"):
+        return set()
+    try:
+        return firebase.hidden_ipo_slugs()
+    except Exception as error:  # noqa: BLE001 - logged, run continues
+        out(f"notify: could not read hidden IPOs ({error}); sending for all.")
+        return set()
+
+
 def run(store, firebase, now_ist, dry_run=False, out=print):
     """One pass. Returns {event_key: {"recipients", "delivered", "failed"}}."""
     summary = {}
@@ -93,7 +105,11 @@ def run(store, firebase, now_ist, dry_run=False, out=print):
     if not dry_run:
         prune_history(store, now_ist.date().isoformat(), out)
 
-    events = rules.due_events(store.ipos(), now_ist)
+    ipos = store.ipos()
+    hidden = hidden_slugs(firebase, out)
+    if hidden:
+        ipos = [ipo for ipo in ipos if ipo.get("slug") not in hidden]
+    events = rules.due_events(ipos, now_ist)
     if not events:
         out("notify: nothing due.")
         return summary

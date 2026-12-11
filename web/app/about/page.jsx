@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CREDITS, NEWS, SITE } from "../../lib/config";
+import { CREDITS, FEATURES, NEWS, SITE } from "../../lib/config";
 
 // Who runs this and where the numbers come from. Written for two readers:
 // someone deciding whether to trust a GMP figure, and a reviewer deciding
@@ -148,18 +148,20 @@ export default function AboutPage() {
             verdict, no rating and no target price anywhere on this site. We
             are not a SEBI-registered adviser, analyst or broker.
           </li>
-          <li>
-            <strong>Allotment lookup only where the registrar allows it.</strong>{" "}
-            KFin&apos;s allotment API answers a browser directly, so the{" "}
-            <Link href="/allotment">allotment page</Link> asks it from yours —
-            the lookup itself never passes through this site. Every other
-            registrar puts the answer behind a CAPTCHA meant to stop sites
-            asking on your behalf, and there the page takes you to them
-            instead of pretending otherwise. A PAN you save is stored against
-            your account so it is there on every device; the{" "}
-            <Link href="/privacy">privacy policy</Link> says exactly what that
-            means.
-          </li>
+          {FEATURES.allotmentCheck ? (
+            <li>
+              <strong>Allotment lookup only where the registrar allows it.</strong>{" "}
+              KFin&apos;s allotment API answers a browser directly, so the{" "}
+              <Link href="/allotment">allotment page</Link> asks it from yours —
+              the lookup itself never passes through this site. Every other
+              registrar puts the answer behind a CAPTCHA meant to stop sites
+              asking on your behalf, and there the page takes you to them
+              instead of pretending otherwise. A PAN you save is stored against
+              your account so it is there on every device; the{" "}
+              <Link href="/privacy">privacy policy</Link> says exactly what that
+              means.
+            </li>
+          ) : null}
           <li>
             <strong>No tracking, and no account you need.</strong> There is no
             analytics here. Sign-in exists and is entirely optional — it

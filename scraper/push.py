@@ -134,6 +134,23 @@ class Firebase:
             if not page_token:
                 return out
 
+    def hidden_ipo_slugs(self):
+        """Slugs the site admin has hidden (site_config/hidden_ipos). An IPO
+        hidden from the app and website gets no alerts either. A missing
+        document hides nothing."""
+        response = self._session.get(
+            f"{self._documents}/site_config/hidden_ipos",
+            headers=self._headers(),
+            timeout=30,
+        )
+        if response.status_code == 404:
+            return set()
+        response.raise_for_status()
+        slugs = decode_fields(response.json().get("fields", {})).get("slugs")
+        if not isinstance(slugs, list):
+            return set()
+        return {s.strip() for s in slugs if isinstance(s, str) and s.strip()}
+
     def user_settings(self, uids):
         """{uid: {enabled, prefs}} for the uids that have saved settings."""
         uids = sorted({u for u in uids if u})

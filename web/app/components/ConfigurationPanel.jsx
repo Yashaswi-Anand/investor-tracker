@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * The admin's switches: one per part of the site, each showing subscription
+ * Two tabs. Display: the admin's switches, one per part of the site, each showing subscription
  * in place of GMP there, on the website and in the app. Values are read live
  * from Firestore, so what this page shows is what is set, not what was
- * clicked.
+ * clicked. Hidden IPOs: take any IPO off the website and the app
+ * (HiddenIposPanel).
  */
 
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { useEffect, useState } from "react";
 
 import { saveDisplayConfig, watchDisplayConfig } from "../../lib/site-config";
 import { useAuth } from "./AuthProvider";
+import HiddenIposPanel from "./HiddenIposPanel";
 import useIsAdmin from "./useIsAdmin";
 
 const SWITCHES = [
@@ -45,7 +47,15 @@ const SWITCHES = [
   },
 ];
 
-export default function ConfigurationPanel() {
+const TABS = [
+  { key: "display", label: "GMP display" },
+  { key: "hidden", label: "Hidden IPOs" },
+];
+
+export default function ConfigurationPanel({ ipos = [], initialTab = "display" }) {
+  const [tab, setTab] = useState(
+    TABS.some((t) => t.key === initialTab) ? initialTab : "display"
+  );
   const { user, loading } = useAuth();
   const { admin, checking } = useIsAdmin();
   const router = useRouter();
@@ -121,10 +131,39 @@ export default function ConfigurationPanel() {
     }
   }
 
+  function pickTab(key) {
+    setTab(key);
+    // Keep the tab in the address so a reload or a shared link opens it.
+    const url = key === "display" ? "/configuration" : `/configuration?tab=${key}`;
+    window.history.replaceState(null, "", url);
+  }
+
   return (
     <div className="account">
       <section className="card account-card account-section">
         <h1 className="config-title">Configuration</h1>
+        <div className="config-tabs" role="tablist" aria-label="Configuration sections">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              id={`cfg-tab-${t.key}`}
+              aria-selected={tab === t.key}
+              aria-controls={`cfg-panel-${t.key}`}
+              className="config-tab"
+              data-on={tab === t.key || undefined}
+              onClick={() => pickTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={`cfg-panel-${tab}`} aria-labelledby={`cfg-tab-${tab}`}>
+        {tab === "hidden" ? (
+          <HiddenIposPanel ipos={ipos} />
+        ) : (
+        <>
         <p className="subtitle subtitle-flush">
           Replace GMP with subscription, page by page. Phones pick changes up
           within seconds; website pages within about half a minute.
@@ -171,6 +210,9 @@ export default function ConfigurationPanel() {
             {error}
           </p>
         ) : null}
+        </>
+        )}
+        </div>
       </section>
       <p className="back-row">
         <Link href="/account">← Your account</Link>

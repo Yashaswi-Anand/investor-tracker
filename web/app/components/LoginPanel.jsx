@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
+import { FEATURES } from "../../lib/config";
 import { useAuth } from "./AuthProvider";
 import GoogleMark from "./GoogleMark";
 
@@ -99,14 +100,16 @@ export default function LoginPanel() {
         <span>{busy ? "Opening Google…" : "Continue with Google"}</span>
       </button>
 
-      <button
-        type="button"
-        className="ghost-btn modal-alt"
-        onClick={() => requireAuth("phone")}
-        disabled={busy}
-      >
-        Use a phone number instead
-      </button>
+      {FEATURES.phoneSignIn ? (
+        <button
+          type="button"
+          className="ghost-btn modal-alt"
+          onClick={() => requireAuth("phone")}
+          disabled={busy}
+        >
+          Use a phone number instead
+        </button>
+      ) : null}
 
       {error ? (
         <p className="auth-error" role="alert">
@@ -117,7 +120,7 @@ export default function LoginPanel() {
       <ul className="auth-facts">
         <li>
           <strong>What we receive.</strong> Your name, email and picture from
-          Google, or just your number from a phone sign-in.
+          Google{FEATURES.phoneSignIn ? ", or just your number from a phone sign-in" : ""}.
         </li>
         <li>
           <strong>Leaving.</strong> Sign out any time, or ask us to delete your
