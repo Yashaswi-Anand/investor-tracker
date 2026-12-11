@@ -20,6 +20,7 @@ SUPABASE_ENDPOINTS = {
     "gmp_history": "/rest/v1/gmp_history",
     "subscription_history": "/rest/v1/subscription_history",
     "scrape_runs": "/rest/v1/scrape_runs",
+    "news_posts": "/rest/v1/news_posts",
 }
 
 # ---------------------------------------------------------------------------
@@ -206,6 +207,40 @@ INTERVAL_MINUTES = int(os.environ.get("INTERVAL_MINUTES", "60"))
 
 # Fetch per-IPO detail (lot size etc). One extra request per IPO.
 FETCH_DETAILS = os.environ.get("FETCH_DETAILS", "true").lower() == "true"
+
+
+# ---------------------------------------------------------------------------
+# News writer (news_writer.py) — IPO news in our own words.
+#
+# The feed supplies only the FACTS of the day's stories (headline and a short
+# summary). An AI model writes an original article from those facts plus our
+# own IPO data; nothing from the publisher is shown. Free-tier Gemini
+# Flash-Lite allows a few hundred requests a day and each run makes ONE
+# request (all new stories in a single call), so twelve runs a day stay far
+# below it. When the quota is exhausted the run publishes nothing and the
+# stories are tried again on the next run.
+#
+#   GEMINI_API_KEY        = AI Studio key (GitHub secret). Unset -> news off.
+#   GEMINI_MODEL          = model id; the -latest alias follows Google's
+#                           current Flash-Lite so a retired model name never
+#                           silently stops the news.
+#   NEWS_MAX_PER_RUN      = stories written per run (one request either way)
+#   NEWS_MAX_AGE_HOURS    = older stories are skipped as stale
+# ---------------------------------------------------------------------------
+NEWS_FEED_URL = os.environ.get(
+    "NEWS_FEED_URL",
+    "https://economictimes.indiatimes.com/markets/ipos/fpos/rssfeeds/14655708.cms",
+)
+NEWS_USER_AGENT = (
+    "InvestorTracker/1.0 (+https://investor.socialriser.com; contact via site)"
+)
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
+GEMINI_URL = (
+    "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+)
+NEWS_MAX_PER_RUN = int(os.environ.get("NEWS_MAX_PER_RUN", "6"))
+NEWS_MAX_AGE_HOURS = int(os.environ.get("NEWS_MAX_AGE_HOURS", "48"))
 
 
 # ---------------------------------------------------------------------------

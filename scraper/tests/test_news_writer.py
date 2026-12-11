@@ -1,0 +1,155 @@
+"""news_writer: feed parsing, matching, and the checks every article must pass."""
+
+import datetime
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import news_writer as nw  # noqa: E402
+
+UTC = datetime.timezone.utc
+
+FEED = """<?xml version="1.0"?><rss><channel>
+<item>
+  <title><![CDATA[Acme Polymers IPO subscribed 12.5 times on final day]]></title>
+  <link>https://example.com/a1.cms</link>
+  <description><![CDATA[<a href="x"><img src="y"/></a>The Rs 410 crore issue of Acme Polymers drew bids for 12.5 times the shares on offer, led by institutions.]]></description>
+  <pubDate>Wed, 09 Dec 2026 10:30:00 +0530</pubDate>
+</item>
+<item>
+  <title>Older story &amp; more</title>
+  <link>https://example.com/a0.cms</link>
+  <description>Something else.</description>
+  <pubDate>Mon, 07 Dec 2026 09:00:00 +0530</pubDate>
+</item>
+<item>
+  <title>Bad link</title>
+  <link>javascript:alert(1)</link>
+</item>
+</channel></rss>"""
+
+ACME = {
+    "slug": "acme-polymers-limited",
+    "name": "Acme Polymers Limited",
+    "short_name": "Acme Polymers",
+    "board": "Mainboard",
+    "price_band_low": 260,
+    "price_band_high": 274,
+    "lot_size": 54,
+    "gmp": 38,
+    "subscription_total": 12.5,
+    "close_date": "2026-12-09",
+}
+OTHER = {"slug": "zeta-foods-limited", "name": "Zeta Foods Limited", "short_name": "Zeta Foods"}
+
+
+def story():
+    s = nw.parse_feed(FEED)[0]
+    return {**s, "id": 1, "key": nw.source_key(s["link"]), "ipo": ACME, "our_data": nw.ipo_facts(ACME)}
+
+
+GOOD = {
+    "id": 1,
+    "title": "Institutions lead strong demand as Acme Polymers closes bidding",
+    "summary": "Acme Polymers wrapped up its Rs 410 crore offer with bids worth 12.5 times the shares available.",
+    "paragraphs": [
+        "Bidding for Acme Polymers ended with the Rs 410 crore offer covered 12.5 times "
+        "over, and institutional investors made up the bulk of the demand on the closing day.",
+        "The company priced its shares between Rs 260 and Rs 274, with each lot holding 54 "
+        "shares. In the unofficial grey market the shares carried a premium of about Rs 38, "
+        "a figure that can change quickly and is not a guarantee of listing gains.",
+        "Allotment of shares is the next step, after which the stock moves towards listing "
+        "on the exchanges.",
+    ],
+    "tags": ["mainboard", "subscription"],
+}
+
+
+def test_parse_feed_unwraps_and_filters():
+    items = nw.parse_feed(FEED)
+    assert [i["link"] for i in items] == ["https://example.com/a1.cms", "https://example.com/a0.cms"]
+    assert items[0]["summary"].startswith("The Rs 410 crore issue")
+    assert items[1]["title"] == "Older story & more"
+    assert items[0]["published"] == datetime.datetime(2026, 12, 9, 5, 0, tzinfo=UTC)
+
+
+def test_match_ipo_whole_words_and_ambiguity():
+    s = nw.parse_feed(FEED)[0]
+    assert nw.match_ipo(s, [ACME, OTHER]) is ACME
+    assert nw.match_ipo({"title": "Zeta Foods IPO", "summary": ""}, [ACME, OTHER]) is OTHER
+    # "acmes" is not "acme"
+    assert nw.match_ipo({"title": "Acmes Polymerss news", "summary": ""}, [ACME]) is None
+    # Two IPOs matching is ambiguity, not a match.
+    twin = {**ACME, "slug": "acme-polymers-sme"}
+    assert nw.match_ipo(s, [ACME, twin]) is None
+
+
+def test_ipo_facts_drops_empty_fields():
+    facts = nw.ipo_facts(ACME)
+    assert facts["price_band_rupees"] == "260 to 274"
+    assert facts["gmp_rupees"] == 38
+    assert "listing_price_rupees" not in facts
+    assert nw.ipo_facts(None) is None
+
+
+def test_good_article_passes():
+    assert nw.check_article(GOOD, story()) is None
+
+
+def test_copied_run_is_rejected():
+    copied = {**GOOD, "paragraphs": GOOD["paragraphs"] + [
+        "The Rs 410 crore issue of Acme Polymers drew bids for 12.5 times the shares on "
+        "offer, led by institutions, and that is the story of the day for this company."
+    ]}
+    assert "copied run" in nw.check_article(copied, story())
+
+
+def test_reworded_headline_is_rejected():
+    close = {**GOOD, "title": "Acme Polymers IPO gets subscribed 12.5 times on closing day"}
+    assert nw.check_article(close, story()) == "headline too close to the source"
+
+
+def test_invented_number_is_rejected():
+    invented = {**GOOD, "paragraphs": GOOD["paragraphs"] + [
+        "Analysts expect the shares to list near Rs 355 apiece next week."
+    ]}
+    assert "unsupported numbers" in nw.check_article(invented, story())
+
+
+def test_shape_limits():
+    assert "shape" in nw.check_article({**GOOD, "paragraphs": ["Too short."]}, story())
+    assert "title length" in nw.check_article({**GOOD, "title": "Short"}, story())
+
+
+def test_unsupported_numbers_allows_small_and_years():
+    assert nw.unsupported_numbers("On 12 December 2026, two lots", "nothing") == []
+    assert nw.unsupported_numbers("Rs 1,250 per lot", "1250") == []
+    assert nw.unsupported_numbers("Rs 999 GMP", "100") == [999.0]
+
+
+def test_select_new_skips_known_and_stale():
+    feed = nw.parse_feed(FEED)
+    now = datetime.datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+    fresh = nw.select_new(feed, set(), now=now)
+    assert [s["link"] for s in fresh] == ["https://example.com/a1.cms"]  # a0 is > 48h old
+    assert nw.select_new(feed, {nw.source_key(feed[0]["link"])}, now=now) == []
+
+
+def test_build_rows_publishes_rejects_and_retries():
+    s1 = story()
+    s2 = {**story(), "id": 2, "key": "b" * 64}
+    s3 = {**story(), "id": 3, "key": "c" * 64}
+    bad = {**GOOD, "id": 2, "title": "Acme Polymers IPO subscribed 12.5 times on final day"}
+    published, rejected, notes = nw.build_rows([s1, s2, s3], [GOOD, bad])
+    assert len(published) == 1 and len(rejected) == 1
+    row = published[0]
+    assert row["ipo_slug"] == "acme-polymers-limited"
+    assert row["slug"].startswith("institutions-lead-strong-demand")
+    assert row["slug"].endswith(s1["key"][:6])
+    assert len(row["body"]) == 3
+    assert rejected[0]["status"] == "rejected" and rejected[0]["summary"] == ""
+    assert any("#3: no answer" in n for n in notes)
+    # Nothing from the source is stored.
+    for value in row.values():
+        assert "example.com" not in str(value)

@@ -8,7 +8,9 @@
 #     SUPABASE_URL          = https://YOUR-PROJECT-REF.supabase.co
 #     SUPABASE_SERVICE_KEY  = eyJ... (service_role key)
 #     FIREBASE_SERVICE_ACCOUNT = service-account JSON (optional; enables
-#                                notifications — see the last step)
+#                                notifications — see the notifications step)
+#     GEMINI_API_KEY        = Google AI Studio key (optional; enables the
+#                             IPO news writer — see the last step)
 #
 # Test it: Actions tab -> "scrape" -> "Run workflow" button.
 #
@@ -111,3 +113,19 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: python notify.py
+
+      # IPO news in our own words (scraper/news_writer.py). One Gemini
+      # request per run, free-tier Flash-Lite. Without GEMINI_API_KEY it logs
+      # "news writing is off" and exits cleanly; an exhausted quota publishes
+      # nothing and retries next run. Needs
+      # database/migrations/2026-12-10_news_posts.sql run once in Supabase.
+      #
+      #   GEMINI_API_KEY = aistudio.google.com -> Get API key -> Create key
+      - name: Write news
+        if: ${{ !cancelled() }}
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python news_writer.py
