@@ -399,7 +399,16 @@ function HeadCell({ column, sort, onSort, pinned, pinEdge, left, onPin }) {
   );
 }
 
-export default function IpoList({ ipos }) {
+/**
+ * What the admin's "Replace GMP with subscription" switch removes: the GMP
+ * columns and the GMP sorts. A GMP sort from a shared link falls back to the
+ * default order rather than ordering by a figure nobody can see.
+ */
+const GMP_SORT_KEYS = ["gmp", "gmp_pct"];
+const GMP_COLUMN_KEYS = ["gmp", "trend"];
+const DEFAULT_SORT = { key: "default", dir: "desc" };
+
+export default function IpoList({ ipos, hideGmp = false }) {
   const [statuses, setStatuses] = useState([]);
   const [boards, setBoards] = useState([]);
   // A period is a single window, not a set — "this week and last month" is
@@ -408,7 +417,13 @@ export default function IpoList({ ipos }) {
   const [period, setPeriod] = useState(DEFAULT_PERIOD);
   const [query, setQuery] = useState("");
   const [closingToday, setClosingToday] = useState(false);
-  const [sort, setSort] = useState({ key: "default", dir: "desc" });
+  const [chosenSort, setSort] = useState(DEFAULT_SORT);
+  const sort =
+    hideGmp && GMP_SORT_KEYS.includes(chosenSort.key) ? DEFAULT_SORT : chosenSort;
+  const sorts = hideGmp ? SORTS.filter((o) => !GMP_SORT_KEYS.includes(o.key)) : SORTS;
+  const columns = hideGmp
+    ? COLUMNS.filter((c) => !GMP_COLUMN_KEYS.includes(c.key))
+    : COLUMNS;
   const [pinned, setPinned] = useState(["name"]);
   const [page, setPage] = useState(1);
   // The phone's filter sheet, and the selection it is holding but has not
@@ -730,7 +745,7 @@ export default function IpoList({ ipos }) {
   const narrowed = visible.length !== filtered.length;
   // Only the rightmost pinned column casts the edge shadow, so two pinned
   // columns read as one block instead of two stacked panels.
-  const lastPinned = COLUMNS.filter((c) => pinned.includes(c.key)).slice(-1)[0];
+  const lastPinned = columns.filter((c) => pinned.includes(c.key)).slice(-1)[0];
 
   return (
     <>
@@ -866,7 +881,7 @@ export default function IpoList({ ipos }) {
           onChange={(e) => chooseSort(e.target.value)}
           aria-label="Sort IPOs"
         >
-          {SORTS.map((option) => (
+          {sorts.map((option) => (
             <option key={option.key} value={option.key}>
               {option.label}
             </option>
@@ -957,9 +972,13 @@ export default function IpoList({ ipos }) {
                     {/* Merged for the same reason as the table column, and
                         the freed cell takes issue size rather than leaving a
                         hole in the 2x2 grid. */}
-                    <Stat label="GMP → Est.">
-                      <GmpEstimate ipo={ipo} />
-                    </Stat>
+                    {hideGmp ? (
+                      <Stat label="Subscription">{times(ipo.subscription_total)}</Stat>
+                    ) : (
+                      <Stat label="GMP → Est.">
+                        <GmpEstimate ipo={ipo} />
+                      </Stat>
+                    )}
                     <Stat label="Price Band">{priceBand(ipo)}</Stat>
                     <Stat label="Issue Size">{fmtIssueSize(ipo)}</Stat>
                     <Stat
@@ -988,7 +1007,7 @@ export default function IpoList({ ipos }) {
             <table ref={tableRef}>
               <thead>
                 <tr>
-                  {COLUMNS.map((column) => (
+                  {columns.map((column) => (
                     <HeadCell
                       key={column.key}
                       column={column}
@@ -1007,7 +1026,7 @@ export default function IpoList({ ipos }) {
                   const timeline = timelineLabel(ipo, today);
                   return (
                     <tr key={ipo.slug}>
-                      {COLUMNS.map((column) => {
+                      {columns.map((column) => {
                         const isPinned = pinned.includes(column.key);
                         return (
                           <td

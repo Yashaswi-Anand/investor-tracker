@@ -7,6 +7,7 @@ import ThemeToggle from "./components/ThemeToggle";
 import ScrollJump from "./components/ScrollJump";
 import SiteMenu from "./components/SiteMenu";
 import AuthProvider from "./components/AuthProvider";
+import { getDisplayConfig, hidesAllGmp } from "../lib/site-config";
 import AuthButton from "./components/AuthButton";
 import "./globals.css";
 
@@ -120,7 +121,10 @@ const jakarta = Plus_Jakarta_Sans({
   fallback: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Arial"],
 });
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // The footer's GMP disclaimer goes only when all three website page
+  // switches on /configuration show subscription; until then a page shows GMP.
+  const hideGmp = hidesAllGmp(await getDisplayConfig());
   return (
     <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <head>
@@ -156,10 +160,19 @@ export default function RootLayout({ children }) {
         <footer className="disclaimer">
           <div className="container">
             <p className="disclaimer-text">
-              <strong>Disclaimer:</strong> GMP is unofficial and indicative
-              only. Not investment advice. Data: NSE India; GMP from
-              InvestorGain, IPO Watch and IPO Central. Verify on NSE/BSE before
-              applying.
+              {hideGmp ? (
+                <>
+                  <strong>Disclaimer:</strong> Not investment advice. Data: NSE
+                  India. Verify on NSE/BSE before applying.
+                </>
+              ) : (
+                <>
+                  <strong>Disclaimer:</strong> GMP is unofficial and indicative
+                  only. Not investment advice. Data: NSE India; GMP from
+                  InvestorGain, IPO Watch and IPO Central. Verify on NSE/BSE
+                  before applying.
+                </>
+              )}
             </p>
             <div className="footer-row">
               <div className="footer-links">

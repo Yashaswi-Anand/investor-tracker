@@ -26,6 +26,7 @@ import { MAX_PANS, watchPans } from "../../lib/pans";
 import { useAuth } from "./AuthProvider";
 import GoogleMark from "./GoogleMark";
 import PanModal from "./PanModal";
+import useIsAdmin from "./useIsAdmin";
 
 const IST = "Asia/Kolkata";
 
@@ -112,6 +113,7 @@ const ICONS = {
   eyeOff:
     "M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2",
   out: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10",
+  gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2-1.2L14.5 3h-4l-.4 2.6a7.6 7.6 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
   trash: "M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
 };
 
@@ -233,6 +235,14 @@ const QUICK = [
   { href: "/news", icon: "news", title: "IPO news", sub: "Latest headlines" },
 ];
 
+// Only for site admins (admins/{uid} in Firestore).
+const ADMIN_QUICK = {
+  href: "/configuration",
+  icon: "gear",
+  title: "Configuration",
+  sub: "Site-wide display switches",
+};
+
 export default function AccountPanel() {
   const { user, loading, busy, error, signOut, configured } = useAuth();
   const router = useRouter();
@@ -246,6 +256,8 @@ export default function AccountPanel() {
   // Set while a deletion runs, so the sign-out it causes goes to the
   // confirmation page rather than bouncing to sign-in.
   const deleting = useRef(false);
+  const { admin } = useIsAdmin();
+  const quick = admin ? [...QUICK, ADMIN_QUICK] : QUICK;
 
   useEffect(() => {
     if (!configured || deleting.current) return;
@@ -425,7 +437,7 @@ export default function AccountPanel() {
         style={{ "--rise-delay": "160ms" }}
         aria-label="Quick links"
       >
-        {QUICK.map((q) => (
+        {quick.map((q) => (
           <Link key={q.href} href={q.href} className="account-tile">
             <span className="account-tile-icon"><Icon name={q.icon} size={20} /></span>
             <span className="account-tile-text">

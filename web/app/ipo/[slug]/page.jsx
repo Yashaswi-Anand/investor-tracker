@@ -26,6 +26,7 @@ import {
   STATUS_LABEL,
   times,
 } from "../../../lib/format";
+import { getDisplayConfig } from "../../../lib/site-config";
 import { documentsFor, documentUrl } from "../../../lib/documents";
 import Financials from "../../components/Financials";
 import LiveChart from "../../components/LiveChart";
@@ -683,9 +684,9 @@ function Timeline({ ipo }) {
  * Rendered visibly on the page AND emitted as FAQPage structured data — the
  * two must always match, so they are generated here once.
  */
-function buildFaq(ipo) {
+function buildFaq(ipo, hideGmp = false) {
   const items = [
-    {
+    !hideGmp && {
       question: `What is the GMP of ${ipo.name} IPO today?`,
       answer:
         ipo.gmp != null
@@ -724,7 +725,7 @@ function buildFaq(ipo) {
     });
   }
 
-  return items;
+  return items.filter(Boolean);
 }
 
 /**
@@ -734,10 +735,10 @@ function buildFaq(ipo) {
  * window, and skipped entirely where a figure is missing — "GMP —" in a
  * WhatsApp message is worse than one line fewer.
  */
-function shareSummary(ipo) {
+function shareSummary(ipo, hideGmp = false) {
   const lines = [`${ipo.name} IPO`];
 
-  if (ipo.gmp != null) {
+  if (!hideGmp && ipo.gmp != null) {
     const pct = gmpPercent(ipo);
     const est = ipo.estimated_listing != null ? ` → ₹${ipo.estimated_listing}` : "";
     const move = pct != null ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(1)}%)` : "";
@@ -756,9 +757,11 @@ function shareSummary(ipo) {
 
 export default async function IpoDetailPage({ params }) {
   const { slug } = await params;
+  // The admin's IPO detail switch (/configuration): subscription, no GMP.
+  const { ipoDetail: hideGmp } = await getDisplayConfig();
   const [ipo, gmpHistory, subscriptionHistory, allNews] = await Promise.all([
     getIpoBySlug(slug),
-    getGmpHistory(slug),
+    hideGmp ? [] : getGmpHistory(slug),
     getSubscriptionHistory(slug),
     // Our own articles; matchNews below keeps the ones about this IPO.
     getNews(),
@@ -790,7 +793,7 @@ export default async function IpoDetailPage({ params }) {
   // The same Q&A drives both the visible FAQ section and the JSON-LD.
   // Google requires structured-data content to be visible on the page, so
   // markup describing answers the reader cannot see would be a violation.
-  const faq = buildFaq(ipo);
+  const faq = buildFaq(ipo, hideGmp);
 
   // The page had a breadcrumb and an FAQ and no subject: nothing said what
   // this document is ABOUT, so the strongest entity signal on the site's
@@ -877,7 +880,7 @@ export default async function IpoDetailPage({ params }) {
               nobody whether it is worth opening. */}
           <ShareButton
             title={`${ipo.name} IPO`}
-            summary={shareSummary(ipo)}
+            summary={shareSummary(ipo, hideGmp)}
             url={`${SITE.url}/ipo/${ipo.slug}`}
           />
         </div>
@@ -886,11 +889,15 @@ export default async function IpoDetailPage({ params }) {
         </p>
 
         <Reveal className="hero-stats-detail" count>
-          <div className="stat-gmp">
-            <Stat label="GMP">
-              <GmpValue ipo={ipo} showPercent />
-            </Stat>
-          </div>
+          {hideGmp ? (
+            <Stat label="Subscription">{times(ipo.subscription_total)}</Stat>
+          ) : (
+            <div className="stat-gmp">
+              <Stat label="GMP">
+                <GmpValue ipo={ipo} showPercent />
+              </Stat>
+            </div>
+          )}
           <Stat label="Price Band">{priceBand(ipo)}</Stat>
           {/* Next to the band because both describe the offer rather than
               what one application costs. */}
@@ -906,7 +913,8 @@ export default async function IpoDetailPage({ params }) {
             <Stat label="Listed At">
               <ListingResult ipo={ipo} />
             </Stat>
-          ) : (
+          ) : hideGmp ? null : (
+            // Band + GMP, so it goes with the GMP.
             <Stat label="Est. Listing">{inr(ipo.estimated_listing)}</Stat>
           )}
         </Reveal>
@@ -979,11 +987,13 @@ export default async function IpoDetailPage({ params }) {
         </section>
         </div>
 
-        <section className="card card-wide">
-          <h2>GMP History</h2>
-          <GmpHistory history={gmpHistory} ipo={ipo} />
-          <Credit label="GMP as reported by" sources={CREDITS.gmp} />
-        </section>
+        {!hideGmp && (
+          <section className="card card-wide">
+            <h2>GMP History</h2>
+            <GmpHistory history={gmpHistory} ipo={ipo} />
+            <Credit label="GMP as reported by" sources={CREDITS.gmp} />
+          </section>
+        )}
 
         <section className="card card-wide">
           <h2>Subscription</h2>

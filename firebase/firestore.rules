@@ -6,6 +6,8 @@ rules_version = '2';
 //   users/{uid}/pans/{PAN}               the reader's PAN numbers
 //   users/{uid}/settings/notifications   their IPO alert choices
 //   push_devices/{deviceId}              one browser's or phone's push token
+//   admins/{uid}                         who may use /configuration
+//   site_config/display                  site-wide switches (public read)
 //
 // A PAN is a government identifier, so these rules are the guarantee, not the
 // client. The client's checks are a convenience; anything that reaches the
@@ -71,6 +73,38 @@ service cloud.firestore {
       match /allotments/{id} {
         allow read, delete: if isOwner(uid);
       }
+    }
+
+    // Site admins: one document per admin, id = their Firebase uid. Created
+    // by hand in the Firebase console, never by a client. A signed-in user
+    // may read only their own entry — that is how the website decides
+    // whether to show the Configuration page.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Site-wide display switches (web/lib/site-config.js and the app): one
+    // "subscription in place of GMP" switch per page. Public to read, so the
+    // website's server and signed-out phones can follow it; only an admin
+    // may change it, always writing all four switches and nothing else.
+    match /site_config/{doc} {
+      allow get: if doc == 'display';
+      allow list, delete: if false;
+      allow create, update: if isAdmin()
+        && doc == 'display'
+        && request.resource.data.keys().hasOnly(['hideGmpHome', 'hideGmpCarousel',
+             'hideGmpIpoList', 'hideGmpIpoDetail', 'updatedAt'])
+        && request.resource.data.hideGmpHome is bool
+        && request.resource.data.hideGmpCarousel is bool
+        && request.resource.data.hideGmpIpoList is bool
+        && request.resource.data.hideGmpIpoDetail is bool
+        && request.resource.data.updatedAt == request.time;
     }
 
     // One document per browser or app install. The id is a random 128-bit
