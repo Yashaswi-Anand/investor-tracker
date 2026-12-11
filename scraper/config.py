@@ -234,7 +234,9 @@ NEWS_FEED_URL = os.environ.get(
 NEWS_USER_AGENT = (
     "InvestorTracker/1.0 (+https://investor.socialriser.com; contact via site)"
 )
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+# .strip(): a key pasted into a GitHub secret often brings a trailing newline,
+# which is not a legal HTTP header value.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
