@@ -6,6 +6,7 @@ import '../../../../config/env.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/result/result.dart';
+import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../../ipo/presentation/providers/ipo_providers.dart';
 import '../../data/datasources/news_local_data_source.dart';
 import '../../data/datasources/news_remote_data_source.dart';
@@ -69,8 +70,22 @@ final class NewsController extends AsyncNotifier<NewsFeed> {
 }
 
 /// Live issues with stories, most covered first.
-final companiesInNewsProvider = Provider<List<CompanyNews>>((ref) {
+/// The loaded articles, less any written about an IPO the site owner has
+/// hidden. Null while the feed has not loaded.
+final shownNewsProvider = Provider<List<NewsArticle>?>((ref) {
   final articles = ref.watch(newsProvider).value?.articles;
+  if (articles == null) return null;
+  final hidden = ref.watch(hiddenIpoSlugsProvider);
+  if (hidden.isEmpty) return articles;
+  return [
+    for (final article in articles)
+      if (article.ipoSlug == null || !hidden.contains(article.ipoSlug))
+        article,
+  ];
+});
+
+final companiesInNewsProvider = Provider<List<CompanyNews>>((ref) {
+  final articles = ref.watch(shownNewsProvider);
   if (articles == null || articles.isEmpty) return const [];
   return companiesInTheNews(articles, ref.watch(sortedIposProvider));
 });
@@ -89,7 +104,7 @@ final class NewsCompanyFilter extends Notifier<String?> {
 
 /// The articles on screen, after the company filter.
 final visibleNewsProvider = Provider<List<NewsArticle>>((ref) {
-  final articles = ref.watch(newsProvider).value?.articles ?? const [];
+  final articles = ref.watch(shownNewsProvider) ?? const [];
   final slug = ref.watch(newsCompanyFilterProvider);
   if (slug == null) return articles;
   final company = ref
@@ -103,6 +118,6 @@ final visibleNewsProvider = Provider<List<NewsArticle>>((ref) {
 
 /// One article by its slug, from the loaded feed, or null.
 final newsArticleProvider = Provider.family<NewsArticle?, String>((ref, slug) {
-  final articles = ref.watch(newsProvider).value?.articles ?? const [];
+  final articles = ref.watch(shownNewsProvider) ?? const [];
   return articles.where((article) => article.slug == slug).firstOrNull;
 });

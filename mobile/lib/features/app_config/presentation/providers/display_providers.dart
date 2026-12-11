@@ -117,3 +117,39 @@ final hideGmpIpoListProvider = Provider<bool>(
 final hideGmpIpoDetailProvider = Provider<bool>(
   (ref) => ref.watch(gmpVisibilityProvider.select((v) => v.ipoDetail)),
 );
+
+/// The IPOs the site owner has hidden, live from Firestore
+/// (`site_config/hidden_ipos`). Remembered on the device like the GMP
+/// switches, so a hidden IPO does not flash back in on the next launch.
+final remoteHiddenIposProvider = StreamProvider<Set<String>>((ref) {
+  if (!ref.watch(firebaseReadyProvider)) return Stream.value(const {});
+  final prefs = ref.watch(sharedPreferencesProvider);
+  final source = ref.watch(siteDisplayDataSourceProvider);
+  final firstDelay = ref.watch(hideGmpRetryDelayProvider);
+  return _listenWithRetry(source.watchHiddenIpos, firstDelay).map((slugs) {
+    final saved = _savedHidden(prefs);
+    if (saved == null ||
+        saved.length != slugs.length ||
+        !saved.containsAll(slugs)) {
+      unawaited(prefs.setStringList(StorageKeys.hiddenIpos, slugs.toList()));
+    }
+    return slugs;
+  });
+});
+
+Set<String>? _savedHidden(SharedPreferences prefs) {
+  final list = prefs.getStringList(StorageKeys.hiddenIpos);
+  return list?.toSet();
+}
+
+/// Slugs to leave out of every list, carousel, summary and detail screen.
+///
+/// Until Firestore answers: the copy saved on the device. Without Firebase,
+/// or after an error with nothing saved: nothing is hidden.
+final hiddenIpoSlugsProvider = Provider<Set<String>>((ref) {
+  if (!ref.watch(firebaseReadyProvider)) return const {};
+  final remote = ref.watch(remoteHiddenIposProvider);
+  return remote.value ??
+      _savedHidden(ref.read(sharedPreferencesProvider)) ??
+      const {};
+});

@@ -24,6 +24,11 @@ final class FakeSiteDisplay implements SiteDisplayDataSource {
     if (listens > 1) controller = StreamController<GmpVisibility>();
     return controller.stream;
   }
+
+  final hidden = StreamController<Set<String>>.broadcast();
+
+  @override
+  Stream<Set<String>> watchHiddenIpos() => hidden.stream;
 }
 
 Future<(ProviderContainer, SharedPreferences, FakeSiteDisplay)> setUpContainer({

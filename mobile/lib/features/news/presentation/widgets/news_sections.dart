@@ -20,7 +20,7 @@ class HomeNewsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final articles = ref.watch(newsProvider).value?.articles;
+    final articles = ref.watch(shownNewsProvider);
     if (articles == null || articles.isEmpty) return const SizedBox.shrink();
 
     return Padding(
@@ -71,7 +71,7 @@ class IpoNewsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final articles = ref.watch(newsProvider).value?.articles;
+    final articles = ref.watch(shownNewsProvider);
     if (articles == null) return const SizedBox.shrink();
     final matched = matchNews(articles, ipo);
     if (matched.isEmpty) return const SizedBox.shrink();

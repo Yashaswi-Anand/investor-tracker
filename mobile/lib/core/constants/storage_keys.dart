@@ -46,6 +46,10 @@ abstract final class StorageKeys {
   /// flashing GMP.
   static const String gmpVisibility = 'display.gmp_visibility';
 
+  /// The IPOs the site owner has hidden (slugs), as last read from
+  /// Firestore.
+  static const String hiddenIpos = 'display.hidden_ipos';
+
   /// The launcher icon last applied, so iOS does not show its system alert
   /// for a change that has already happened.
   static const String launcherIconApplied = 'launcher_icon.applied';

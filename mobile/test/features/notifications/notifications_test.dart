@@ -381,10 +381,11 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(IpoDetailPage), findsOneWidget);
 
-      // Allotment is a website page: no in-app navigation, no crash.
+      // The allotment check is switched off: its link lands on the list.
       openPushLink(router, '/allotment');
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      expect(router.routeInformationProvider.value.uri.path, '/ipo');
     },
   );
 

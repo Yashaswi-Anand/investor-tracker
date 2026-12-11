@@ -215,6 +215,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
   Duration splashMinDuration = Duration.zero,
   PlayUpdateService playUpdateService = const NoopPlayUpdateService(),
   GmpVisibility gmpVisibility = GmpVisibility.none,
+  Set<String> hiddenIpos = const {},
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.onboardingSeen: onboardingSeen,
@@ -253,6 +254,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
         ),
         playUpdateServiceProvider.overrideWithValue(playUpdateService),
         gmpVisibilityProvider.overrideWithValue(gmpVisibility),
+        hiddenIpoSlugsProvider.overrideWithValue(hiddenIpos),
       ],
       child: const InvestorApp(),
     ),

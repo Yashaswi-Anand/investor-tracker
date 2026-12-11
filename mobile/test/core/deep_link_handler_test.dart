@@ -18,9 +18,16 @@ void main() {
   });
 
   test('a path with no screen yet opens on the website', () {
-    final target = resolve('/allotment?pan=1');
+    final target = resolve('/about?tab=1');
     expect(target, isA<WebsiteTarget>());
-    expect((target! as WebsiteTarget).uri.toString(), '$site/allotment?pan=1');
+    expect((target! as WebsiteTarget).uri.toString(), '$site/about?tab=1');
+  });
+
+  test('allotment links land on the IPO list while the check is off', () {
+    final target = resolve('/allotment?pan=1');
+    expect(target, isA<InAppTarget>());
+    expect((target! as InAppTarget).location, '/ipo');
+    expect(resolve('$site/allotment'), isA<InAppTarget>());
   });
 
   test('another site opens in the browser', () {

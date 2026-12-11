@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/env.dart';
+import '../constants/features.dart';
 import 'route_paths.dart';
 
 /// Where a link from the config should go.
@@ -64,6 +65,13 @@ abstract final class DeepLinkHandler {
     }
 
     final path = uri.path.isEmpty ? '/' : uri.path;
+    // The allotment check is switched off: an old banner or alert that
+    // points at it lands on the IPO list rather than a missing page.
+    if (ownSite &&
+        !Features.allotmentCheck &&
+        (path == '/allotment' || path.startsWith('/allotment/'))) {
+      return const InAppTarget(RoutePaths.ipos);
+    }
     if (ownSite && RoutePaths.isNative(path)) {
       final query = uri.hasQuery ? '?${uri.query}' : '';
       return InAppTarget('$path$query');

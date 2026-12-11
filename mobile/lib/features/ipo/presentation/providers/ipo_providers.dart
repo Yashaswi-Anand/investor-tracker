@@ -73,11 +73,20 @@ final class IpoListController extends AsyncNotifier<IpoListSnapshot> {
   }
 }
 
-/// The list in the site's order, or empty while loading.
+/// The list in the site's order, or empty while loading. IPOs the site
+/// owner has hidden are left out here, so every list, carousel, summary and
+/// news filter built on this one leaves them out too.
 final sortedIposProvider = Provider<List<Ipo>>((ref) {
   final snapshot = ref.watch(ipoListProvider).value;
   if (snapshot == null) return const [];
-  return const SortIpos()(snapshot.ipos, ref.watch(istTodayProvider));
+  final hidden = ref.watch(hiddenIpoSlugsProvider);
+  final visible = hidden.isEmpty
+      ? snapshot.ipos
+      : [
+          for (final ipo in snapshot.ipos)
+            if (!hidden.contains(ipo.slug)) ipo,
+        ];
+  return const SortIpos()(visible, ref.watch(istTodayProvider));
 });
 
 /// Day-over-day GMP change and sparkline per IPO. Optional decoration: a

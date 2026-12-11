@@ -266,6 +266,26 @@ void main() {
     );
   });
 
+  testWidgets('an IPO the admin hid is in no list and has no page', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+      hiddenIpos: const {'beta-foods'},
+    );
+    await go(tester, '/ipo');
+    expect(find.text('Alpha Tech'), findsWidgets);
+    expect(find.text('Beta Foods'), findsNothing);
+
+    // An old link or alert to it lands on "not in our list".
+    await go(tester, '/ipo/beta-foods');
+    expect(find.text("This IPO isn't in our list."), findsOneWidget);
+    expect(find.text('Beta Foods'), findsNothing);
+  });
+
   testWidgets('a card opens the detail with every section', (tester) async {
     await pumpInvestorApp(
       tester,

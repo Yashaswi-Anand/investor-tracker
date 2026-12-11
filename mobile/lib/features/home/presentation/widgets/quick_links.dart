@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/constants/features.dart';
 import '../../../../core/router/deep_link_handler.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/presentation/providers/remote_text.dart';
@@ -23,12 +24,13 @@ class QuickLinks extends ConsumerWidget {
         l10n.quickLinkIposHint,
         '/ipo',
       ),
-      (
-        Icons.verified_rounded,
-        l10n.quickLinkAllotment,
-        l10n.quickLinkAllotmentHint,
-        '/allotment',
-      ),
+      if (Features.allotmentCheck)
+        (
+          Icons.verified_rounded,
+          l10n.quickLinkAllotment,
+          l10n.quickLinkAllotmentHint,
+          '/allotment',
+        ),
       (
         Icons.article_rounded,
         l10n.quickLinkNews,

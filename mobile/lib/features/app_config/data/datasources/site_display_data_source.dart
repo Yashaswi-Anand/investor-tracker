@@ -9,6 +9,21 @@ abstract interface class SiteDisplayDataSource {
   /// Emits on every change. A missing document or field shows GMP (see
   /// [GmpVisibility.fromJson] for the older single switch).
   Stream<GmpVisibility> watchGmpVisibility();
+
+  /// Slugs of the IPOs the site owner has hidden from the app and the
+  /// website. Emits on every change; a missing document hides nothing.
+  Stream<Set<String>> watchHiddenIpos();
+}
+
+/// The `slugs` list of a `site_config/hidden_ipos` document, defensively:
+/// anything that is not a non-empty string is ignored.
+Set<String> hiddenSlugsFromJson(Map<String, Object?>? data) {
+  final raw = data?['slugs'];
+  if (raw is! List) return const {};
+  return {
+    for (final slug in raw)
+      if (slug is String && slug.trim().isNotEmpty) slug.trim(),
+  };
 }
 
 /// `site_config/display` in Firestore — the document the website's admin
@@ -31,4 +46,13 @@ final class FirestoreSiteDisplayDataSource implements SiteDisplayDataSource {
       // skipped rather than taken as "show GMP".
       .where((snap) => snap.exists || !snap.metadata.isFromCache)
       .map((snap) => GmpVisibility.fromJson(snap.data()));
+
+  @override
+  Stream<Set<String>> watchHiddenIpos() => _db
+      .collection('site_config')
+      .doc('hidden_ipos')
+      .snapshots()
+      // As above: an empty offline cache is not the server saying "none".
+      .where((snap) => snap.exists || !snap.metadata.isFromCache)
+      .map((snap) => hiddenSlugsFromJson(snap.data()));
 }

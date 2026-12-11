@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../config/env.dart';
+import '../../../../core/constants/features.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/router/deep_link_handler.dart';
 import '../../../../core/router/route_paths.dart';
@@ -36,6 +38,19 @@ class IpoDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Hidden by the site owner: not shown, even from an old link or alert.
+    if (ref.watch(hiddenIpoSlugsProvider).contains(slug)) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: MessageView(
+          icon: Icons.visibility_off_rounded,
+          title: l10n.ipoNotFound,
+          message: '',
+          actionLabel: l10n.quickLinkIpos,
+          onAction: () => context.go(RoutePaths.ipos),
+        ),
+      );
+    }
     final detail = ref.watch(ipoDetailProvider(slug));
     final ipo = detail.value ?? ref.watch(ipoPreviewProvider(slug));
     // The site owner's switch: no GMP figure, history or share line.
@@ -244,7 +259,7 @@ class _Header extends StatelessWidget {
         EntranceFade(index: 1, offset: 18, child: _FactPanel(facts: stats)),
         // The registrar link was removed at the owner's request; allotment
         // is checked from our own page.
-        if (allotmentOut) ...[
+        if (allotmentOut && Features.allotmentCheck) ...[
           const SizedBox(height: 12),
           Align(
             alignment: AlignmentDirectional.centerStart,
