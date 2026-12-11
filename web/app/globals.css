@@ -1772,6 +1772,42 @@ td[data-col="name"] { white-space: normal; min-width: 150px; max-width: 220px; }
 }
 .news-link:hover::before { opacity: 1; width: 4px; }
 
+/* The article's branded card. Full-bleed across the top of the card: the
+   negative margins cancel .news-link's padding so the image meets the
+   border instead of floating inside it. */
+.news-thumb {
+  display: block;
+  width: calc(100% + 36px);
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  margin: -16px -18px 4px;
+  object-fit: cover;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.news-item[data-lead] .news-thumb {
+  width: calc(100% + 52px);
+  margin: -24px -26px 6px;
+}
+@media (min-width: 900px) {
+  /* The lead's image beside its text rather than above it: a 1200px-wide
+     card stacked above a headline would push the story below the fold. */
+  .news-item[data-lead] .news-link {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    column-gap: 26px;
+    align-content: start;
+  }
+  .news-item[data-lead] .news-thumb {
+    grid-row: 1 / span 4;
+    width: calc(100% + 26px);
+    height: calc(100% + 48px);
+    margin: -24px 0 -24px -26px;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+}
+
 .news-eyebrow {
   display: flex;
   align-items: center;
@@ -1846,6 +1882,101 @@ td[data-col="name"] { white-space: normal; min-width: 150px; max-width: 220px; }
 .news-card .news-link:hover::before { opacity: 1; }
 .news-card .news-list { gap: 2px; }
 .news-card .news-title { font-size: 0.92rem; }
+/* The compact list on an IPO page is headlines only. */
+.news-card .news-thumb { display: none; }
+
+/* ---- one article (/news/[slug]) ---- */
+.article {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.article-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.article-crumbs a { color: var(--primary); }
+.article-kicker {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.article-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.45rem, 3.6vw, 2.05rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.article-lede {
+  margin: 0 0 14px;
+  font-size: 1.04rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.article-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  margin: 0 0 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.article-body p {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 68ch;
+}
+.article-ipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+}
+.article-ipo strong { display: block; font-size: 0.98rem; }
+.article-ipo span { font-size: 0.82rem; color: var(--text-2); }
+.article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.article-tags li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.article-more { margin-top: 34px; }
+.article-more h2 { margin: 0 0 12px; font-size: 1.1rem; }
 
 /* ==========================================================================
    Reveal — charts draw in and figures count up as they scroll into view

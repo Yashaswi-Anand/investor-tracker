@@ -1,9 +1,10 @@
 import { SITE } from "../lib/config";
 import { getAllSlugs } from "../lib/data";
+import { getNewsSlugs } from "../lib/news";
 
 /** Dynamic sitemap built from the database — served at /sitemap.xml. */
 export default async function sitemap() {
-  const rows = await getAllSlugs();
+  const [rows, news] = await Promise.all([getAllSlugs(), getNewsSlugs()]);
 
   // lastModified was `new Date()` for every static page, which reports the
   // moment the sitemap was requested rather than the moment anything
@@ -51,6 +52,14 @@ export default async function sitemap() {
       lastModified: newest,
       changeFrequency: "daily",
       priority: 0.6,
+    })),
+    // Our own articles. Written once and not edited, so the publish time is
+    // the honest lastmod.
+    ...news.map(({ slug, published_at }) => ({
+      url: `${SITE.url}/news/${slug}`,
+      lastModified: published_at ? new Date(published_at) : undefined,
+      changeFrequency: "monthly",
+      priority: 0.5,
     })),
     // These change once a year at most, and saying otherwise every time the
     // sitemap is requested is the same lie as above, only slower to notice.

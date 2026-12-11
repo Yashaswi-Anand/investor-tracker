@@ -1,117 +1,93 @@
 /**
- * IPO news, read from the publisher's RSS feed.
+ * IPO news, written by IPO Investor.
  *
- * Fetched on the server and cached for NEWS.revalidateSeconds, so the number
- * of requests the publisher sees depends on the clock rather than on how many
- * people are reading the site. The pages themselves are force-dynamic; without
- * that cache every visitor would cost them a request.
+ * Every article here is our own: scraper/news_writer.py takes the facts of
+ * the day's IPO stories, has them written up in original words together with
+ * our own IPO data, checks that nothing was copied and that every figure is
+ * one we can stand behind, and stores the result in `news_posts`. This file
+ * only reads that table. No publisher text, image or link is ever shown.
  *
- * Headlines and links only — never the article body. The feed carries a short
- * summary and we show a trimmed version of it; the story stays on the
- * publisher's page, where the byline and the advertising are.
+ * Reads fail soft like everything in lib/data.js: no database means no news
+ * section, never an error page.
  */
 
-import { NEWS } from "./config";
+import { NEWS, isConfigured, supabaseHeaders, supabaseUrl } from "./config";
 
-const CDATA = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/;
-const TAGS = /<[^>]+>/g;
+const LIST_COLUMNS = "slug,title,summary,company,ipo_slug,tags,published_at";
+const FULL_COLUMNS = `${LIST_COLUMNS},body`;
 
-const ENTITIES = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  "#39": "'",
-  nbsp: " ",
-};
-
-function decode(text) {
-  return String(text || "")
-    .replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (whole, code) => {
-      if (ENTITIES[code] !== undefined) return ENTITIES[code];
-      if (code[0] === "#") {
-        const n = code[1] === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-        return Number.isFinite(n) ? String.fromCodePoint(n) : whole;
-      }
-      return whole;
-    })
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** The text of one XML tag, CDATA unwrapped and entities decoded. */
-function tag(xml, name) {
-  const match = xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "i"));
-  if (!match) return "";
-  const inner = match[1];
-  const cdata = inner.match(CDATA);
-  return decode((cdata ? cdata[1] : inner).replace(TAGS, " "));
-}
-
-/** Trim to a word boundary rather than mid-word. */
-function trim(text, limit) {
-  if (text.length <= limit) return text;
-  const cut = text.slice(0, limit);
-  const space = cut.lastIndexOf(" ");
-  return (space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[,;:.\s]+$/, "") + "…";
-}
-
-/**
- * Parse an RSS document into plain article objects.
- *
- * Deliberately a small regex reader rather than an XML dependency: the shape
- * consumed here is five fields of one feed, and a parser would be several
- * times the weight of everything it is parsing.
- */
-export function parseFeed(xml) {
-  const items = String(xml || "").match(/<item[\s>][\s\S]*?<\/item>/gi) || [];
-  const out = [];
-
-  for (const item of items) {
-    const title = tag(item, "title");
-    const link = tag(item, "link");
-    // Only http(s) links are kept: the feed is third-party input, and a
-    // javascript: or data: href would be rendered straight into an anchor.
-    if (!title || !/^https?:\/\//i.test(link)) continue;
-
-    const published = Date.parse(tag(item, "pubDate"));
-    out.push({
-      title,
-      link,
-      summary: trim(tag(item, "description"), 180),
-      published: Number.isFinite(published) ? new Date(published).toISOString() : null,
-      publishedMs: Number.isFinite(published) ? published : 0,
-    });
-  }
-
-  // Newest first, and de-duplicated by link: a feed can carry the same story
-  // twice when it has been updated.
-  const seen = new Set();
-  return out
-    .sort((a, b) => b.publishedMs - a.publishedMs)
-    .filter((a) => (seen.has(a.link) ? false : seen.add(a.link)));
-}
-
-/**
- * The latest IPO stories, or an empty list.
- *
- * Never throws. News is the one thing on this site that is decoration rather
- * than record: if the publisher is unreachable the section simply does not
- * appear, which is a better outcome than an error page over a headline.
- */
-export async function getNews() {
-  if (!NEWS.feedUrl) return [];
+async function read(query) {
+  if (!isConfigured()) return [];
   try {
-    const response = await fetch(NEWS.feedUrl, {
-      headers: { "User-Agent": NEWS.userAgent, Accept: "application/rss+xml, application/xml, text/xml" },
-      next: { revalidate: NEWS.revalidateSeconds },
+    const res = await fetch(`${supabaseUrl("newsPosts")}?${query}`, {
+      headers: supabaseHeaders(),
+      // A minute is plenty: articles arrive a few times a day, and the
+      // news page is the most-read page that is not about one IPO.
+      next: { revalidate: 60 },
     });
-    if (!response.ok) return [];
-    return parseFeed(await response.text());
+    if (!res.ok) return [];
+    const body = await res.json();
+    return Array.isArray(body) ? body : [];
   } catch {
     return [];
   }
+}
+
+/** Path of an article's page. */
+export const newsPath = (slug) => `/news/${slug}`;
+
+/** Path of an article's image: a branded card drawn by opengraph-image.jsx. */
+export const newsImagePath = (slug) => `/news/${slug}/opengraph-image`;
+
+/** A stored row -> the article object every component uses. */
+export function toArticle(row) {
+  return {
+    slug: row.slug,
+    // `link` is the identity the list and filter components key on. It is our
+    // own page now, never a third-party URL.
+    link: newsPath(row.slug),
+    image: newsImagePath(row.slug),
+    title: row.title,
+    summary: row.summary,
+    body: Array.isArray(row.body) ? row.body.filter(Boolean) : undefined,
+    company: row.company || null,
+    ipoSlug: row.ipo_slug || null,
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    published: row.published_at || null,
+  };
+}
+
+/** The latest articles, newest first, or an empty list. Never throws. */
+export async function getNews(limit = NEWS.pageSize) {
+  const rows = await read(
+    `select=${LIST_COLUMNS}&status=eq.published&order=published_at.desc&limit=${limit}`
+  );
+  return rows.map(toArticle);
+}
+
+/** The latest articles WITH their text, for the app's feed. */
+export async function getNewsWithBody(limit = 40) {
+  const rows = await read(
+    `select=${FULL_COLUMNS}&status=eq.published&order=published_at.desc&limit=${limit}`
+  );
+  return rows.map(toArticle);
+}
+
+/** One article with its body, or null. */
+export async function getNewsPost(slug) {
+  if (!slug || !/^[a-z0-9-]{3,120}$/.test(slug)) return null;
+  const rows = await read(
+    `select=${FULL_COLUMNS}&status=eq.published&slug=eq.${encodeURIComponent(slug)}&limit=1`
+  );
+  return rows[0] ? toArticle(rows[0]) : null;
+}
+
+/** Every published slug, for the sitemap. */
+export async function getNewsSlugs(limit = 1000) {
+  const rows = await read(
+    `select=slug,published_at&status=eq.published&order=published_at.desc&limit=${limit}`
+  );
+  return rows;
 }
 
 /** Words too common to identify a company on their own. */
@@ -140,22 +116,24 @@ export function nameTokens(ipo) {
 /**
  * Articles that are actually about this IPO.
  *
- * Requires the company's leading distinctive word as a WHOLE word. Substring
- * matching was the first attempt and it is wrong in a way that matters here:
- * "ABH" appears inside "abhi", and an unrelated story filed under a company's
- * name is worse than no story at all on a page people read before spending
- * money. A second token, where the name has one, must appear too.
+ * The writer links an article to the IPO it was written about (ipoSlug), and
+ * that link wins. Otherwise the company's leading distinctive word must appear
+ * as a WHOLE word — "ABH" appears inside "abhi", and an unrelated story filed
+ * under a company's name is worse than no story at all on a page people read
+ * before spending money. A second token, where the name has one, must appear
+ * too.
  */
 export function matchNews(articles, ipo) {
   const tokens = nameTokens(ipo);
-  if (!tokens.length) return [];
 
   const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const whole = (w) => new RegExp(`(^|[^a-z0-9])${escape(w)}([^a-z0-9]|$)`, "i");
-  const lead = whole(tokens[0]);
+  const lead = tokens.length ? whole(tokens[0]) : null;
   const second = tokens[1] ? whole(tokens[1]) : null;
 
   return (articles || []).filter((a) => {
+    if (a.ipoSlug) return a.ipoSlug === ipo?.slug;
+    if (!lead) return false;
     const hay = `${a.title} ${a.summary}`;
     if (!lead.test(hay)) return false;
     // A single distinctive word is enough only when the name has just one.

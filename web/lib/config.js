@@ -63,24 +63,10 @@ export const SUPABASE = {
     ipos: "/rest/v1/ipos",
     gmpHistory: "/rest/v1/gmp_history",
     subscriptionHistory: "/rest/v1/subscription_history",
+    newsPosts: "/rest/v1/news_posts",
   },
 };
 
-/**
- * IPO news.
- *
- * The Economic Times IPO feed, which is published for syndication and whose
- * robots.txt allows it (`User-agent: *` / `Allow: /`; none of its disallow
- * rules touch /rssfeeds/). Checked before this was wired up.
- *
- * Google News RSS was the obvious first choice and is NOT used: its
- * robots.txt is `Disallow: /` with an allow-list that does not include
- * /rss/, and this project honours robots.txt everywhere else.
- *
- * `revalidateSeconds` is the whole politeness story on the web side. The
- * pages are force-dynamic, so without it every visitor would cost the
- * publisher a request; with it they cost at most four an hour between them.
- */
 /**
  * Who the figures belong to, named wherever they are shown. GMP is reported
  * by these sites; market prices are NSE's.
@@ -94,15 +80,19 @@ export const CREDITS = {
   nse: { name: "NSE India", url: "https://www.nseindia.com" },
 };
 
+/**
+ * IPO news — written by IPO Investor.
+ *
+ * Articles are original: scraper/news_writer.py takes the facts of the day's
+ * IPO stories, has them written up in our own words alongside our own IPO
+ * data, checks nothing was copied, and stores them in news_posts. The site
+ * and the app read only that table; no publisher text, image or link is
+ * shown anywhere.
+ */
 export const NEWS = {
-  feedUrl:
-    process.env.NEWS_FEED_URL ||
-    "https://economictimes.indiatimes.com/markets/ipos/fpos/rssfeeds/14655708.cms",
-  publisher: "The Economic Times",
-  publisherUrl: "https://economictimes.indiatimes.com/markets/ipos/fpos",
-  revalidateSeconds: 900,
-  userAgent:
-    "InvestorTracker/1.0 (+https://investor.socialriser.com; contact via site)",
+  author: "IPO Investor Desk",
+  // How many articles the news page and the app's feed list.
+  pageSize: 60,
 };
 
 /**
