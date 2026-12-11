@@ -1,3 +1,4 @@
+import { getAllIpos } from "../../lib/data";
 import ConfigurationPanel from "../components/ConfigurationPanel";
 
 /**
@@ -14,11 +15,20 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ConfigurationPage() {
+export default async function ConfigurationPage({ searchParams }) {
+  const { tab } = await searchParams;
+  // Every IPO, hidden ones included, for the Hidden IPOs tab. Only the
+  // fields the tab shows: names and dates are public anyway.
+  const ipos = (await getAllIpos({ includeHidden: true })).map((ipo) => ({
+    slug: ipo.slug,
+    name: ipo.short_name || ipo.name || ipo.slug,
+    status: ipo.status || null,
+    open_date: ipo.open_date || null,
+  }));
   return (
     <div className="container page-pad">
       <div className="auth-wrap account-wrap">
-        <ConfigurationPanel />
+        <ConfigurationPanel ipos={ipos} initialTab={tab} />
       </div>
     </div>
   );

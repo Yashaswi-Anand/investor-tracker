@@ -1,4 +1,4 @@
-import { SITE } from "../lib/config";
+import { FEATURES, SITE } from "../lib/config";
 import { getAllSlugs } from "../lib/data";
 import { getNewsSlugs } from "../lib/news";
 
@@ -40,13 +40,17 @@ export default async function sitemap() {
       changeFrequency: "daily",
       priority: 0.9,
     },
-    // /allotment is back — restored October 2026 with multi-issue batch checking.
-    {
-      url: `${SITE.url}/allotment`,
-      lastModified: newest,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
+    // /allotment only while the feature is switched on (lib/config FEATURES).
+    ...(FEATURES.allotmentCheck
+      ? [
+          {
+            url: `${SITE.url}/allotment`,
+            lastModified: newest,
+            changeFrequency: "daily",
+            priority: 0.9,
+          },
+        ]
+      : []),
     ...["/news", "/about", "/editorial", "/contact"].map((path) => ({
       url: `${SITE.url}${path}`,
       lastModified: newest,

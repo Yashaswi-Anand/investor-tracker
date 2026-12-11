@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { deleteAccount, deletionErrorMessage } from "../../lib/account-deletion";
+import { FEATURES } from "../../lib/config";
 import { watchAllotments } from "../../lib/allotments";
 import { MAX_PANS, watchPans } from "../../lib/pans";
 import { useAuth } from "./AuthProvider";
@@ -229,7 +230,9 @@ function Icon({ name, size = 18 }) {
 }
 
 const QUICK = [
-  { href: "/allotment", icon: "check", title: "Check allotment", sub: "Your PANs, every issue" },
+  ...(FEATURES.allotmentCheck
+    ? [{ href: "/allotment", icon: "check", title: "Check allotment", sub: "Your PANs, every issue" }]
+    : []),
   { href: "/", icon: "chart", title: "Live dashboard", sub: "GMP and subscription" },
   { href: "/ipo", icon: "list", title: "All IPOs", sub: "Mainboard and SME" },
   { href: "/news", icon: "news", title: "IPO news", sub: "Latest headlines" },
@@ -351,6 +354,8 @@ export default function AccountPanel() {
         </div>
 
         <dl className="account-stats">
+          {FEATURES.allotmentCheck ? (
+          <>
           <div className="account-stat">
             <span className="account-stat-icon"><Icon name="card" /></span>
             <dt>Saved PANs</dt>
@@ -366,6 +371,8 @@ export default function AccountPanel() {
               <span className="account-stat-figure num">{allotted ?? "—"}</span>
             </dd>
           </div>
+          </>
+          ) : null}
           <div className="account-stat">
             <span className="account-stat-icon"><Icon name="calendar" /></span>
             <dt>Member since</dt>
@@ -379,6 +386,7 @@ export default function AccountPanel() {
         </dl>
       </section>
 
+      {FEATURES.allotmentCheck ? (
       <section
         className="card account-card account-section account-rise"
         style={{ "--rise-delay": "80ms" }}
@@ -431,6 +439,7 @@ export default function AccountPanel() {
           <PanModal uid={uid} existing={pans || []} onClose={() => setAdding(false)} />
         ) : null}
       </section>
+      ) : null}
 
       <nav
         className="account-quick account-rise"

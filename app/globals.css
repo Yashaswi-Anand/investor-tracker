@@ -4597,3 +4597,85 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 @media (prefers-reduced-motion: reduce) {
   .config-switch, .config-switch-knob { transition: none; }
 }
+
+/* Configuration tabs and the Hidden IPOs tab. */
+.config-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.config-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 7px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.config-tab[data-on] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.config-tab:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 2px; }
+.hide-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 10px;
+  font-size: 1.02rem;
+}
+.hide-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.hide-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hide-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.hide-row[data-hidden] { border-style: dashed; background: transparent; }
+.hide-text { display: grid; gap: 2px; min-width: 0; }
+.hide-text strong { overflow-wrap: anywhere; }
+.hide-text small { color: var(--text-2); }
+.hide-btn { flex: none; min-width: 72px; }
+.hide-search {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.hide-search:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 1px; }
+.hide-empty { margin: 6px 0; color: var(--text-muted); font-size: 0.92rem; }
+.ipo-admin-hide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  font-size: 0.92rem;
+  color: var(--text-2);
+}
