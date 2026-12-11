@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { NEWS } from "../../lib/config";
 import { fmtDate } from "../../lib/format";
 
@@ -8,8 +9,8 @@ import { fmtDate } from "../../lib/format";
  * the card rather than the size of the text — this is read on phones, and a
  * headline is a bigger thing to hit than a link inside it.
  *
- * `rel="nofollow"` because these are third-party links we did not choose
- * individually, and `noopener` because they open in a new tab.
+ * Every article is our own and opens on its own page here. The image is the
+ * article's branded card (opengraph-image.jsx), not a publisher's photo.
  *
  * `lead` gives the first story on the news page the width of the page and a
  * larger setting. A feed of twenty identical cards has no shape and nothing to
@@ -36,14 +37,24 @@ function Article({ article, lead }) {
   const when = ago(article.published);
   return (
     <li className="news-item" data-lead={lead || undefined}>
-      <a
-        className="news-link"
-        href={article.link}
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-      >
+      <Link className="news-link" href={article.link}>
+        {article.image && (
+          // Decorative: the headline beside it carries the meaning. Plain
+          // <img> because the card is generated per article on our own
+          // server; next/image would only proxy it a second time.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="news-thumb"
+            src={article.image}
+            alt=""
+            width={1200}
+            height={630}
+            loading={lead ? "eager" : "lazy"}
+            decoding="async"
+          />
+        )}
         <span className="news-eyebrow">
-          <span className="news-source">{NEWS.publisher}</span>
+          <span className="news-source">{article.company || NEWS.author}</span>
           {when && (
             <>
               <span className="news-dot" aria-hidden="true" />
@@ -58,7 +69,7 @@ function Article({ article, lead }) {
         {/* Decorative: the anchor already says where it goes, and its own
             text is the headline. */}
         <span className="news-go" aria-hidden="true">
-          Read the story
+          Read more
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
             <path
               d="M3 8h9M8.5 4l4 4-4 4"
@@ -69,7 +80,7 @@ function Article({ article, lead }) {
             />
           </svg>
         </span>
-      </a>
+      </Link>
     </li>
   );
 }

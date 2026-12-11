@@ -4,15 +4,14 @@ import { getNews, matchNews } from "../../lib/news";
 import NewsCompanies from "../components/NewsCompanies";
 import NewsFilter from "../components/NewsFilter";
 
-// Same reasoning as every other page here: the feed moves during the day and
-// a build-time snapshot would show yesterday's headlines. The fetch inside
-// getNews() carries its own cache, so this costs the publisher nothing extra.
+// Same reasoning as every other page here: new articles arrive during the day
+// and a build-time snapshot would show yesterday's.
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "IPO News — Latest Indian IPO Headlines",
+  title: "IPO News — Latest Indian IPO News and Updates",
   description:
-    "The latest Indian IPO news: new issues, listings, subscription and grey market coverage, updated through the day.",
+    "Indian IPO news explained simply: new issues, subscription, GMP, allotment and listings, with price band, lot and dates for every IPO. Updated through the day.",
   alternates: { canonical: "/news" },
 };
 
@@ -58,11 +57,8 @@ export default async function NewsPage() {
         </p>
         <h1 className="news-h1">IPO News</h1>
         <p className="subtitle news-lede">
-          Indian IPO headlines from{" "}
-          <a href={NEWS.publisherUrl} target="_blank" rel="noopener noreferrer nofollow">
-            {NEWS.publisher}
-          </a>
-          , in one place.
+          What is happening in Indian IPOs today, explained simply, with the
+          price band, dates, GMP and subscription for each issue.
         </p>
       </section>
 
@@ -71,7 +67,7 @@ export default async function NewsPage() {
       {articles.length === 0 ? (
         <section className="card card-wide">
           <p className="subtitle subtitle-flush">
-            Headlines are unavailable right now.
+            No news yet today. Check back soon.
           </p>
         </section>
       ) : (
@@ -79,9 +75,9 @@ export default async function NewsPage() {
       )}
 
       <p className="disclaimer news-disclaimer">
-        Headlines and summaries are reproduced from {NEWS.publisher} and remain
-        their copyright. {SITE.name} does not write, edit or endorse them, and
-        nothing here is investment advice.
+        Articles are written by {NEWS.author} from reported facts and{" "}
+        {SITE.name}&apos;s own IPO data. GMP is an unofficial grey-market
+        indicator. Nothing here is investment advice.
       </p>
     </div>
   );

@@ -760,8 +760,7 @@ export default async function IpoDetailPage({ params }) {
     getIpoBySlug(slug),
     getGmpHistory(slug),
     getSubscriptionHistory(slug),
-    // Shares the cached feed with /news, so a detail page costs the
-    // publisher nothing of its own.
+    // Our own articles; matchNews below keeps the ones about this IPO.
     getNews(),
   ]);
   if (!ipo) notFound();
@@ -783,9 +782,9 @@ export default async function IpoDetailPage({ params }) {
       ? manual.risks
       : details.risks
   );
-  // Only stories that name this company. The feed is general IPO coverage,
-  // so most of it is about other issues and showing it here would be worse
-  // than showing nothing.
+  // Only stories about this company: the ones the writer linked to it, or
+  // that name it. Most coverage is about other issues, and showing it here
+  // would be worse than showing nothing.
   const news = matchNews(allNews, ipo);
 
   // The same Q&A drives both the visible FAQ section and the JSON-LD.
@@ -1226,7 +1225,7 @@ export default async function IpoDetailPage({ params }) {
                 reason anyone came, and the News tab has the rest. */}
             <NewsList articles={news} limit={2} />
             <p className="subtitle sub-hist-caption">
-              Headlines from {NEWS.publisher}. Not investment advice.{" "}
+              Written by {NEWS.author}. Not investment advice.{" "}
               <Link href="/news">More IPO news</Link>
             </p>
           </section>

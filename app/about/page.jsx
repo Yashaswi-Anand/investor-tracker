@@ -99,10 +99,13 @@ export default function AboutPage() {
             </dd>
           </div>
           <div>
-            <dt>Headlines</dt>
+            <dt>News</dt>
             <dd>
-              {NEWS.publisher}&apos;s public feed. Each headline links to their
-              story; we do not reproduce the article.
+              Written by {NEWS.author}. Each article is drafted with the help
+              of an AI model from the facts of the day&apos;s IPO reporting and
+              our own issue data, then checked automatically: no copied
+              wording, and every figure must match a reported fact or our
+              data. Nothing in it is investment advice.
             </dd>
           </div>
         </dl>
