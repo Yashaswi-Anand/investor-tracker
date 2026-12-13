@@ -5,6 +5,7 @@ import { getIpoBySlug } from "../../../lib/data";
 import { fmtDate, fmtStamp, priceBand, safeJsonLd } from "../../../lib/format";
 import { getNews, getNewsPost, newsImagePath } from "../../../lib/news";
 import NewsImage from "../../components/NewsImage";
+import { splitHighlights } from "../../../lib/highlight";
 import NewsList from "../../components/NewsList";
 
 export const dynamic = "force-dynamic";
@@ -105,7 +106,7 @@ export default async function NewsArticlePage({ params }) {
           )}
         </p>
 
-        {/* The AI photo, labelled, or the branded card (opengraph-image.jsx). */}
+        {/* The AI photo, or the branded card (opengraph-image.jsx). */}
         <div className="article-image-wrap">
           <NewsImage
             article={post}
@@ -124,7 +125,18 @@ export default async function NewsArticlePage({ params }) {
 
         <div className="article-body">
           {(post.body || []).map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
+            <p key={i}>
+              {/* Its key figures and dates stand out (lib/highlight.js). */}
+              {splitHighlights(paragraph).map((part, j) =>
+                part.key ? (
+                  <strong key={j} className="article-key">
+                    {part.text}
+                  </strong>
+                ) : (
+                  part.text
+                ),
+              )}
+            </p>
           ))}
         </div>
 
