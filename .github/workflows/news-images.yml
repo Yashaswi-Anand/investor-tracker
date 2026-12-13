@@ -1,8 +1,12 @@
 # ===========================================================================
-# AI photos for news articles published before they had one.
-# Manual only: Actions -> news-images -> Run workflow -> how many.
+# AI photos for news articles that are already published.
+# Manual only: Actions -> news-images -> Run workflow.
+#   backfill: photos for the newest articles that have none
+#   redo:     new photos for the newest articles, replacing their old ones
+#   sample:   the newest article drawn by each image model, to compare
+#             (stored under samples/, not shown on the site)
 #
-# Takes the newest published articles with no photo, asks Gemini for a
+# Each takes the newest published articles, asks Gemini for a
 # realistic scene for each, draws it on Cloudflare Workers AI and saves it
 # (scraper/news_images.py). Only adds image_url; article text is untouched.
 # New articles get their photo from the "Write news" step in scrape.yml.
@@ -13,8 +17,17 @@ name: news-images
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "What to do"
+        required: true
+        default: backfill
+        type: choice
+        options:
+          - backfill
+          - redo
+          - sample
       count:
-        description: "How many of the newest articles without a photo (1-20)"
+        description: "How many of the newest articles, 1-20 (sample ignores it)"
         required: true
         default: "3"
         type: string
@@ -45,5 +58,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MODE: ${{ inputs.mode }}
           COUNT: ${{ inputs.count }}
-        run: python news_images.py --backfill "$COUNT"
+        run: python news_images.py "--$MODE" "$COUNT"

@@ -1,33 +1,38 @@
 """
     python news_images.py --backfill 3   # photos for the 3 newest articles
-                                         # that have none (one-off)
+                                         # that have none
+    python news_images.py --redo 3       # new photos for the 3 newest
+                                         # articles, replacing their old ones
+    python news_images.py --sample       # the newest article drawn by every
+                                         # model in SAMPLE_MODELS, to compare
 
-One AI illustration per news article, made once when the article is
-published, stored in Supabase Storage, and linked from news_posts.image_url.
+One AI photo per news article, made once when the article is published,
+stored in Supabase Storage, and linked from news_posts.image_url.
 
-    Cloudflare Workers AI, FLUX.1 [schnell]  ->  JPEG
-    Supabase Storage, public bucket "news-images"  ->  permanent URL
+    Gemini writes the scene  ->  Cloudflare Workers AI draws it
+    ->  resized and compressed  ->  Supabase Storage, bucket "news-images"
 
-Free: Cloudflare gives every account a daily allowance (10,000 "Neurons",
-about 170 images at the default size) that resets at 00:00 UTC. Past it,
-requests fail rather than bill, so a busy day simply leaves the rest of the
-articles without an image.
+Free: Cloudflare gives every account a daily allowance of 10,000 "Neurons"
+that resets at 00:00 UTC (5:30 AM IST). Past it, requests fail rather than
+bill, so a busy day simply leaves the rest of the articles without a photo.
 
 Never blocks an article. No credentials, a spent allowance, a refused prompt,
 a storage error: the article is published without image_url, and the
 website and the app show its branded card instead (web/lib/news.js).
 
-The picture is a realistic photo of a generic scene: what the company does,
-or the market moment. Never the company's real product, office or logo, and
-no text or faces: image models misspell names and invent logos, which on a
-financial site reads as a fact that is not one. The site labels it
-"AI image".
+The picture is a realistic photo of a generic scene: the company's line of
+business, or the market moment. Never the company's real product, logo or
+people, and nothing with writing on it: image models misspell names and
+invent logos, which on a financial site reads as a fact that is not one.
+The site labels it "AI image".
 """
 
 import base64
+import io
 import json
 import os
 import sys
+import time
 
 import requests
 
@@ -36,35 +41,81 @@ import config
 ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
 API_TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
 
-# One setting to change if Cloudflare retires this model.
-MODEL = os.environ.get("NEWS_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell").strip()
-STEPS = 4  # FLUX schnell's sweet spot; more costs more of the daily allowance.
+# How each Workers AI model wants to be asked. "json": a JSON body;
+# "form": multipart form fields (the FLUX.2 family).
+MODELS = {
+    "@cf/black-forest-labs/flux-1-schnell": {"body": "json", "fields": {"steps": 8}},
+    "@cf/black-forest-labs/flux-2-klein-4b": {"body": "form", "fields": {}},
+    "@cf/black-forest-labs/flux-2-klein-9b": {"body": "form", "fields": {}},
+    "@cf/black-forest-labs/flux-2-dev": {"body": "form", "fields": {"steps": 20}},
+    "@cf/leonardo/lucid-origin": {"body": "json", "fields": {"steps": 20, "guidance": 4.5}},
+    "@cf/leonardo/phoenix-1.0": {"body": "json", "fields": {"num_steps": 20, "guidance": 4}},
+}
+# One setting to change to switch models (or if Cloudflare retires one).
+MODEL = os.environ.get("NEWS_IMAGE_MODEL", "@cf/black-forest-labs/flux-2-klein-9b").strip()
+SAMPLE_MODELS = (
+    "@cf/black-forest-labs/flux-2-klein-4b",
+    "@cf/black-forest-labs/flux-2-klein-9b",
+    "@cf/black-forest-labs/flux-2-dev",
+    "@cf/leonardo/phoenix-1.0",
+    "@cf/leonardo/lucid-origin",
+)
+
+# Wide, like the cards it sits in. Multiples of 16, which every model takes.
+WIDTH, HEIGHT = 1216, 640
+JPEG_QUALITY = 82
 
 BUCKET = "news-images"
-TIMEOUT_SECONDS = 90
+TIMEOUT_SECONDS = 120
+
 
 def configured():
     return bool(ACCOUNT_ID and API_TOKEN and config.SUPABASE_URL and config.SUPABASE_SERVICE_KEY)
 
 
+# --------------------------------------------------------------------------
+# The scene
+# --------------------------------------------------------------------------
+# What the writing model is told about image_prompt. news_writer.py puts it
+# in its own instructions; the backfill sends it on its own.
+SCENE_RULE = """- image_prompt: one or two sentences, at most 400 characters, describing
+  a striking, realistic editorial PHOTOGRAPH for the story, the kind a
+  business magazine runs as its lead picture. Make the SUBJECT the company's
+  real-world business as the facts describe it: what it makes, the place
+  where the work happens, or its customers. For example a brewer: sunlit
+  copper brewing tanks with a frosted glass of lager in front; a hotel
+  group: a warm boutique hotel room at dusk with city lights in the window;
+  a small-loans lender: a woman arranging goods in her village shop. Use a
+  market scene (the exchange building at golden hour, a city skyline) only
+  when the story is purely about listing or market moves. Name one clear
+  subject, the setting, the light (golden hour, soft window light, blue
+  hour) and the mood. Never computer screens, charts, documents, signs or
+  anything with writing on it. Generic: never the company's actual logo,
+  branded product or real people. People may appear naturally and candidly,
+  faces turned away or softly out of focus; never a real or famous person."""
+
 # When the article came without a scene of its own: one from its headline.
 _THEMES = (
-    (("listing", "lists", "listed", "debut", "debuts"), "the facade of a stock exchange building in Mumbai at dawn"),
-    (("subscribed", "subscription", "bids", "oversubscribed"), "a trading desk with several screens showing green rising charts, people out of focus in the background"),
-    (("gmp", "grey market", "premium"), "a close-up of a smartphone on an office desk showing a rising market chart"),
-    (("sebi", "drhp", "files", "filing", "approval"), "a neat stack of official documents and a fountain pen on a wooden desk"),
-    (("price band", "opens", "launch", "launches", "open"), "a modern Indian city business district skyline at sunrise"),
+    (("listing", "lists", "listed", "debut", "debuts"),
+     "the grand stone facade of a stock exchange building in Mumbai at golden hour, seen from street level"),
+    (("subscribed", "subscription", "bids", "oversubscribed"),
+     "the Mumbai business district skyline at blue hour, office towers glowing with warm lights"),
+    (("gmp", "grey market", "premium"),
+     "a busy Mumbai street at dusk with soft light trails, office towers behind"),
+    (("sebi", "drhp", "files", "filing", "approval"),
+     "a calm modern boardroom with a long wooden table and morning light through tall windows"),
+    (("price band", "opens", "launch", "launches", "open"),
+     "a modern Indian city business district skyline at sunrise, warm golden light on glass towers"),
 )
-_DEFAULT_SCENE = "a trading screen showing stock market charts in a dim modern office"
+_DEFAULT_SCENE = "the Mumbai skyline at sunrise over the Arabian Sea, warm golden light on the towers"
 
 # The same look on every picture, so the news reads as one publication.
 _STYLE = (
-    "Professional editorial news photograph, photorealistic, shot on a "
-    "full-frame camera, natural lighting, shallow depth of field, sharp "
-    "focus, realistic colours, landscape composition. Not a cartoon, not an "
-    "illustration, not a 3D render. No text, letters, numbers, words, "
-    "logos, brand names, signage or watermarks anywhere; screens show only "
-    "abstract charts. No faces: any people only from behind or out of focus."
+    "Award-winning editorial photograph, photorealistic, shot on a full-frame "
+    "camera with a 35mm lens, natural light, rich true-to-life colours, crisp "
+    "detail, shallow depth of field, cinematic composition with one clear "
+    "subject, magazine quality. No text, letters, numbers, logos, signage or "
+    "watermarks anywhere."
 )
 
 
@@ -84,45 +135,114 @@ def prompt_for(article):
     return f"{scene_for(article).rstrip('.')}. {_STYLE}"
 
 
+# --------------------------------------------------------------------------
+# Drawing and storing
+# --------------------------------------------------------------------------
 class AllowanceSpent(Exception):
     """Cloudflare's daily free allowance is used up: stop asking today."""
 
 
-def generate(prompt, session=requests):
-    """JPEG bytes from Cloudflare, or raises."""
+def generate(prompt, session=requests, model=None):
+    """Image bytes from Cloudflare, or raises."""
+    model = model or MODEL
+    spec = MODELS.get(model, {"body": "json", "fields": {}})
+    fields = {"prompt": prompt, "width": WIDTH, "height": HEIGHT, **spec["fields"]}
+    if model.endswith("flux-1-schnell"):  # takes no size: square only
+        fields.pop("width")
+        fields.pop("height")
+    request = {
+        "headers": {"Authorization": f"Bearer {API_TOKEN}"},
+        "timeout": TIMEOUT_SECONDS,
+    }
+    if spec["body"] == "form":
+        request["files"] = {k: (None, str(v)) for k, v in fields.items()}
+    else:
+        request["json"] = fields
     response = session.post(
-        f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/{MODEL}",
-        headers={"Authorization": f"Bearer {API_TOKEN}"},
-        json={"prompt": prompt, "steps": STEPS},
-        timeout=TIMEOUT_SECONDS,
+        f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/{model}",
+        **request,
     )
     if response.status_code == 429:
         raise AllowanceSpent(response.text[:200])
-    response.raise_for_status()
+    if response.status_code >= 400:
+        raise ValueError(f"HTTP {response.status_code}: {response.text[:300]}")
+    if (response.headers.get("content-type") or "").startswith("image/"):
+        return response.content
     body = response.json()
-    image = (body.get("result") or {}).get("image")
+    result = body.get("result") or {}
+    image = result.get("image") if isinstance(result, dict) else None
     if not body.get("success", True) or not image:
         raise ValueError(f"no image in the answer: {str(body)[:200]}")
     return base64.b64decode(image)
 
 
+def compress(data):
+    """A web-sized JPEG: the card's width at most, quality 82. A raw model
+    image is 0.5-2 MB; this is about a tenth. Unchanged without Pillow."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return data
+    try:
+        image = Image.open(io.BytesIO(data)).convert("RGB")
+        if image.width > 1200:
+            image = image.resize((1200, round(image.height * 1200 / image.width)), Image.LANCZOS)
+        out = io.BytesIO()
+        image.save(out, "JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True)
+        return out.getvalue()
+    except Exception:  # noqa: BLE001 - an image Pillow cannot read is stored as it came
+        return data
+
+
+def _storage(path):
+    return f"{config.SUPABASE_URL.rstrip('/')}/storage/v1/object/{path}"
+
+
+def _storage_headers(extra=None):
+    return {
+        "Authorization": f"Bearer {config.SUPABASE_SERVICE_KEY}",
+        "apikey": config.SUPABASE_SERVICE_KEY,
+        **(extra or {}),
+    }
+
+
 def upload(name, data, session=requests):
     """Stores the image and returns its public URL."""
-    base = config.SUPABASE_URL.rstrip("/")
     response = session.post(
-        f"{base}/storage/v1/object/{BUCKET}/{name}",
-        headers={
-            "Authorization": f"Bearer {config.SUPABASE_SERVICE_KEY}",
-            "apikey": config.SUPABASE_SERVICE_KEY,
+        _storage(f"{BUCKET}/{name}"),
+        headers=_storage_headers({
             "Content-Type": "image/jpeg",
             "Cache-Control": "max-age=31536000",
             "x-upsert": "true",
-        },
+        }),
         data=data,
         timeout=TIMEOUT_SECONDS,
     )
     response.raise_for_status()
-    return f"{base}/storage/v1/object/public/{BUCKET}/{name}"
+    return _storage(f"public/{BUCKET}/{name}")
+
+
+def remove(url, session=requests):
+    """Deletes a stored photo by its public URL. Quiet if it is not ours."""
+    marker = f"/storage/v1/object/public/{BUCKET}/"
+    if not url or marker not in url:
+        return
+    name = url.split(marker, 1)[1]
+    try:
+        session.delete(
+            _storage(BUCKET),
+            headers=_storage_headers({"Content-Type": "application/json"}),
+            json={"prefixes": [name]},
+            timeout=config.REQUEST_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException:
+        pass
+
+
+def _file_name(slug):
+    # A new name per drawing: the URL is cached for a year, so a redrawn
+    # photo under the old name would not show for anyone who saw the first.
+    return f"{slug}-{int(time.time()):x}.jpg"
 
 
 def attach_images(rows, out=print, session=requests):
@@ -133,42 +253,36 @@ def attach_images(rows, out=print, session=requests):
     made = 0
     for row in rows:
         try:
-            data = generate(prompt_for(row), session)
-            row["image_url"] = upload(f"{row['slug']}.jpg", data, session)
+            data = compress(generate(prompt_for(row), session))
+            row["image_url"] = upload(_file_name(row["slug"]), data, session)
             made += 1
         except AllowanceSpent:
             out("news: image allowance spent for today; the rest use the card.")
             break
         except Exception as error:  # noqa: BLE001 - an image is never worth an article
-            out(f"news: no image for {row['slug']} ({str(error)[:160]}).")
+            out(f"news: no image for {row['slug']} ({str(error)[:200]}).")
     return made
 
 
 # --------------------------------------------------------------------------
-# Backfill: photos for articles published before this existed.
+# Backfill, redo and model samples, for articles already published.
 # --------------------------------------------------------------------------
-SCENE_RULES = """For each article write image_prompt: one sentence, at most 300
-characters, describing a REALISTIC PHOTOGRAPH to illustrate it. Show what the
-company does (its kind of product, place or service, as the article says) or
-the market moment (a stock exchange building, a trading screen with charts, a
-phone showing a rising chart). Generic, never the company's real product,
-office or logo. No text, words, numbers, logos or brand names anywhere in the
-scene; people only from behind or out of focus, never a face.
-Return one object per article with the same slug."""
-
-
 def write_scenes(articles, session=requests):
     """{slug: scene} from Gemini for already-published articles; {} if it
     cannot (each article then gets a scene from its headline)."""
     if not config.GEMINI_API_KEY:
         return {}
     payload = {
-        "systemInstruction": {"parts": [{"text": SCENE_RULES}]},
+        "systemInstruction": {"parts": [{"text": (
+            "You pick the lead photo for IPO news articles on an Indian site. "
+            "For each article write:\n" + SCENE_RULE +
+            "\nReturn one object per article with the same slug."
+        )}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps(
             [{"slug": a["slug"], "title": a["title"], "summary": a.get("summary") or ""}
              for a in articles], ensure_ascii=False)}]}],
         "generationConfig": {
-            "temperature": 0.7,
+            "temperature": 0.8,
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "ARRAY",
@@ -190,7 +304,7 @@ def write_scenes(articles, session=requests):
         response.raise_for_status()
         text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
         return {
-            item["slug"]: item["image_prompt"].strip()[:400]
+            item["slug"]: item["image_prompt"].strip()[:500]
             for item in json.loads(text)
             if isinstance(item, dict) and item.get("slug") and item.get("image_prompt")
         }
@@ -208,28 +322,38 @@ def _rest_headers(extra=None):
     }
 
 
-def backfill(limit, session=requests, out=print):
-    """Photos for the `limit` newest published articles without one."""
-    if not configured():
-        out("news-images: Cloudflare or Supabase credentials missing; nothing to do.")
-        return 0
+def newest_articles(limit, only_without_photo=True, session=requests):
+    params = {
+        "select": "slug,title,summary,image_url",
+        "status": "eq.published",
+        "order": "published_at.desc",
+        "limit": str(limit),
+    }
+    if only_without_photo:
+        params["image_url"] = "is.null"
     response = session.get(
         config.supabase_url("news_posts"),
         headers=_rest_headers(),
-        params={
-            "select": "slug,title,summary",
-            "status": "eq.published",
-            "image_url": "is.null",
-            "order": "published_at.desc",
-            "limit": str(limit),
-        },
+        params=params,
         timeout=config.REQUEST_TIMEOUT_SECONDS,
     )
     response.raise_for_status()
-    articles = response.json()
+    return response.json()
+
+
+def backfill(limit, session=requests, out=print, redo=False):
+    """Photos for the `limit` newest published articles: those without one,
+    or with `redo` the newest whatever they have (old photo deleted)."""
+    if not configured():
+        out("news-images: Cloudflare or Supabase credentials missing; nothing to do.")
+        return 0
+    articles = newest_articles(limit, only_without_photo=not redo, session=session)
     if not articles:
         out("news-images: every recent article already has a photo.")
         return 0
+    old = {a["slug"]: a.get("image_url") for a in articles}
+    for article in articles:
+        article.pop("image_url", None)
     scenes = write_scenes(articles, session)
     for article in articles:
         article["_image_prompt"] = scenes.get(article["slug"], "")
@@ -248,16 +372,55 @@ def backfill(limit, session=requests, out=print):
             timeout=config.REQUEST_TIMEOUT_SECONDS,
         )
         saved.raise_for_status()
+        remove(old.get(article["slug"]), session)
         made += 1
         out(f"news-images: saved {url}")
-    out(f"news-images: {made} of {len(articles)} articles got a photo.")
+    out(f"news-images: {made} of {len(articles)} articles got a photo ({MODEL}).")
+    return made
+
+
+def sample(session=requests, out=print):
+    """The newest article drawn by every model in SAMPLE_MODELS, stored
+    under samples/ (not linked from any article), to compare by eye."""
+    if not configured():
+        out("news-images: Cloudflare or Supabase credentials missing; nothing to do.")
+        return 0
+    articles = newest_articles(1, only_without_photo=False, session=session)
+    if not articles:
+        out("news-images: no articles.")
+        return 0
+    article = articles[0]
+    article["_image_prompt"] = write_scenes([article], session).get(article["slug"], "")
+    prompt = prompt_for(article)
+    out(f"news-images: sample for {article['slug']}\n  prompt: {prompt}")
+    made = 0
+    for model in SAMPLE_MODELS:
+        short = model.rsplit("/", 1)[1]
+        started = time.time()
+        try:
+            data = compress(generate(prompt, session, model=model))
+            url = upload(f"samples/{short}-{int(time.time()):x}.jpg", data, session)
+            made += 1
+            out(f"news-images: {short}: {len(data) // 1024} KB in {time.time() - started:.0f}s -> {url}")
+        except AllowanceSpent:
+            out(f"news-images: {short}: daily allowance spent, stopping.")
+            break
+        except Exception as error:  # noqa: BLE001 - report and try the next model
+            out(f"news-images: {short}: failed ({str(error)[:300]})")
     return made
 
 
 if __name__ == "__main__":
-    if "--backfill" in sys.argv:
-        position = sys.argv.index("--backfill")
-        count = int(sys.argv[position + 1]) if len(sys.argv) > position + 1 else 3
-        backfill(max(1, min(count, 20)))
+    def _count(flag):
+        position = sys.argv.index(flag)
+        value = sys.argv[position + 1] if len(sys.argv) > position + 1 else "3"
+        return max(1, min(int(value), 20))
+
+    if "--sample" in sys.argv:
+        sample()
+    elif "--redo" in sys.argv:
+        backfill(_count("--redo"), redo=True)
+    elif "--backfill" in sys.argv:
+        backfill(_count("--backfill"))
     else:
         print(__doc__)

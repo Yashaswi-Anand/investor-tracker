@@ -14,6 +14,7 @@ class Resp:
         self.status_code = status
         self._body = body or {}
         self.text = text
+        self.headers = {"content-type": "application/json"}
 
     def json(self):
         return self._body
@@ -51,8 +52,8 @@ def configure(monkeypatch):
 
 def test_prompt_uses_the_articles_own_scene_in_photo_style():
     p = ni.prompt_for({"_image_prompt": "A modern ceiling fan in a bright living room.", "title": "x"})
-    assert p.startswith("A modern ceiling fan in a bright living room. Professional editorial news photograph")
-    assert "Not a cartoon" in p and "No text" in p and "No faces" in p
+    assert p.startswith("A modern ceiling fan in a bright living room. Award-winning editorial photograph")
+    assert "photorealistic" in p and "No text" in p
 
 
 def test_prompt_falls_back_to_a_scene_from_the_headline():
@@ -72,12 +73,13 @@ def test_each_row_gets_a_stored_public_image(monkeypatch):
     rows = [{"slug": "acme-ipo-abc123", "title": "t"}]
     session = Session([OK])
     assert ni.attach_images(rows, out=lambda *_: None, session=session) == 1
-    assert rows[0]["image_url"] == (
-        "https://db.example.co/storage/v1/object/public/news-images/acme-ipo-abc123.jpg"
+    assert rows[0]["image_url"].startswith(
+        "https://db.example.co/storage/v1/object/public/news-images/acme-ipo-abc123-"
     )
+    assert rows[0]["image_url"].endswith(".jpg")
     upload_url, upload = session.calls[1]
-    assert upload_url.endswith("/storage/v1/object/news-images/acme-ipo-abc123.jpg")
-    assert upload["data"] == b"\xff\xd8fake"
+    assert "/storage/v1/object/news-images/acme-ipo-abc123-" in upload_url
+    assert upload["data"] == b"\xff\xd8fake"  # unreadable: stored as it came
 
 
 def test_a_failure_skips_one_row_and_a_spent_allowance_stops(monkeypatch):
@@ -87,7 +89,7 @@ def test_a_failure_skips_one_row_and_a_spent_allowance_stops(monkeypatch):
     session = Session([Resp(500), OK, Resp(429, text="daily limit")])
     assert ni.attach_images(rows, out=log.append, session=session) == 1
     assert "image_url" not in rows[0]
-    assert rows[1]["image_url"].endswith("/b.jpg")
+    assert "/news-images/b-" in rows[1]["image_url"]
     assert "image_url" not in rows[2] and "image_url" not in rows[3]
     assert any("allowance spent" in line for line in log)
     # Nothing asked of Cloudflare after the allowance ran out.
@@ -107,13 +109,15 @@ class BackfillSession(Session):
     def __init__(self):
         super().__init__([OK, OK])
         self.patches = []
+        self.deletes = []
+        self.rows = [
+            {"slug": "a", "title": "Acme IPO opens", "summary": "Fans.", "image_url": None},
+            {"slug": "b", "title": "Beta shares debut", "summary": "Listing.", "image_url": None},
+        ]
 
     def get(self, url, **kwargs):
         self.calls.append((url, kwargs))
-        return Resp(200, [
-            {"slug": "a", "title": "Acme IPO opens", "summary": "Fans."},
-            {"slug": "b", "title": "Beta shares debut", "summary": "Listing."},
-        ])
+        return Resp(200, [dict(r) for r in self.rows])
 
     def post(self, url, **kwargs):
         if "generativelanguage" in url:
@@ -125,6 +129,10 @@ class BackfillSession(Session):
         self.patches.append(kwargs)
         return Resp(204)
 
+    def delete(self, url, **kwargs):
+        self.deletes.append(kwargs["json"])
+        return Resp(200)
+
 
 def test_backfill_gives_the_newest_articles_a_photo(monkeypatch):
     configure(monkeypatch)
@@ -134,8 +142,43 @@ def test_backfill_gives_the_newest_articles_a_photo(monkeypatch):
     assert ni.backfill(2, session=session, out=log.append) == 2
     query = session.calls[0][1]["params"]
     assert query["image_url"] == "is.null" and query["limit"] == "2"
-    prompts = [k["json"]["prompt"] for u, k in session.calls if "cloudflare" in u]
+    prompts = [k["files"]["prompt"][1] for u, k in session.calls if "cloudflare" in u]
     assert prompts[0].startswith("A ceiling fan in a bright room.")
-    assert prompts[1].startswith("the facade of a stock exchange")  # from the headline
+    assert prompts[1].startswith("the grand stone facade of a stock exchange")  # headline
     assert [p["params"]["slug"] for p in session.patches] == ["eq.a", "eq.b"]
-    assert session.patches[0]["json"]["image_url"].endswith("/news-images/a.jpg")
+    assert "/news-images/a-" in session.patches[0]["json"]["image_url"]
+    assert session.deletes == []  # nothing to replace
+
+
+def test_redo_replaces_and_deletes_the_old_photo(monkeypatch):
+    configure(monkeypatch)
+    monkeypatch.setattr(ni.config, "GEMINI_API_KEY", "")
+    session = BackfillSession()
+    session.rows[0]["image_url"] = "https://db.example.co/storage/v1/object/public/news-images/a.jpg"
+    assert ni.backfill(2, session=session, out=lambda *_: None, redo=True) == 2
+    assert "image_url" not in session.calls[0][1]["params"]  # whatever they have
+    assert session.deletes == [{"prefixes": ["a.jpg"]}]
+
+
+def test_form_models_are_sent_as_multipart_fields(monkeypatch):
+    configure(monkeypatch)
+    session = Session([OK])
+    ni.generate("a brewery", session, model="@cf/black-forest-labs/flux-2-klein-9b")
+    url, request = session.calls[0]
+    assert url.endswith("/ai/run/@cf/black-forest-labs/flux-2-klein-9b")
+    assert request["files"]["prompt"] == (None, "a brewery")
+    assert request["files"]["width"] == (None, "1216") and "json" not in request
+    session = Session([OK])
+    ni.generate("a brewery", session, model="@cf/leonardo/lucid-origin")
+    assert session.calls[0][1]["json"]["height"] == 640
+
+
+def test_compress_shrinks_a_real_image():
+    from PIL import Image
+    import io
+
+    raw = io.BytesIO()
+    Image.new("RGB", (2048, 1024), (40, 120, 160)).save(raw, "PNG")
+    small = ni.compress(raw.getvalue())
+    image = Image.open(io.BytesIO(small))
+    assert image.format == "JPEG" and image.size == (1200, 600)

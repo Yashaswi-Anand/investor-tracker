@@ -258,14 +258,10 @@ Rules:
 - summary: one or two sentences, at most 220 characters.
 - tags: 1 to 4 lowercase keywords (e.g. "mainboard", "sme", "listing",
   "gmp", "subscription", "allotment", "drhp").
-- image_prompt: one sentence, at most 300 characters, describing a REALISTIC
-  PHOTOGRAPH to illustrate the story. Show what the company does (its kind
-  of product, place or service, as the facts describe it) or the market
-  moment (a stock exchange building, a trading screen with charts, a phone
-  showing a rising chart). Generic, never the company's real product,
-  office or logo. No text, words, numbers, logos or brand names anywhere in
-  the scene; people only from behind or out of focus, never a face.
-Return one object per story with the same id."""
+{scene_rule}
+Return one object per story with the same id.""".replace(
+    "{scene_rule}", news_images.SCENE_RULE
+)
 
 RESPONSE_SCHEMA = {
     "type": "ARRAY",
@@ -527,7 +523,7 @@ def build_rows(stories, articles):
                 "tags": tags,
                 "published_at": when.isoformat(),
                 # Not a column: read by news_images, removed before insert.
-                "_image_prompt": (article.get("image_prompt") or "").strip()[:400],
+                "_image_prompt": (article.get("image_prompt") or "").strip()[:500],
             }
         )
         notes.append(f"#{story['id']}: ok -> {title}")
