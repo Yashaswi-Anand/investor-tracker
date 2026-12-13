@@ -4698,4 +4698,22 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   pointer-events: none;
 }
 .news-card .news-ai-badge { display: none; }
+@media (min-width: 900px) {
+  /* The lead's AI photo has its words printed near the edges: show it at its
+     own shape, at the top beside the story, instead of cropping it to the
+     height of the text. The badge sits on the photo, not the column. */
+  .news-item[data-lead] .news-thumb[data-whole] {
+    height: auto;
+    aspect-ratio: 1200 / 632;
+    align-self: start;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  /* The photo now starts at the card's padding (24px down, 26px in). */
+  .news-item[data-lead] .news-thumb[data-whole] + .news-ai-badge {
+    top: 34px;
+    left: 36px;
+  }
+}
 .article-image-wrap { position: relative; }
