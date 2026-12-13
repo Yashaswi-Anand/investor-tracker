@@ -665,6 +665,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get newsAiImage => 'AI image';
+
+  @override
   String get newsInTheNews => 'In the news';
 
   @override

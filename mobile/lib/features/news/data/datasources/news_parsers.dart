@@ -37,6 +37,8 @@ NewsArticle? _fromJson(Map<String, dynamic> json) {
           ]
         : const [],
     image: _isWebLink(json['image']) ? (json['image']! as String).trim() : null,
+    card: _isWebLink(json['card']) ? (json['card']! as String).trim() : null,
+    aiImage: json['aiImage'] == true && _isWebLink(json['image']),
     company: _text(json['company']),
     ipoSlug: _text(json['ipoSlug']),
     published: published is String

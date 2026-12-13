@@ -12,6 +12,8 @@ final class NewsArticle {
     this.summary = '',
     this.body = const [],
     this.image,
+    this.card,
+    this.aiImage = false,
     this.company,
     this.ipoSlug,
     this.published,
@@ -30,8 +32,15 @@ final class NewsArticle {
   /// The paragraphs. Empty only for a copy cached by an older version.
   final List<String> body;
 
-  /// The article's branded card image on the website.
+  /// The article's picture: its AI photo, or its branded card on the
+  /// website.
   final String? image;
+
+  /// The branded card, shown if the AI photo fails to load.
+  final String? card;
+
+  /// [image] is an AI-generated photo, labelled as one wherever it shows.
+  final bool aiImage;
   final String? company;
 
   /// The IPO the article was written about, when there is one.

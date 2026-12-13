@@ -78,7 +78,7 @@ class NewsTile extends ConsumerWidget {
             if (showImage && article.image != null)
               AspectRatio(
                 aspectRatio: 1200 / 630,
-                child: RemoteImage(url: article.image),
+                child: NewsPicture(article: article),
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -146,17 +146,43 @@ class NewsTile extends ConsumerWidget {
   }
 }
 
-/// The note every article list ends with.
-class NewsCredit extends StatelessWidget {
-  const NewsCredit({super.key});
+/// An article's picture: its AI photo with an "AI image" label, or its
+/// branded card. If the photo fails to load, the card takes its place,
+/// without the label.
+class NewsPicture extends StatelessWidget {
+  const NewsPicture({required this.article, super.key});
+
+  final NewsArticle article;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      AppLocalizations.of(context).newsDisclaimer,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+    if (!article.aiImage) return RemoteImage(url: article.image);
+    final card = article.card;
+    return RemoteImage(
+      url: article.image,
+      errorFallback: card == null ? null : RemoteImage(url: card),
+      overlay: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xB808141A),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              child: Text(
+                AppLocalizations.of(context).newsAiImage,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

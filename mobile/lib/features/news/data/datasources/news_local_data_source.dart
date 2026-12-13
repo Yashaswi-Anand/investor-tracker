@@ -40,6 +40,8 @@ class NewsLocalDataSource {
             'summary': article.summary,
             'body': article.body,
             'image': article.image,
+            'card': article.card,
+            'aiImage': article.aiImage,
             'company': article.company,
             'ipoSlug': article.ipoSlug,
             'published': article.published?.toIso8601String(),

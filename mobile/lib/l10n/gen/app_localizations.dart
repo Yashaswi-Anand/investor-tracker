@@ -1226,6 +1226,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
   String newsDaysAgo(int count);
 
+  /// No description provided for @newsAiImage.
+  ///
+  /// In en, this message translates to:
+  /// **'AI image'**
+  String get newsAiImage;
+
   /// No description provided for @newsInTheNews.
   ///
   /// In en, this message translates to:

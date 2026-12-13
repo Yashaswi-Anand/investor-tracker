@@ -70,6 +70,31 @@ void main() {
       expect(articles.last.image, isNull);
       expect(parseNewsJson('not json'), isEmpty);
     });
+
+    test('reads an AI photo with its branded card to fall back to', () {
+      final article = parseNewsJson({
+        'articles': [
+          {
+            'title': 'Photo story',
+            'url': 'https://x.com/news/a',
+            'image': 'https://db.supabase.co/storage/v1/object/public/news-images/a.jpg',
+            'card': 'https://x.com/news/a/opengraph-image',
+            'aiImage': true,
+          },
+          {
+            'title': 'Card story',
+            'url': 'https://x.com/news/b',
+            'image': 'https://x.com/news/b/opengraph-image',
+            'aiImage': 'yes',
+          },
+        ],
+      });
+      expect(articles(article, 'Photo story').aiImage, isTrue);
+      expect(articles(article, 'Photo story').card, endsWith('/opengraph-image'));
+      // Only a real `true` counts: anything else shows as a plain card.
+      expect(articles(article, 'Card story').aiImage, isFalse);
+      expect(articles(article, 'Card story').card, isNull);
+    });
   });
 
   group('matchNews', () {
@@ -178,3 +203,6 @@ void main() {
     });
   });
 }
+
+NewsArticle articles(List<NewsArticle> list, String title) =>
+    list.firstWhere((a) => a.title == title);

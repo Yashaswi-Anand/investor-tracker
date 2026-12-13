@@ -84,11 +84,10 @@ class IpoNewsSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final article in matched.take(limit)) ...[
+            for (final (index, article) in matched.take(limit).indexed) ...[
+              if (index > 0) const SizedBox(height: 8),
               NewsTile(article: article, showImage: false),
-              const SizedBox(height: 8),
             ],
-            const NewsCredit(),
           ],
         ),
       ),

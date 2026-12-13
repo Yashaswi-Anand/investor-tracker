@@ -10,10 +10,10 @@ import '../../../../config/env.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/message_view.dart';
-import '../../../../core/widgets/remote_image.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/news_article.dart';
 import '../providers/news_providers.dart';
+import '../widgets/news_tile.dart';
 
 /// One IPO Investor article, read in the app.
 ///
@@ -175,7 +175,7 @@ class _ArticleBody extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: AspectRatio(
                   aspectRatio: 1200 / 630,
-                  child: RemoteImage(url: article.image),
+                  child: NewsPicture(article: article),
                 ),
               ),
             ),

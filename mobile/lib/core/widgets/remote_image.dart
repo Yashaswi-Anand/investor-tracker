@@ -15,12 +15,20 @@ class RemoteImage extends ConsumerWidget {
     super.key,
     this.fit = BoxFit.cover,
     this.fallback,
+    this.errorFallback,
+    this.overlay,
     this.semanticLabel,
   });
 
   final String? url;
   final BoxFit fit;
   final Widget? fallback;
+
+  /// Shown if the image fails to load, in place of [fallback].
+  final Widget? errorFallback;
+
+  /// Drawn over the image once it has loaded, and only then.
+  final Widget? overlay;
   final String? semanticLabel;
 
   @override
@@ -35,7 +43,16 @@ class RemoteImage extends ConsumerWidget {
       fit: fit,
       fadeInDuration: const Duration(milliseconds: 200),
       placeholder: (_, _) => fallback ?? const _Placeholder(),
-      errorWidget: (_, _, _) => placeholder,
+      errorWidget: (_, _, _) => errorFallback ?? placeholder,
+      imageBuilder: overlay == null
+          ? null
+          : (_, provider) => Stack(
+              fit: StackFit.expand,
+              children: [
+                Image(image: provider, fit: fit),
+                overlay!,
+              ],
+            ),
     );
     return semanticLabel == null
         ? ExcludeSemantics(child: image)
