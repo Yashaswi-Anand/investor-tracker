@@ -4,6 +4,7 @@ rules_version = '2';
 // or the reader's own device:
 //   users/{uid}                          a stamp, nothing else
 //   users/{uid}/pans/{PAN}               the reader's PAN numbers
+//   users/{uid}/allotments/{slug}_{PAN}  where each PAN stands per issue
 //   users/{uid}/settings/notifications   their IPO alert choices
 //   push_devices/{deviceId}              one browser's or phone's push token
 //   admins/{uid}                         who may use /configuration
@@ -32,6 +33,18 @@ service cloud.firestore {
         && prefs.values().hasOnly([true, false]);
     }
 
+    // KFin's answer as web/lib/allotments.js stores it. Rules cannot look
+    // inside every row of a list, so the list is capped instead.
+    function validResult(r) {
+      return r is map
+        && r.keys().hasOnly(['state', 'at', 'rows', 'via'])
+        && (!('via' in r) || (r.via is string && r.via.size() <= 40))
+        && r.state in ['allotted', 'applied', 'none']
+        && r.at is number
+        && r.rows is list
+        && r.rows.size() <= 20;
+    }
+
     // The profile document. Nothing is stored on it today beyond a stamp —
     // the PANs are a subcollection — but it is pinned shut so a later write
     // cannot quietly add fields nobody reviewed.
@@ -45,14 +58,42 @@ service cloud.firestore {
       // makes a duplicate impossible without counting, and what lets the
       // format be checked on every write — a rule cannot iterate a list, so
       // an array of PANs could only ever be validated by its length.
+      //
+      // `label` is the reader's own name for the PAN ("Self", "Mom"), short
+      // text and optional. `consentAt` is when they ticked that the PAN is
+      // theirs or its holder agreed to it being saved; it must be the
+      // server's clock at the moment of the write, so it cannot be backdated.
+      // Both are optional so PANs saved before they existed stay valid.
+      //
+      // `nightly` is the holder's separate yes to the overnight check
+      // (scraper/allotment_nightly.py sends the PAN to the registrar), and
+      // `nightlyAt` when they gave it — server clock, like consentAt.
       match /pans/{pan} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
-          && request.resource.data.keys().hasOnly(['value', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['value', 'createdAt', 'label', 'consentAt',
+                                                    'nightly', 'nightlyAt'])
           && request.resource.data.value is string
           && request.resource.data.value.matches('^[A-Z]{5}[0-9]{4}[A-Z]$')
           && request.resource.data.value == pan
-          && request.resource.data.createdAt is timestamp;
+          && request.resource.data.createdAt is timestamp
+          && (!('label' in request.resource.data)
+              || (request.resource.data.label is string
+                  && request.resource.data.label.size() > 0
+                  && request.resource.data.label.size() <= 24))
+          && (!('consentAt' in request.resource.data)
+              || request.resource.data.consentAt == request.time
+              || (resource != null
+                  && 'consentAt' in resource.data
+                  && request.resource.data.consentAt == resource.data.consentAt))
+          && (!('nightly' in request.resource.data)
+              || request.resource.data.nightly == true)
+          && (('nightly' in request.resource.data) == ('nightlyAt' in request.resource.data))
+          && (!('nightlyAt' in request.resource.data)
+              || request.resource.data.nightlyAt == request.time
+              || (resource != null
+                  && 'nightlyAt' in resource.data
+                  && request.resource.data.nightlyAt == resource.data.nightlyAt));
       }
 
       // IPO alert choices: one document, settings/notifications. A
@@ -68,11 +109,31 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
       }
 
-      // Allotment history (web/lib/allotments.js). The owner may read and
-      // delete it, so "Delete account" can remove everything under the uid.
-      // Writes stay closed here until their shape is reviewed.
+      // Allotment history (web/lib/allotments.js), one document per issue
+      // and PAN:  allotments/{slug}_{PAN} -> { pan, slug, result?, mark?,
+      // updatedAt }. `result` is KFin's answer, cut down to the fields the
+      // page shows; `mark` is what the reader noted for another registrar.
+      //
+      // A write must be about a PAN this reader has saved — a status for a
+      // PAN nobody holds would just be a stored PAN by another route — and
+      // the id must be exactly slug_PAN so a document cannot sit under one
+      // name and describe another. The owner may read and delete all of it,
+      // so "Delete account" can remove everything under the uid.
       match /allotments/{id} {
         allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['pan', 'slug', 'result', 'mark', 'updatedAt'])
+          && request.resource.data.pan is string
+          && request.resource.data.pan.matches('^[A-Z]{5}[0-9]{4}[A-Z]$')
+          && request.resource.data.slug is string
+          && request.resource.data.slug.matches('^[a-z0-9-]{1,120}$')
+          && id == request.resource.data.slug + '_' + request.resource.data.pan
+          && exists(/databases/$(database)/documents/users/$(uid)/pans/$(request.resource.data.pan))
+          && request.resource.data.updatedAt == request.time
+          && (!('mark' in request.resource.data)
+              || request.resource.data.mark in ['allotted', 'none'])
+          && (!('result' in request.resource.data)
+              || validResult(request.resource.data.result));
       }
     }
 

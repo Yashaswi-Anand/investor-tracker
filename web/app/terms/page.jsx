@@ -133,9 +133,9 @@ export default function TermsPage() {
           For issues whose registrar is KFin Technologies, that page asks KFin
           directly from your browser — the same request KFin&apos;s own page
           makes — and shows you what KFin answered. For every other registrar
-          it cannot: they put the answer behind a CAPTCHA, which is there
-          precisely to stop a site like this asking on someone&apos;s behalf,
-          and we do not work around it. There the page hands you the right
+          it cannot: they answer only on their own page, behind a CAPTCHA or a
+          server that refuses requests from other sites, and we do not work
+          around either. There the page hands you the right
           registrar with your PAN ready to paste, and keeps a note of what you
           found.
         </p>

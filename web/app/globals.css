@@ -4717,3 +4717,156 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   }
 }
 .article-image-wrap { position: relative; }
+
+/* ---- Bulk allotment: saved PANs with names, by IPO or by PAN ---------- */
+
+/* A saved PAN as shown: the reader's name for it over the masked number. */
+.pan-name { display: grid; gap: 1px; min-width: 0; }
+.pan-name-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.pan-masked {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* By IPO / By PAN — a two-way switch, not tabs: same data, two directions. */
+.mypan-views {
+  display: inline-flex;
+  gap: 2px;
+  margin: 2px 0 14px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.mypan-view {
+  min-height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mypan-view[data-active] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.mypan-view:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.bulk-head { align-items: flex-end; }
+.bulk-pick { display: grid; gap: 4px; flex: 1 1 260px; min-width: 0; }
+.bulk-pick .allot-select { width: 100%; }
+.bulk-checkall { min-height: 40px; white-space: nowrap; }
+
+/* The tally a family reads first: how many of us got it. */
+.bulk-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bulk-up { color: var(--up); }
+.bulk-note { color: var(--text-2); }
+.bulk-warn { color: var(--warn); font-weight: 700; }
+.bulk-hint {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--info-soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* Add-PAN form: name and consent. */
+.pan-label-field { display: grid; gap: 6px; }
+.pan-label-caption { font-size: 0.78rem; font-weight: 700; color: var(--text-2); }
+.pan-label-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.pan-label-chip {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pan-label-chip:hover { border-color: var(--border-strong); }
+.pan-label-chip[data-active] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.pan-label-chip:focus-visible { outline: none; box-shadow: var(--ring); }
+.pan-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 16px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.pan-consent input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary); }
+
+/* Manage: folded away until wanted. */
+.pan-manage {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.pan-manage > summary {
+  padding: 11px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.pan-manage > summary:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+.pan-manage-list { margin: 0; padding: 0; list-style: none; }
+.pan-manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+.pan-manage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pan-manage-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; }
+.pan-manage-edit .pan-input { flex: 1 1 160px; min-width: 0; }
+.pan-delete { color: var(--down); }
+.pan-delete-confirm { border-color: var(--down); color: var(--down); }
+.pan-delete-confirm:hover { background: var(--down-soft); }
+
+/* The overnight check: a separate, optional yes per PAN. */
+.pan-consent-optional { margin-top: 8px; background: var(--surface); }
+.pan-consent-optional strong { color: var(--text); }
+.pan-nightly {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.pan-nightly input { width: 16px; height: 16px; accent-color: var(--primary); }

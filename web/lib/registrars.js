@@ -49,7 +49,7 @@ export const REGISTRARS = {
     steps: [
       "Pick the company in “Select Company”",
       "Set “Selection Type” to PAN",
-      "Paste the PAN, type the CAPTCHA, press Search",
+      "Paste the PAN and press Search",
     ],
   },
   mufg: {

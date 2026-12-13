@@ -41,7 +41,7 @@ export const SITE = {
  */
 export const FEATURES = {
   // The PAN-based allotment check (/allotment, saved PANs on /account).
-  allotmentCheck: false,
+  allotmentCheck: true,
   // Phone-number (OTP) sign-in. Google sign-in is unaffected.
   phoneSignIn: false,
 };
