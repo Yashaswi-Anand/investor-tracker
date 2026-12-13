@@ -188,3 +188,30 @@ def test_call_model_gives_up_after_three_tries(monkeypatch):
     monkeypatch.setattr(nw.requests, "post", lambda *a, **k: _Resp(503))
     with pytest.raises(RuntimeError):
         nw.call_model([{"id": 1}])
+
+
+def test_the_image_scene_is_kept_for_the_image_step_but_never_stored(monkeypatch):
+    article = {**GOOD, "image_prompt": "A factory floor making plastic granules."}
+    published, _, _ = nw.build_rows([story()], [article])
+    assert published[0]["_image_prompt"] == "A factory floor making plastic granules."
+    sent = []
+    monkeypatch.setattr(nw, "_post_rows", sent.append)
+    nw.insert_rows(published)
+    assert "_image_prompt" not in sent[0][0]
+
+
+def test_rows_are_kept_when_the_image_column_is_missing(monkeypatch):
+    import requests
+
+    attempts = []
+
+    def post(rows):
+        attempts.append(rows)
+        if len(attempts) == 1:
+            error = requests.HTTPError("400")
+            error.response = type("R", (), {"text": 'column "image_url" does not exist'})()
+            raise error
+
+    monkeypatch.setattr(nw, "_post_rows", post)
+    nw.insert_rows([{"slug": "a", "image_url": "https://x/a.jpg"}])
+    assert attempts[1] == [{"slug": "a"}]

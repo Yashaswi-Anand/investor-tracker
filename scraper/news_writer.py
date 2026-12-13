@@ -21,7 +21,10 @@ What one run does:
        * sane length and shape.
      A failure is stored as status='rejected' (no text), so the story is not
      sent to the model again on every run.
-  6. Inserts the rest as published rows. The website and the app read them.
+  6. Gives each published article a realistic AI photo when Cloudflare is
+     set up (news_images.py); the model's image_prompt describes the scene.
+     No image never holds an article back: the site shows its branded card.
+  7. Inserts the rest as published rows. The website and the app read them.
 
 What is never stored or shown: the publisher's text, its images, its links.
 
@@ -42,6 +45,7 @@ import requests
 
 import config
 import db
+import news_images
 import util
 
 # --------------------------------------------------------------------------
@@ -254,6 +258,13 @@ Rules:
 - summary: one or two sentences, at most 220 characters.
 - tags: 1 to 4 lowercase keywords (e.g. "mainboard", "sme", "listing",
   "gmp", "subscription", "allotment", "drhp").
+- image_prompt: one sentence, at most 300 characters, describing a REALISTIC
+  PHOTOGRAPH to illustrate the story. Show what the company does (its kind
+  of product, place or service, as the facts describe it) or the market
+  moment (a stock exchange building, a trading screen with charts, a phone
+  showing a rising chart). Generic, never the company's real product,
+  office or logo. No text, words, numbers, logos or brand names anywhere in
+  the scene; people only from behind or out of focus, never a face.
 Return one object per story with the same id."""
 
 RESPONSE_SCHEMA = {
@@ -266,6 +277,7 @@ RESPONSE_SCHEMA = {
             "summary": {"type": "STRING"},
             "paragraphs": {"type": "ARRAY", "items": {"type": "STRING"}},
             "tags": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "image_prompt": {"type": "STRING"},
         },
         "required": ["id", "title", "summary", "paragraphs"],
     },
@@ -436,9 +448,29 @@ def make_slug(title, key):
     return f"{base}-{key[:6]}"
 
 
+def _columns_only(rows):
+    """Rows as stored: working fields (leading underscore) dropped."""
+    return [{k: v for k, v in row.items() if not k.startswith("_")} for row in rows]
+
+
 def insert_rows(rows):
     if not rows:
         return
+    rows = _columns_only(rows)
+    try:
+        _post_rows(rows)
+    except requests.HTTPError as exc:
+        # The image_url column comes from database/news_images.sql. Until it
+        # is run, store the articles without their images rather than lose
+        # them.
+        text = getattr(exc.response, "text", "") or ""
+        if "image_url" not in text:
+            raise
+        print("news: news_posts has no image_url column yet; storing without images.")
+        _post_rows([{k: v for k, v in row.items() if k != "image_url"} for row in rows])
+
+
+def _post_rows(rows):
     response = requests.post(
         config.supabase_url("news_posts"),
         # A concurrent run may have inserted the same story a moment ago;
@@ -494,6 +526,8 @@ def build_rows(stories, articles):
                 "ipo_slug": (story["ipo"] or {}).get("slug"),
                 "tags": tags,
                 "published_at": when.isoformat(),
+                # Not a column: read by news_images, removed before insert.
+                "_image_prompt": (article.get("image_prompt") or "").strip()[:400],
             }
         )
         notes.append(f"#{story['id']}: ok -> {title}")
@@ -577,6 +611,14 @@ def run(dry_run=False):
     if dry_run:
         print(json.dumps(published, indent=2, ensure_ascii=False))
         return 0
+
+    made = news_images.attach_images(published)
+    if published and news_images.configured():
+        print(f"news: {made} of {len(published)} articles got an AI image.")
+    # One bulk insert needs the same keys on every row.
+    if any("image_url" in row for row in published):
+        for row in published:
+            row.setdefault("image_url", None)
 
     try:
         # Separate posts: PostgREST wants every row of one bulk insert to
