@@ -99,3 +99,43 @@ def test_a_storage_error_leaves_the_row_without_an_image(monkeypatch):
     rows = [{"slug": "a", "title": "t"}]
     assert ni.attach_images(rows, out=lambda *_: None, session=Session([OK], store=500)) == 0
     assert "image_url" not in rows[0]
+
+
+class BackfillSession(Session):
+    """Supabase lists two articles; Gemini gives a scene for one of them."""
+
+    def __init__(self):
+        super().__init__([OK, OK])
+        self.patches = []
+
+    def get(self, url, **kwargs):
+        self.calls.append((url, kwargs))
+        return Resp(200, [
+            {"slug": "a", "title": "Acme IPO opens", "summary": "Fans."},
+            {"slug": "b", "title": "Beta shares debut", "summary": "Listing."},
+        ])
+
+    def post(self, url, **kwargs):
+        if "generativelanguage" in url:
+            text = '[{"slug": "a", "image_prompt": "A ceiling fan in a bright room."}]'
+            return Resp(200, {"candidates": [{"content": {"parts": [{"text": text}]}}]})
+        return super().post(url, **kwargs)
+
+    def patch(self, url, **kwargs):
+        self.patches.append(kwargs)
+        return Resp(204)
+
+
+def test_backfill_gives_the_newest_articles_a_photo(monkeypatch):
+    configure(monkeypatch)
+    monkeypatch.setattr(ni.config, "GEMINI_API_KEY", "g")
+    session = BackfillSession()
+    log = []
+    assert ni.backfill(2, session=session, out=log.append) == 2
+    query = session.calls[0][1]["params"]
+    assert query["image_url"] == "is.null" and query["limit"] == "2"
+    prompts = [k["json"]["prompt"] for u, k in session.calls if "cloudflare" in u]
+    assert prompts[0].startswith("A ceiling fan in a bright room.")
+    assert prompts[1].startswith("the facade of a stock exchange")  # from the headline
+    assert [p["params"]["slug"] for p in session.patches] == ["eq.a", "eq.b"]
+    assert session.patches[0]["json"]["image_url"].endswith("/news-images/a.jpg")

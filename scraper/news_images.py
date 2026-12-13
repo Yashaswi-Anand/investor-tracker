@@ -1,4 +1,7 @@
 """
+    python news_images.py --backfill 3   # photos for the 3 newest articles
+                                         # that have none (one-off)
+
 One AI illustration per news article, made once when the article is
 published, stored in Supabase Storage, and linked from news_posts.image_url.
 
@@ -22,7 +25,9 @@ financial site reads as a fact that is not one. The site labels it
 """
 
 import base64
+import json
 import os
+import sys
 
 import requests
 
@@ -137,3 +142,122 @@ def attach_images(rows, out=print, session=requests):
         except Exception as error:  # noqa: BLE001 - an image is never worth an article
             out(f"news: no image for {row['slug']} ({str(error)[:160]}).")
     return made
+
+
+# --------------------------------------------------------------------------
+# Backfill: photos for articles published before this existed.
+# --------------------------------------------------------------------------
+SCENE_RULES = """For each article write image_prompt: one sentence, at most 300
+characters, describing a REALISTIC PHOTOGRAPH to illustrate it. Show what the
+company does (its kind of product, place or service, as the article says) or
+the market moment (a stock exchange building, a trading screen with charts, a
+phone showing a rising chart). Generic, never the company's real product,
+office or logo. No text, words, numbers, logos or brand names anywhere in the
+scene; people only from behind or out of focus, never a face.
+Return one object per article with the same slug."""
+
+
+def write_scenes(articles, session=requests):
+    """{slug: scene} from Gemini for already-published articles; {} if it
+    cannot (each article then gets a scene from its headline)."""
+    if not config.GEMINI_API_KEY:
+        return {}
+    payload = {
+        "systemInstruction": {"parts": [{"text": SCENE_RULES}]},
+        "contents": [{"role": "user", "parts": [{"text": json.dumps(
+            [{"slug": a["slug"], "title": a["title"], "summary": a.get("summary") or ""}
+             for a in articles], ensure_ascii=False)}]}],
+        "generationConfig": {
+            "temperature": 0.7,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {"slug": {"type": "STRING"}, "image_prompt": {"type": "STRING"}},
+                    "required": ["slug", "image_prompt"],
+                },
+            },
+        },
+    }
+    try:
+        response = session.post(
+            config.GEMINI_URL.format(model=config.GEMINI_MODEL),
+            headers={"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"},
+            json=payload,
+            timeout=120,
+        )
+        response.raise_for_status()
+        text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return {
+            item["slug"]: item["image_prompt"].strip()[:400]
+            for item in json.loads(text)
+            if isinstance(item, dict) and item.get("slug") and item.get("image_prompt")
+        }
+    except Exception as error:  # noqa: BLE001 - fall back to headline scenes
+        print(f"news-images: no scenes from the model ({str(error)[:160]}); using headlines.")
+        return {}
+
+
+def _rest_headers(extra=None):
+    return {
+        "apikey": config.SUPABASE_SERVICE_KEY,
+        "Authorization": f"Bearer {config.SUPABASE_SERVICE_KEY}",
+        "Content-Type": "application/json",
+        **(extra or {}),
+    }
+
+
+def backfill(limit, session=requests, out=print):
+    """Photos for the `limit` newest published articles without one."""
+    if not configured():
+        out("news-images: Cloudflare or Supabase credentials missing; nothing to do.")
+        return 0
+    response = session.get(
+        config.supabase_url("news_posts"),
+        headers=_rest_headers(),
+        params={
+            "select": "slug,title,summary",
+            "status": "eq.published",
+            "image_url": "is.null",
+            "order": "published_at.desc",
+            "limit": str(limit),
+        },
+        timeout=config.REQUEST_TIMEOUT_SECONDS,
+    )
+    response.raise_for_status()
+    articles = response.json()
+    if not articles:
+        out("news-images: every recent article already has a photo.")
+        return 0
+    scenes = write_scenes(articles, session)
+    for article in articles:
+        article["_image_prompt"] = scenes.get(article["slug"], "")
+        out(f"news-images: {article['slug']}\n  scene: {scene_for(article)}")
+    attach_images(articles, out=out, session=session)
+    made = 0
+    for article in articles:
+        url = article.get("image_url")
+        if not url:
+            continue
+        saved = session.patch(
+            config.supabase_url("news_posts"),
+            headers=_rest_headers({"Prefer": "return=minimal"}),
+            params={"slug": f"eq.{article['slug']}"},
+            json={"image_url": url},
+            timeout=config.REQUEST_TIMEOUT_SECONDS,
+        )
+        saved.raise_for_status()
+        made += 1
+        out(f"news-images: saved {url}")
+    out(f"news-images: {made} of {len(articles)} articles got a photo.")
+    return made
+
+
+if __name__ == "__main__":
+    if "--backfill" in sys.argv:
+        position = sys.argv.index("--backfill")
+        count = int(sys.argv[position + 1]) if len(sys.argv) > position + 1 else 3
+        backfill(max(1, min(count, 20)))
+    else:
+        print(__doc__)

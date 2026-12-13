@@ -1,0 +1,49 @@
+# ===========================================================================
+# AI photos for news articles published before they had one.
+# Manual only: Actions -> news-images -> Run workflow -> how many.
+#
+# Takes the newest published articles with no photo, asks Gemini for a
+# realistic scene for each, draws it on Cloudflare Workers AI and saves it
+# (scraper/news_images.py). Only adds image_url; article text is untouched.
+# New articles get their photo from the "Write news" step in scrape.yml.
+# ===========================================================================
+
+name: news-images
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many of the newest articles without a photo (1-20)"
+        required: true
+        default: "3"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Photos for older articles
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          COUNT: ${{ inputs.count }}
+        run: python news_images.py --backfill "$COUNT"
