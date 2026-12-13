@@ -162,15 +162,14 @@ export default async function RootLayout({ children }) {
             <p className="disclaimer-text">
               {hideGmp ? (
                 <>
-                  <strong>Disclaimer:</strong> Not investment advice. Data: NSE
-                  India. Verify on NSE/BSE before applying.
+                  <strong>Disclaimer:</strong> Data: NSE India. Verify on
+                  NSE/BSE before applying. Nothing here is investment advice.
                 </>
               ) : (
                 <>
                   <strong>Disclaimer:</strong> GMP is unofficial and indicative
-                  only. Not investment advice. Data: NSE India; GMP from
-                  InvestorGain, IPO Watch and IPO Central. Verify on NSE/BSE
-                  before applying.
+                  only. Data: NSE India. Verify on NSE/BSE before applying.
+                  Nothing here is investment advice.
                 </>
               )}
             </p>
