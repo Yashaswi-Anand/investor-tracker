@@ -111,10 +111,14 @@ TEXT_RULE = """- image_company: the company's short name as the facts write it, 
   "Rs 3,700 Cr issue", "Price band Rs 260-274", "GMP Rs 38 (unofficial)".
   Every number must appear in the facts, dates included. Empty if there is
   no figure worth showing.
-- image_tagline: one short, catchy line a reader would care about, at most
-  44 characters, from the facts only, e.g. "Entire issue is an offer for
-  sale", "Backed by Marriott International", "Funds for 200 new branches".
-  Not a repeat of the other lines. Empty if nothing stands out."""
+- image_tagline: one short hook that makes a reader want to open the story,
+  at most 44 characters, from the facts only and WITHOUT a figure (the
+  figure goes in image_highlight). Say something specific about this
+  company or deal, e.g. "Entire issue is an offer for sale", "Backed by
+  Marriott International", "Sachin Bansal keeps majority stake", "Money
+  goes to paying off debt". Never a bland label like "Mainboard public
+  issue", "IPO update" or "Bidding status". Empty if nothing stands out.
+Fill every field; write "" when a field has nothing true to say."""
 
 _SUFFIX = re.compile(r"\s*(?:\(india\)\s*)?(?:private\s+)?(?:limited|ltd\.?)\s*$", re.I)
 
@@ -152,7 +156,28 @@ def image_words(article, allowed_text, company=None):
         text = " ".join((article.get(key) or "").split())
         if text and len(text) <= limit and _numbers(text) <= _numbers(allowed_text):
             words[f"_{key}"] = text
+    if "_image_highlight" not in words:
+        figure = headline_figure(article.get("title") or "")
+        if figure:
+            words["_image_highlight"] = figure
     return words
+
+
+_CRORE = re.compile(r"\b(?:Rs\.?|INR|₹)\s?([\d,]+(?:\.\d+)?)[\s-]*(?:crore|cr)\b", re.I)
+
+
+def headline_figure(title):
+    """The rupee figure in a headline, when the model gave none:
+    "... for Rs 3,700 crore IPO" -> "Rs 3,700 Cr issue"."""
+    match = _CRORE.search(title or "")
+    if not match:
+        return None
+    amount = f"Rs {match.group(1)} Cr"
+    deal = re.search(r"\b(ipo|issue|offering|share sale|offer)\b", title, re.I)
+    invest = re.search(r"\b(puts|invests|into|stake|anchor)\b", title, re.I)
+    if invest:
+        return f"{amount} investment"
+    return f"{amount} issue" if deal else amount
 
 
 # When the article came without a scene of its own: one from its headline.
@@ -604,7 +629,14 @@ def write_scenes(articles, session=requests):
                         "image_highlight": {"type": "STRING"},
                         "image_tagline": {"type": "STRING"},
                     },
-                    "required": ["slug", "image_prompt"],
+                    "required": [
+                        "slug", "image_prompt", "image_company",
+                        "image_kicker", "image_highlight", "image_tagline",
+                    ],
+                    "propertyOrdering": [
+                        "slug", "image_prompt", "image_company",
+                        "image_kicker", "image_highlight", "image_tagline",
+                    ],
                 },
             },
         },
@@ -675,7 +707,8 @@ def _apply_scene(article, scene):
         *(article.get("body") or []),
         article.get("company") or "",
     ])
-    article.update(image_words(scene, facts, company=article.get("company")))
+    words = {**scene, "title": article.get("title") or ""}  # title: figure fallback
+    article.update(image_words(words, facts, company=article.get("company")))
 
 
 def backfill(limit, session=requests, out=print, redo=False):

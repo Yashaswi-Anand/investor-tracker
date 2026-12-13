@@ -261,3 +261,11 @@ def test_redo_keeps_the_photos_when_the_model_gives_no_scenes(monkeypatch):
 def test_the_picture_shows_the_rupee_sign():
     assert ni._rupee("Rs 3,700 Cr issue") == "\u20b93,700 Cr issue"
     assert ni._rupee("Price band Rs.260-274") == "Price band \u20b9260-274"
+
+
+def test_a_missing_figure_comes_from_the_headline():
+    assert ni.headline_figure("Carlsberg India sets December 17 launch date for Rs 3,700 crore IPO") == "Rs 3,700 Cr issue"
+    assert ni.headline_figure("Marriott puts Rs 50 crore into Oyo parent PRISM public issue") == "Rs 50 Cr investment"
+    assert ni.headline_figure("Veritas Finance IPO sees muted demand on day 2") is None
+    words = ni.image_words({"title": "Acme opens Rs 1,329 crore IPO", "image_highlight": ""}, "Acme opens Rs 1,329 crore IPO")
+    assert words["_image_highlight"] == "Rs 1,329 Cr issue"
