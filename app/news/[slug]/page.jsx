@@ -4,6 +4,7 @@ import { NEWS, SITE } from "../../../lib/config";
 import { getIpoBySlug } from "../../../lib/data";
 import { fmtDate, fmtStamp, priceBand, safeJsonLd } from "../../../lib/format";
 import { getNews, getNewsPost, newsImagePath } from "../../../lib/news";
+import NewsImage from "../../components/NewsImage";
 import NewsList from "../../components/NewsList";
 
 export const dynamic = "force-dynamic";
@@ -104,15 +105,22 @@ export default async function NewsArticlePage({ params }) {
           )}
         </p>
 
-        {/* The article's branded card, drawn by opengraph-image.jsx. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="article-image"
-          src={newsImagePath(post.slug)}
-          alt={post.company ? `${post.company} IPO` : "IPO news"}
-          width={1200}
-          height={630}
-        />
+        {/* The AI photo, labelled, or the branded card (opengraph-image.jsx). */}
+        <div className="article-image-wrap">
+          <NewsImage
+            article={post}
+            className="article-image"
+            alt={
+              post.aiImage
+                ? "AI-generated picture illustrating this story"
+                : post.company
+                  ? `${post.company} IPO`
+                  : "IPO news"
+            }
+            width={1200}
+            height={630}
+          />
+        </div>
 
         <div className="article-body">
           {(post.body || []).map((paragraph, i) => (

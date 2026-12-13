@@ -26,7 +26,7 @@
    deleted on activate — which is also how stale HTML and icons get cleared.
    ========================================================================== */
 
-const CACHE_VERSION = "ipo-tracker-v3"; // v3: new logo
+const CACHE_VERSION = "ipo-tracker-v4"; // v4: logo on the offline page
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

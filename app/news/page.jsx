@@ -1,4 +1,3 @@
-import { NEWS, SITE } from "../../lib/config";
 import { getAllIpos } from "../../lib/data";
 import { getNews, matchNews } from "../../lib/news";
 import NewsCompanies from "../components/NewsCompanies";
@@ -74,11 +73,6 @@ export default async function NewsPage() {
         <NewsFilter articles={articles} companies={companies} />
       )}
 
-      <p className="disclaimer news-disclaimer">
-        Articles are written by {NEWS.author} from reported facts and{" "}
-        {SITE.name}&apos;s own IPO data. GMP is an unofficial grey-market
-        indicator. Nothing here is investment advice.
-      </p>
     </div>
   );
 }

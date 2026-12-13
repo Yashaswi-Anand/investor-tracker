@@ -32,7 +32,10 @@ export async function GET() {
     // App 1.0.0 opens `link` in the browser. It now points at our own
     // article page, so installed copies keep working until they update.
     link: `${SITE.url}${a.link}`,
-    image: `${SITE.url}${a.image}`,
+    // The AI photo (already a full URL) or the branded card.
+    image: a.image.startsWith("https://") ? a.image : `${SITE.url}${a.image}`,
+    card: `${SITE.url}${a.card}`,
+    aiImage: a.aiImage,
   }));
 
   return Response.json(

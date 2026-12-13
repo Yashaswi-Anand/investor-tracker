@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NEWS } from "../../lib/config";
 import { fmtDate } from "../../lib/format";
+import NewsImage from "./NewsImage";
 
 /**
  * A list of headlines.
@@ -10,7 +11,8 @@ import { fmtDate } from "../../lib/format";
  * headline is a bigger thing to hit than a link inside it.
  *
  * Every article is our own and opens on its own page here. The image is the
- * article's branded card (opengraph-image.jsx), not a publisher's photo.
+ * article's AI photo, labelled as one, or its branded card
+ * (opengraph-image.jsx); never a publisher's photo.
  *
  * `lead` gives the first story on the news page the width of the page and a
  * larger setting. A feed of twenty identical cards has no shape and nothing to
@@ -39,18 +41,13 @@ function Article({ article, lead }) {
     <li className="news-item" data-lead={lead || undefined}>
       <Link className="news-link" href={article.link}>
         {article.image && (
-          // Decorative: the headline beside it carries the meaning. Plain
-          // <img> because the card is generated per article on our own
-          // server; next/image would only proxy it a second time.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          // Decorative: the headline beside it carries the meaning.
+          <NewsImage
+            article={article}
             className="news-thumb"
-            src={article.image}
-            alt=""
             width={1200}
             height={630}
             loading={lead ? "eager" : "lazy"}
-            decoding="async"
           />
         )}
         <span className="news-eyebrow">

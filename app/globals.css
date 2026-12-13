@@ -4679,3 +4679,23 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   font-size: 0.92rem;
   color: var(--text-2);
 }
+
+/* "AI image" label on an article's AI photo (NewsImage.jsx). Sits on the
+   picture's top-left corner in every layout: the picture starts there. */
+.news-ai-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: rgba(8, 20, 26, 0.72);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.news-card .news-ai-badge { display: none; }
+.article-image-wrap { position: relative; }
