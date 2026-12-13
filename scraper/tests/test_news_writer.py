@@ -215,3 +215,16 @@ def test_rows_are_kept_when_the_image_column_is_missing(monkeypatch):
     monkeypatch.setattr(nw, "_post_rows", post)
     nw.insert_rows([{"slug": "a", "image_url": "https://x/a.jpg"}])
     assert attempts[1] == [{"slug": "a"}]
+
+
+def test_words_for_the_photo_are_checked_against_the_facts():
+    article = {
+        **GOOD,
+        "image_company": "Acme Polymers",
+        "image_kicker": "Subscribed 12.5x",
+        "image_highlight": "₹999 Cr issue",
+    }
+    row = nw.build_rows([story()], [article])[0][0]
+    assert row["_image_company"] == "Acme Polymers"
+    assert row["_image_kicker"] == "Subscribed 12.5x"
+    assert "_image_highlight" not in row  # 999 is in no fact

@@ -260,7 +260,7 @@ Rules:
   "gmp", "subscription", "allotment", "drhp").
 {scene_rule}
 Return one object per story with the same id.""".replace(
-    "{scene_rule}", news_images.SCENE_RULE
+    "{scene_rule}", news_images.SCENE_RULE + "\n" + news_images.TEXT_RULE
 )
 
 RESPONSE_SCHEMA = {
@@ -274,6 +274,9 @@ RESPONSE_SCHEMA = {
             "paragraphs": {"type": "ARRAY", "items": {"type": "STRING"}},
             "tags": {"type": "ARRAY", "items": {"type": "STRING"}},
             "image_prompt": {"type": "STRING"},
+            "image_company": {"type": "STRING"},
+            "image_kicker": {"type": "STRING"},
+            "image_highlight": {"type": "STRING"},
         },
         "required": ["id", "title", "summary", "paragraphs"],
     },
@@ -522,8 +525,14 @@ def build_rows(stories, articles):
                 "ipo_slug": (story["ipo"] or {}).get("slug"),
                 "tags": tags,
                 "published_at": when.isoformat(),
-                # Not a column: read by news_images, removed before insert.
+                # Not columns: read by news_images, removed before insert.
                 "_image_prompt": (article.get("image_prompt") or "").strip()[:500],
+                **news_images.image_words(
+                    article,
+                    f"{story['title']} {story['summary']} "
+                    + json.dumps(story.get("our_data") or {}, ensure_ascii=False),
+                    company=(story["ipo"] or {}).get("name"),
+                ),
             }
         )
         notes.append(f"#{story['id']}: ok -> {title}")

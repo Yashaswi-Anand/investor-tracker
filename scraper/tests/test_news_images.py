@@ -182,3 +182,42 @@ def test_compress_shrinks_a_real_image():
     small = ni.compress(raw.getvalue())
     image = Image.open(io.BytesIO(small))
     assert image.format == "JPEG" and image.size == (1200, 600)
+
+
+FACTS = "Acme IPO opens on December 17 to raise Rs 3,700 crore " + '{"price_band_low": 260.0, "price_band_high": 274}'
+
+
+def test_image_words_keep_only_figures_in_the_facts():
+    ok = ni.image_words(
+        {"image_company": "Acme", "image_kicker": "IPO opens 17 Dec", "image_highlight": "Price band ₹260-274"},
+        FACTS,
+    )
+    assert ok == {
+        "_image_company": "Acme",
+        "_image_kicker": "IPO opens 17 Dec",
+        "_image_highlight": "Price band ₹260-274",
+    }
+    wrong = ni.image_words({"image_kicker": "IPO opens 18 Dec", "image_highlight": "₹4,100 Cr issue"}, FACTS)
+    assert wrong == {}  # a date or figure not in the facts is never printed
+
+
+def test_image_words_fall_back_to_our_company_name():
+    words = ni.image_words({"image_company": "Acme Global"}, FACTS, company="Acme Polymers Private Limited")
+    assert words == {"_image_company": "Acme Polymers"}
+    too_long = ni.image_words({"image_kicker": "x" * 40}, FACTS)
+    assert "_image_kicker" not in too_long
+
+
+def test_add_text_draws_on_the_photo_and_keeps_its_shape():
+    from PIL import Image, ImageChops
+    import io
+
+    raw = io.BytesIO()
+    Image.new("RGB", (1216, 640), (180, 140, 90)).save(raw, "PNG")
+    drawn = ni.add_text(raw.getvalue(), "Acme Polymers", "IPO opens 17 Dec", "₹3,700 Cr issue")
+    image = Image.open(io.BytesIO(drawn)).convert("RGB")
+    assert image.size == (1200, 632)
+    plain = Image.new("RGB", (1200, 632), (180, 140, 90))
+    assert ImageChops.difference(image, plain).getbbox() is not None
+    assert ni.add_text(b"raw", None, None, None) == b"raw"  # nothing to write
+    assert ni.add_text(b"not an image", "Acme", None, None) == b"not an image"

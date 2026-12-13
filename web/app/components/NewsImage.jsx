@@ -26,6 +26,9 @@ export default function NewsImage({ article, className, alt = "", width, height,
         height={height}
         loading={loading}
         decoding="async"
+        // The AI photo carries the headline's words near its edges, so it is
+        // never cropped (globals.css shows it whole wherever it sits).
+        data-whole={ai || undefined}
         onError={ai ? () => setFailed(true) : undefined}
       />
       {ai ? (

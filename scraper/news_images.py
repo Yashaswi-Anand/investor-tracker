@@ -31,6 +31,7 @@ import base64
 import io
 import json
 import os
+import re
 import sys
 import time
 
@@ -89,10 +90,66 @@ SCENE_RULE = """- image_prompt: one or two sentences, at most 400 characters, de
   market scene (the exchange building at golden hour, a city skyline) only
   when the story is purely about listing or market moves. Name one clear
   subject, the setting, the light (golden hour, soft window light, blue
-  hour) and the mood. Never computer screens, charts, documents, signs or
+  hour) and the mood. Frame it wide, with the subject in the centre or on
+  the right and a calm, darker lower third (a floor, table, water or sky),
+  because the headline is printed there. Never computer screens, charts,
+  documents, signs or
   anything with writing on it. Generic: never the company's actual logo,
   branded product or real people. People may appear naturally and candidly,
   faces turned away or softly out of focus; never a real or famous person."""
+
+# The words printed on the photo. Each is checked against the story's facts
+# (image_words) before it is used; anything that fails is left off.
+TEXT_RULE = """- image_company: the company's short name as the facts write it, at most
+  26 characters, without "Limited" or "Ltd" (e.g. "Carlsberg India").
+  Empty if the story is not about one company.
+- image_kicker: what happened, 2 to 4 words, at most 22 characters, e.g.
+  "IPO opens 17 Dec", "Price band fixed", "Lists today", "Files DRHP",
+  "Subscribed 12.5x". Only facts given.
+- image_highlight: the single most striking figure in the facts with a few
+  words, at most 30 characters, written with the rupee sign and "Cr", e.g.
+  "₹3,700 Cr issue", "Price band ₹260-274", "GMP ₹38 (unofficial)".
+  Every number must appear in the facts, dates included. Empty if there is
+  no figure worth showing."""
+
+_SUFFIX = re.compile(r"\s*(?:\(india\)\s*)?(?:private\s+)?(?:limited|ltd\.?)\s*$", re.I)
+
+
+def short_company(name):
+    return _SUFFIX.sub("", (name or "").strip()).strip()[:32]
+
+
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _numbers(text):
+    """Every number in `text`, commas and a trailing .0 removed."""
+    found = set()
+    for raw in _NUMBER.findall(text or ""):
+        value = raw.replace(",", "").rstrip(".")
+        if "." in value:
+            value = value.rstrip("0").rstrip(".")
+        found.add(value)
+    return found
+
+
+def image_words(article, allowed_text, company=None):
+    """The model's image_company/kicker/highlight, kept only if they fit and
+    EVERY number in them (dates too) is in `allowed_text`: a figure printed
+    on a picture is read as fact. -> {"_image_company": ...}"""
+    words = {}
+    facts = allowed_text.lower()
+    named = (article.get("image_company") or "").strip()
+    if named and len(named) <= 32 and named.lower() in facts:
+        words["_image_company"] = named
+    elif company:
+        words["_image_company"] = short_company(company)
+    for key, limit in (("image_kicker", 26), ("image_highlight", 34)):
+        text = " ".join((article.get(key) or "").split())
+        if text and len(text) <= limit and _numbers(text) <= _numbers(allowed_text):
+            words[f"_{key}"] = text
+    return words
+
 
 # When the article came without a scene of its own: one from its headline.
 _THEMES = (
@@ -194,6 +251,130 @@ def compress(data):
         return data
 
 
+# --------------------------------------------------------------------------
+# Text on the photo
+# --------------------------------------------------------------------------
+# Drawn by us, not by the image model: a model misspells names and invents
+# figures, and on a financial site a wrong figure in a picture is a wrong
+# fact. Everything here comes from the article, checked against its facts.
+FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+_NAVY = (8, 20, 26)
+_TEAL = (26, 143, 179)
+_GOLD = (247, 197, 84)
+_WHITE = (255, 255, 255)
+
+
+def _font(weight, size):
+    from PIL import ImageFont
+
+    return ImageFont.truetype(os.path.join(FONTS, f"PlusJakartaSans-{weight}.ttf"), size)
+
+
+def _fit(draw, text, weight, size, max_width, min_size):
+    """The largest font from `size` down at which `text` fits on one line."""
+    while size > min_size:
+        font = _font(weight, size)
+        if draw.textlength(text, font=font) <= max_width:
+            return font
+        size -= 2
+    return _font(weight, min_size)
+
+
+def _clip(draw, text, font, max_width):
+    if draw.textlength(text, font=font) <= max_width:
+        return text
+    while text and draw.textlength(text + "…", font=font) > max_width:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
+def _logo(draw, x, y, size, fill):
+    """The site's mark: three rising candlesticks (app/components/Logo.jsx)."""
+    k = size / 32
+    for (wx, w0, w1, rx, ry, rh, alpha) in (
+        (7.08, 16.6, 29.1, 4.38, 19.17, 7.35, 0.45),
+        (16.0, 10.7, 24.7, 13.3, 13.28, 8.83, 0.72),
+        (24.92, 2.9, 19.7, 22.23, 5.48, 11.68, 1.0),
+    ):
+        colour = fill + (round(255 * alpha),)
+        draw.line([(x + wx * k, y + w0 * k), (x + wx * k, y + w1 * k)], fill=colour, width=max(2, round(1.8 * k)))
+        draw.rounded_rectangle(
+            [x + rx * k, y + ry * k, x + (rx + 5.39) * k, y + (ry + rh) * k],
+            radius=1.3 * k, fill=colour,
+        )
+
+
+def add_text(data, company=None, kicker=None, highlight=None):
+    """The photo with the story's words on it: a tag (what happened), the
+    company, one key figure, and the site's mark. Unchanged if there is
+    nothing to write, no Pillow, or anything goes wrong."""
+    company = (company or "").strip()
+    kicker = (kicker or "").strip().upper()
+    highlight = (highlight or "").strip()
+    if not (company or kicker or highlight):
+        return data
+    try:
+        from PIL import Image, ImageDraw
+
+        photo = Image.open(io.BytesIO(data)).convert("RGB")
+        if photo.width != 1200:
+            photo = photo.resize((1200, round(photo.height * 1200 / photo.width)), Image.LANCZOS)
+        w, h = photo.size
+
+        # A dark fade up from the bottom, so white text reads on any photo.
+        shade = Image.new("L", (1, h))
+        top = int(h * 0.38)
+        for yy in range(h):
+            t = 0 if yy < top else (yy - top) / (h - top)
+            shade.putpixel((0, yy), round(235 * min(1, t ** 1.15 * 1.1)))
+        scrim = Image.new("RGBA", (w, h), _NAVY + (0,))
+        scrim.putalpha(shade.resize((w, h)))
+        canvas = Image.alpha_composite(photo.convert("RGBA"), scrim)
+        draw = ImageDraw.Draw(canvas)
+
+        pad = 52
+        width = w - 2 * pad
+        y = h - pad
+
+        # Bottom right: the site's mark and name.
+        brand_font = _font("Bold", 22)
+        brand = "IPO Investor"
+        bw = draw.textlength(brand, font=brand_font)
+        _logo(draw, w - pad - bw - 38, y - 30, 30, _WHITE)
+        draw.text((w - pad - bw, y - 27), brand, font=brand_font, fill=_WHITE + (230,))
+        text_width = width - bw - 70
+
+        # Bottom up: the figure, the company, the tag.
+        if highlight:
+            font = _fit(draw, highlight, "Bold", 38, text_width, 26)
+            box = draw.textbbox((0, 0), highlight, font=font)
+            y -= box[3]
+            draw.text((pad, y), highlight, font=font, fill=_GOLD)
+            y -= 14
+        if company:
+            font = _fit(draw, company, "ExtraBold", 66, width, 40)
+            company = _clip(draw, company, font, width)
+            box = draw.textbbox((0, 0), company, font=font)
+            y -= box[3]
+            draw.text((pad, y), company, font=font, fill=_WHITE)
+            y -= 18
+        if kicker:
+            font = _font("Bold", 22)
+            kicker = _clip(draw, kicker, font, width - 36)
+            box = draw.textbbox((0, 0), kicker, font=font)
+            chip_h = box[3] + 18
+            chip_w = draw.textlength(kicker, font=font) + 36
+            y -= chip_h
+            draw.rounded_rectangle([pad, y, pad + chip_w, y + chip_h], radius=chip_h // 2, fill=_TEAL)
+            draw.text((pad + 18, y + 9 - box[1] / 2), kicker, font=font, fill=_WHITE)
+
+        out = io.BytesIO()
+        canvas.convert("RGB").save(out, "PNG")  # compress() makes the JPEG
+        return out.getvalue()
+    except Exception:  # noqa: BLE001 - a photo without words beats no photo
+        return data
+
+
 def _storage(path):
     return f"{config.SUPABASE_URL.rstrip('/')}/storage/v1/object/{path}"
 
@@ -253,7 +434,12 @@ def attach_images(rows, out=print, session=requests):
     made = 0
     for row in rows:
         try:
-            data = compress(generate(prompt_for(row), session))
+            data = compress(add_text(
+                generate(prompt_for(row), session),
+                row.get("_image_company"),
+                row.get("_image_kicker"),
+                row.get("_image_highlight"),
+            ))
             row["image_url"] = upload(_file_name(row["slug"]), data, session)
             made += 1
         except AllowanceSpent:
@@ -268,14 +454,14 @@ def attach_images(rows, out=print, session=requests):
 # Backfill, redo and model samples, for articles already published.
 # --------------------------------------------------------------------------
 def write_scenes(articles, session=requests):
-    """{slug: scene} from Gemini for already-published articles; {} if it
-    cannot (each article then gets a scene from its headline)."""
+    """{slug: {image_prompt, image_company, ...}} from Gemini for already
+    published articles; {} if it cannot (scenes then come from headlines)."""
     if not config.GEMINI_API_KEY:
         return {}
     payload = {
         "systemInstruction": {"parts": [{"text": (
             "You pick the lead photo for IPO news articles on an Indian site. "
-            "For each article write:\n" + SCENE_RULE +
+            "For each article write:\n" + SCENE_RULE + "\n" + TEXT_RULE +
             "\nReturn one object per article with the same slug."
         )}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps(
@@ -288,7 +474,13 @@ def write_scenes(articles, session=requests):
                 "type": "ARRAY",
                 "items": {
                     "type": "OBJECT",
-                    "properties": {"slug": {"type": "STRING"}, "image_prompt": {"type": "STRING"}},
+                    "properties": {
+                        "slug": {"type": "STRING"},
+                        "image_prompt": {"type": "STRING"},
+                        "image_company": {"type": "STRING"},
+                        "image_kicker": {"type": "STRING"},
+                        "image_highlight": {"type": "STRING"},
+                    },
                     "required": ["slug", "image_prompt"],
                 },
             },
@@ -304,7 +496,7 @@ def write_scenes(articles, session=requests):
         response.raise_for_status()
         text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
         return {
-            item["slug"]: item["image_prompt"].strip()[:500]
+            item["slug"]: item
             for item in json.loads(text)
             if isinstance(item, dict) and item.get("slug") and item.get("image_prompt")
         }
@@ -324,7 +516,7 @@ def _rest_headers(extra=None):
 
 def newest_articles(limit, only_without_photo=True, session=requests):
     params = {
-        "select": "slug,title,summary,image_url",
+        "select": "slug,title,summary,body,company,image_url",
         "status": "eq.published",
         "order": "published_at.desc",
         "limit": str(limit),
@@ -339,6 +531,19 @@ def newest_articles(limit, only_without_photo=True, session=requests):
     )
     response.raise_for_status()
     return response.json()
+
+
+def _apply_scene(article, scene):
+    """Puts the model's scene and checked words on an already published
+    article. Numbers are checked against the article's own text."""
+    article["_image_prompt"] = (scene.get("image_prompt") or "").strip()[:500]
+    facts = " ".join([
+        article.get("title") or "",
+        article.get("summary") or "",
+        *(article.get("body") or []),
+        article.get("company") or "",
+    ])
+    article.update(image_words(scene, facts, company=article.get("company")))
 
 
 def backfill(limit, session=requests, out=print, redo=False):
@@ -356,8 +561,12 @@ def backfill(limit, session=requests, out=print, redo=False):
         article.pop("image_url", None)
     scenes = write_scenes(articles, session)
     for article in articles:
-        article["_image_prompt"] = scenes.get(article["slug"], "")
-        out(f"news-images: {article['slug']}\n  scene: {scene_for(article)}")
+        _apply_scene(article, scenes.get(article["slug"]) or {})
+        out(
+            f"news-images: {article['slug']}\n  scene: {scene_for(article)}\n"
+            f"  text: {article.get('_image_kicker')} | {article.get('_image_company')}"
+            f" | {article.get('_image_highlight')}"
+        )
     attach_images(articles, out=out, session=session)
     made = 0
     for article in articles:
@@ -390,7 +599,7 @@ def sample(session=requests, out=print):
         out("news-images: no articles.")
         return 0
     article = articles[0]
-    article["_image_prompt"] = write_scenes([article], session).get(article["slug"], "")
+    _apply_scene(article, write_scenes([article], session).get(article["slug"]) or {})
     prompt = prompt_for(article)
     out(f"news-images: sample for {article['slug']}\n  prompt: {prompt}")
     made = 0
@@ -398,7 +607,12 @@ def sample(session=requests, out=print):
         short = model.rsplit("/", 1)[1]
         started = time.time()
         try:
-            data = compress(generate(prompt, session, model=model))
+            data = compress(add_text(
+                generate(prompt, session, model=model),
+                article.get("_image_company"),
+                article.get("_image_kicker"),
+                article.get("_image_highlight"),
+            ))
             url = upload(f"samples/{short}-{int(time.time()):x}.jpg", data, session)
             made += 1
             out(f"news-images: {short}: {len(data) // 1024} KB in {time.time() - started:.0f}s -> {url}")
