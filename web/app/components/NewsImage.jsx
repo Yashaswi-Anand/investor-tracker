@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * An article's picture: its AI photo with a small "AI image" label, or the
- * branded card. If the photo fails to load, the card takes its place, so a
- * story never shows a broken image.
+ * An article's picture: its AI photo, or the branded card. If the photo
+ * fails to load, the card takes its place, so a story never shows a broken
+ * image.
  *
  * Plain <img>: the card is drawn on our own server and the photo is already
  * a sized JPEG on Supabase; next/image would only proxy them again.
@@ -26,16 +26,13 @@ export default function NewsImage({ article, className, alt = "", width, height,
         height={height}
         loading={loading}
         decoding="async"
-        // The AI photo carries the headline's words near its edges, so it is
-        // never cropped (globals.css shows it whole wherever it sits).
+        // The AI photo carries the story's words, so globals.css never crops
+        // it into them: a v2 photo keeps them in its middle band (data-band)
+        // and is shown shorter; an older one is shown whole.
         data-whole={ai || undefined}
+        data-band={(ai && /-v2\.jpg$/.test(src)) || undefined}
         onError={ai ? () => setFailed(true) : undefined}
       />
-      {ai ? (
-        <span className="news-ai-badge" title="An AI-generated picture for illustration, not a photo of the company">
-          AI image
-        </span>
-      ) : null}
     </>
   );
 }

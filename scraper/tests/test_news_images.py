@@ -165,13 +165,31 @@ def test_backfill_gives_the_newest_articles_a_photo(monkeypatch):
     log = []
     assert ni.backfill(2, session=session, out=log.append) == 2
     query = session.calls[0][1]["params"]
-    assert query["image_url"] == "is.null" and query["limit"] == "2"
+    assert query["or"] == "(image_url.is.null,image_url.not.like.*-v2.jpg)" and query["limit"] == "2"
     prompts = [k["files"]["prompt"][1] for u, k in session.calls if "cloudflare" in u]
     assert prompts[0].startswith("A ceiling fan in a bright room.")
     assert prompts[1].startswith("the grand stone facade of a stock exchange")  # headline
     assert [p["params"]["slug"] for p in session.patches] == ["eq.a", "eq.b"]
     assert "/news-images/a-" in session.patches[0]["json"]["image_url"]
+    assert session.patches[0]["json"]["image_url"].endswith("-v2.jpg")
     assert session.deletes == []  # nothing to replace
+
+
+def test_words_stay_inside_the_band_the_website_shows():
+    from PIL import Image, ImageChops
+    import io
+
+    raw = io.BytesIO()
+    Image.new("RGB", (1216, 640), (90, 90, 90)).save(raw, "PNG")
+    for layout in ni.LAYOUTS:
+        drawn = Image.open(io.BytesIO(ni.add_text(
+            raw.getvalue(), "Acme Polymers", "IPO opens 17 Dec", "Rs 3,700 Cr issue",
+            "Entire issue is an offer for sale", layout,
+        ))).convert("RGB")
+        # Only the shade changes outside the band: no white or gold text.
+        for band in ((0, 0, 1200, ni.BAND), (0, 632 - ni.BAND, 1200, 632)):
+            top = drawn.crop(band)
+            assert max(max(px) for px in top.getdata()) < 120, layout
 
 
 def test_redo_replaces_and_deletes_the_old_photo(monkeypatch):
@@ -251,6 +269,8 @@ def test_redo_keeps_the_photos_when_the_model_gives_no_scenes(monkeypatch):
     configure(monkeypatch)
     monkeypatch.setattr(ni.config, "GEMINI_API_KEY", "")
     session = BackfillSession()
+    for row in session.rows:
+        row["image_url"] = f"https://db.example.co/storage/v1/object/public/news-images/{row['slug']}.jpg"
     log = []
     assert ni.backfill(2, session=session, out=log.append, redo=True) == 0
     assert session.patches == [] and session.deletes == []

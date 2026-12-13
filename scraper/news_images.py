@@ -343,6 +343,13 @@ def _rupee(text):
     return _RS.sub("\u20b9", text)
 
 
+# Every word stays inside the middle band of the picture: the website shows
+# it at a wider, shorter shape (cropping BAND pixels off the top and the
+# bottom), the app shows it whole. A file named with VERSION_MARK was drawn
+# this way; the website crops only those, and older ones get redrawn.
+BAND = 66
+VERSION_MARK = "-v2"
+
 # Where the words go. Each article keeps one layout (picked from its slug),
 # and its photo is asked to leave that part of the frame calm, so the words
 # sit on quiet space and the news page does not look like one template.
@@ -405,7 +412,7 @@ def _scrim(size, layout):
     return scrim
 
 
-def _brand(canvas, corner, pad):
+def _brand(canvas, corner, pad, pad_y):
     """The site's mark and name on a soft dark pill in `corner`."""
     from PIL import Image, ImageDraw
 
@@ -416,7 +423,7 @@ def _brand(canvas, corner, pad):
     pill_h = 44
     w, h = canvas.size
     x = pad if corner.endswith("left") else w - pad - pill_w
-    y = pad if corner.startswith("top") else h - pad - pill_h
+    y = pad_y if corner.startswith("top") else h - pad_y - pill_h
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
     draw.rounded_rectangle([x, y, x + pill_w, y + pill_h], radius=pill_h // 2, fill=_NAVY + (150,))
@@ -451,7 +458,7 @@ def add_text(data, company=None, kicker=None, highlight=None, tagline=None, layo
             "left-panel": "bottom-right", "right-panel": "bottom-left",
             "bottom-center": "top-right",
         }[layout]
-        canvas = _brand(canvas, corner, 40)
+        canvas = _brand(canvas, corner, 40, BAND + 22)
         draw = ImageDraw.Draw(canvas)
 
         panel = layout in ("left-panel", "right-panel")
@@ -480,11 +487,11 @@ def add_text(data, company=None, kicker=None, highlight=None, tagline=None, layo
         total = sum(item[3] + item[4] for item in items) - items[-1][4]
 
         if layout == "top-left":
-            y = pad
+            y = BAND + 30
         elif panel:
             y = (h - total) // 2
         else:
-            y = h - pad - total
+            y = h - BAND - 30 - total
         for kind, text, font, height, gap in items:
             if kind == "chip":
                 item_w = draw.textlength(text, font=font) + 36
@@ -567,7 +574,7 @@ def remove(url, session=requests):
 def _file_name(slug):
     # A new name per drawing: the URL is cached for a year, so a redrawn
     # photo under the old name would not show for anyone who saw the first.
-    return f"{slug}-{int(time.time()):x}.jpg"
+    return f"{slug}-{int(time.time()):x}{VERSION_MARK}.jpg"
 
 
 def attach_images(rows, out=print, session=requests):
@@ -686,7 +693,8 @@ def newest_articles(limit, only_without_photo=True, session=requests):
         "limit": str(limit),
     }
     if only_without_photo:
-        params["image_url"] = "is.null"
+        # No photo yet, or one drawn before the current layout.
+        params["or"] = f"(image_url.is.null,image_url.not.like.*{VERSION_MARK}.jpg)"
     response = session.get(
         config.supabase_url("news_posts"),
         headers=_rest_headers(),
@@ -712,8 +720,9 @@ def _apply_scene(article, scene):
 
 
 def backfill(limit, session=requests, out=print, redo=False):
-    """Photos for the `limit` newest published articles: those without one,
-    or with `redo` the newest whatever they have (old photo deleted)."""
+    """Photos for the `limit` newest published articles: those without one
+    or with one in an older layout, or with `redo` the newest whatever they
+    have. A replaced photo is deleted once the new one is saved."""
     if not configured():
         out("news-images: Cloudflare or Supabase credentials missing; nothing to do.")
         return 0
@@ -725,9 +734,13 @@ def backfill(limit, session=requests, out=print, redo=False):
     for article in articles:
         article.pop("image_url", None)
     scenes = write_scenes(articles, session)
-    if redo and not scenes:
-        out("news-images: no scenes from the model, so the current photos stay.")
-        return 0
+    if not scenes:
+        # Headline scenes are plainer: fine for a story with no photo, not
+        # worth replacing one that has a photo already.
+        articles = [a for a in articles if not old.get(a["slug"])]
+        if not articles:
+            out("news-images: no scenes from the model, so the current photos stay.")
+            return 0
     for article in articles:
         _apply_scene(article, scenes.get(article["slug"]) or {})
         out(

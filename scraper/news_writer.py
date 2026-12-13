@@ -254,7 +254,14 @@ Rules:
 - No investment advice: never tell readers to apply, buy, sell or avoid.
 - Plain, simple English for retail investors in India. Use the rupee sign
   (Rs or the symbol) and Indian number style (lakh, crore) as in the facts.
-- 2 to 4 short paragraphs, 100 to 250 words in total.
+- 3 to 5 paragraphs, 180 to 320 words in total. Open with what happened,
+  then give the details: every useful figure from the facts and our_data
+  (issue size, price band, lot size and the money one lot needs, the dates
+  it opens, closes, is allotted and lists, GMP, subscription by category).
+  Close with what it means for a retail investor following the IPO. You may
+  explain an IPO term in plain words (an offer for sale, a DRHP, an anchor
+  investor, GMP), but add nothing about the company beyond the facts and
+  our_data; if the facts are thin, write less rather than pad.
 - summary: one or two sentences, at most 220 characters.
 - tags: 1 to 4 lowercase keywords (e.g. "mainboard", "sme", "listing",
   "gmp", "subscription", "allotment", "drhp").

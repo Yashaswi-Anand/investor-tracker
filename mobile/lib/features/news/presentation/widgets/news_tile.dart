@@ -146,9 +146,8 @@ class NewsTile extends ConsumerWidget {
   }
 }
 
-/// An article's picture: its AI photo with an "AI image" label, or its
-/// branded card. If the photo fails to load, the card takes its place,
-/// without the label.
+/// An article's picture: its AI photo, or its branded card. If the photo
+/// fails to load, the card takes its place.
 class NewsPicture extends StatelessWidget {
   const NewsPicture({required this.article, super.key});
 
@@ -161,29 +160,6 @@ class NewsPicture extends StatelessWidget {
     return RemoteImage(
       url: article.image,
       errorFallback: card == null ? null : RemoteImage(url: card),
-      overlay: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xB808141A),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              child: Text(
-                AppLocalizations.of(context).newsAiImage,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

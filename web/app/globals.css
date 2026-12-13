@@ -1945,6 +1945,15 @@ td[data-col="name"] { white-space: normal; min-width: 150px; max-width: 220px; }
   line-height: 1.75;
   max-width: 68ch;
 }
+/* A key figure or date in the story's own words: bold, in the accent
+   colour, on a faint wash so it reads as a highlight, not a link. */
+.article-key {
+  font-weight: 700;
+  color: var(--text);
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--primary) 30%, transparent) 58%);
+  padding: 0 1px;
+  border-radius: 2px;
+}
 .article-ipo {
   display: flex;
   flex-wrap: wrap;
@@ -4680,40 +4689,31 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   color: var(--text-2);
 }
 
-/* "AI image" label on an article's AI photo (NewsImage.jsx). Sits on the
-   picture's top-left corner in every layout: the picture starts there. */
-.news-ai-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 1;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #fff;
-  background: rgba(8, 20, 26, 0.72);
-  backdrop-filter: blur(4px);
-  pointer-events: none;
+/* An article's AI photo (NewsImage.jsx). Its words are printed inside the
+   middle band of the picture, so a v2 photo (data-band) can be shown at a
+   shorter 12:5 shape, cropping only empty edges: a medium-height picture
+   that leaves room to read. An older photo (data-whole, no data-band) has
+   words near its edges and is shown whole. */
+.news-thumb[data-band],
+.article-image[data-band] {
+  aspect-ratio: 12 / 5;
+  object-fit: cover;
+  object-position: center;
 }
-.news-card .news-ai-badge { display: none; }
+.news-thumb[data-whole]:not([data-band]),
+.article-image[data-whole]:not([data-band]) {
+  aspect-ratio: 1200 / 632;
+}
 @media (min-width: 900px) {
-  /* The lead's AI photo has its words printed near the edges: show it at its
-     own shape, at the top beside the story, instead of cropping it to the
-     height of the text. The badge sits on the photo, not the column. */
+  /* The lead's AI photo at the top beside the story, inside the card's
+     padding and its own column (not the full-bleed width of the card). */
   .news-item[data-lead] .news-thumb[data-whole] {
+    width: 100%;
     height: auto;
-    aspect-ratio: 1200 / 632;
     align-self: start;
     margin: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-  }
-  /* The photo now starts at the card's padding (24px down, 26px in). */
-  .news-item[data-lead] .news-thumb[data-whole] + .news-ai-badge {
-    top: 34px;
-    left: 36px;
   }
 }
 .article-image-wrap { position: relative; }
