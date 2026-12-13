@@ -189,8 +189,9 @@ export default function PrivacyPage() {
             their privacy policy
           </a>
           ; this site is not on the path and cannot see either the PAN or the
-          answer. For every other registrar the answer sits behind a CAPTCHA,
-          so opening their page and reading it stays with you, and anything you
+          answer — unless you switch on the nightly check for that PAN (below). Every other registrar answers only on its own page — behind a
+          CAPTCHA, or a server that refuses requests from other sites — so
+          opening their page and reading it stays with you, and anything you
           record afterwards is a note to yourself, kept in the same browser
           storage.
         </p>
@@ -231,9 +232,38 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Not used for anything else.</strong> We do not look at it,
-            do not analyse it, do not link it to what you read, and never send
-            it to a registrar ourselves. A KFin check still goes from your own
-            browser straight to KFin, exactly as before.
+            do not analyse it and do not link it to what you read. A KFin
+            check you press still goes from your own browser straight to KFin.
+            The one time our server sends a PAN anywhere is the nightly check
+            below, and only for a PAN you switched it on for.
+          </li>
+        </ul>
+
+        <h2>The nightly check, if you switch it on</h2>
+        <p>
+          Each saved PAN has its own <strong>Check every night</strong> switch,
+          off unless you turn it on — when you add the PAN, or later under
+          &ldquo;Manage saved PANs&rdquo;. If it is a family member&apos;s PAN,
+          switch it on only if they have agreed.
+        </p>
+        <ul className="policy-list">
+          <li>
+            <strong>What happens.</strong> Between 1 and 5 AM IST, for IPOs
+            whose allotment came out in the past week, our server sends the PAN
+            to that IPO&apos;s registrar&apos;s public allotment lookup — today
+            Bigshare Services and Maashitla Securities — the same lookup you
+            would use on their site, under their privacy policies.
+          </li>
+          <li>
+            <strong>What is kept.</strong> The answer — allotted, not allotted
+            or no application found — with the share counts and application
+            number, saved under your account so the allotment page shows it.
+            The applicant name the registrar returns is not kept. A PAN that
+            already has a final answer for an IPO is not sent again for it.
+          </li>
+          <li>
+            <strong>Switching it off</strong> stops it from the next night.
+            Removing the PAN removes it and every saved answer for it.
           </li>
         </ul>
         <p>

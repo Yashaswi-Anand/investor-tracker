@@ -50,9 +50,13 @@ import {
 import { NSE_BID_CHECK } from "../../lib/registrars";
 import {
   clearLocalPanTraces,
+  maskPan,
+  MAX_LABEL,
   MAX_PANS,
   removeAllPans,
   removePan,
+  renamePan,
+  setNightly as storeNightly,
   watchPans,
 } from "../../lib/pans";
 import { useAuth } from "./AuthProvider";
@@ -80,8 +84,20 @@ const LEGACY_KEYS = ["ipo-allotment-picks", "ipo-pans"];
 const scoped = (key, uid) => (uid ? `${key}:${uid}` : null);
 
 
-/** Between two direct lookups in a batch. KFin rate-limits; this is courtesy. */
+/**
+ * Between two direct lookups in a batch. KFin rate-limits; this is courtesy,
+ * and a batch stops outright the moment KFin says it is limiting — its limit
+ * is its own to set, and a page that pushes through it is why limits exist.
+ */
 const BATCH_GAP_MS = 1500;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * A result that cannot change: allotment is decided once. A batch skips a
+ * PAN that already has one (it is read from the account, not asked again);
+ * "none" is not final — KFin says it for data not loaded yet too.
+ */
+const isFinal = (result) => result?.state === "allotted" || result?.state === "applied";
 
 /**
  * What a reader can record after looking, as a dropdown rather than a pair of
@@ -145,6 +161,10 @@ export function AllotmentProvider({ children }) {
   const uid = user?.uid || null;
 
   const [pans, setPans] = useState([]);
+  // The reader's names for their PANs ("Self", "Mom"), keyed by PAN.
+  const [labels, setLabels] = useState({});
+  // PANs whose holder said yes to the overnight check.
+  const [nightly, setNightlyMap] = useState({});
   // Stored statuses from Firestore, plus answers that are about the call
   // rather than the PAN (rate-limited, no reply) and so are never stored.
   const [stored, setStored] = useState({ results: {}, marks: {} });
@@ -164,6 +184,8 @@ export function AllotmentProvider({ children }) {
     if (!uid) {
       // Signed out: no PANs, and nothing PAN-shaped left on the device.
       setPans([]);
+      setLabels({});
+      setNightlyMap({});
       setStored({ results: {}, marks: {} });
       setTransient({});
       setStatusReady(true);
@@ -181,9 +203,11 @@ export function AllotmentProvider({ children }) {
       try {
         unsubscribe = await watchPans(
           uid,
-          (list) => {
+          (list, meta) => {
             if (cancelled) return;
             setPans(list);
+            setLabels(meta?.labels || {});
+            setNightlyMap(meta?.nightly || {});
             setReady(true);
           },
           () => {
@@ -324,6 +348,26 @@ export function AllotmentProvider({ children }) {
     [uid]
   );
 
+  const rename = useCallback(
+    async (pan, label) => {
+      if (!uid) return false;
+      const result = await renamePan(uid, pan, label);
+      if (!result.ok) setPanError(result.reason);
+      return result.ok;
+    },
+    [uid]
+  );
+
+  const switchNightly = useCallback(
+    async (pan, on) => {
+      if (!uid) return false;
+      const result = await storeNightly(uid, pan, on);
+      if (!result.ok) setPanError(result.reason);
+      return result.ok;
+    },
+    [uid]
+  );
+
   const forgetEverything = useCallback(async () => {
     if (!uid) return;
     const result = await removeAllPans(uid, pans);
@@ -344,6 +388,10 @@ export function AllotmentProvider({ children }) {
       authLoading,
       requireAuth,
       pans,
+      labels,
+      rename,
+      nightly,
+      switchNightly,
       panError,
       clearPanError: () => setPanError(null),
       forgetPan,
@@ -360,6 +408,10 @@ export function AllotmentProvider({ children }) {
       authLoading,
       requireAuth,
       pans,
+      labels,
+      rename,
+      nightly,
+      switchNightly,
       panError,
       forgetPan,
       forgetEverything,
@@ -508,7 +560,7 @@ function handoffTitle(registrar) {
   if (registrar?.direct) {
     return `${registrar.short} has no CAPTCHA — we just could not read this issue's id from their list, so the last step is yours`;
   }
-  return `${registrar.short} keeps this behind a CAPTCHA — the last step is yours`;
+  return `${registrar.short} only answers on its own page — the last step is yours`;
 }
 
 /**
@@ -834,9 +886,12 @@ function statusOf(slug, pan, results, marks) {
   const key = `${slug}|${pan}`;
   const live = results[key];
   if (live) {
-    if (live.state === "allotted") return { tone: "allotted", label: "Allotted", via: "KFin" };
-    if (live.state === "applied") return { tone: "none", label: "Not allotted", via: "KFin" };
-    if (live.state === "none") return { tone: "absent", label: "No application found", via: "KFin" };
+    // `via` is the registrar that answered: KFin from the reader's browser,
+    // or whichever registrar the overnight check asked.
+    const via = live.via || "KFin";
+    if (live.state === "allotted") return { tone: "allotted", label: "Allotted", via };
+    if (live.state === "applied") return { tone: "none", label: "Not allotted", via };
+    if (live.state === "none") return { tone: "absent", label: "No application found", via };
     if (live.state === "limited") return { tone: "absent", label: "KFin is rate-limiting", via: null };
   }
   const noted = marks[key];
@@ -859,15 +914,16 @@ function MyPanTab({ issues }) {
     uid,
     authLoading,
     pans,
+    labels,
     panError,
     clearPanError,
-    forgetPan,
     requireAuth,
     statusReady,
     results,
     marks,
   } = useAllotment();
   const [picked, setPicked] = useState(null);
+  const [view, setView] = useState("issue");
   // The card's Google button goes straight to Google: routing it through the
   // popup asked the reader the same question twice.
   const { busy: authBusy, error: authError, signInWithGoogle } = useAuth();
@@ -1011,61 +1067,74 @@ function MyPanTab({ issues }) {
         <>
           {pans.length ? (
             <>
-              <div className="mypan-cards" role="tablist" aria-label="Saved PANs">
-                {pans.map((pan) => {
-                  const allotted = list.filter((issue) => {
-                    const status = statusOf(issue.slug, pan, results, marks);
-                    return status?.tone === "allotted";
-                  }).length;
-                  const active = pan === selected;
-                  return (
-                    <div
-                      key={pan}
-                      className="mypan-card"
-                      data-active={active || undefined}
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className="mypan-card-pick"
-                        onClick={() => setPicked(pan)}
-                      >
-                        <span className="pan-value">{pan}</span>
-                        {statusReady && allotted ? (
-                          <span className="mypan-card-sub">{allotted} allotted</span>
-                        ) : null}
-                      </button>
-                      <button
-                        type="button"
-                        className="mypan-card-remove"
-                        onClick={() => forgetPan(pan)}
-                        aria-label={`Remove ${pan}`}
-                        title="Remove PAN"
-                      >
-                        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                          <path
-                            d="M4 4l8 8M12 4l-8 8"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-                  );
-                })}
+              {/* Two ways in. "By IPO" is the allotment-day question for a
+                  family — did any of us get this one — so it comes first. */}
+              <div className="mypan-views" role="group" aria-label="View">
+                {[
+                  ["issue", "By IPO"],
+                  ["pan", "By PAN"],
+                ].map(([key, text]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="mypan-view"
+                    aria-pressed={view === key}
+                    data-active={view === key || undefined}
+                    onClick={() => setView(key)}
+                  >
+                    {text}
+                  </button>
+                ))}
               </div>
 
-              {selected ? (
-                <div className="mypan-blocks" role="tabpanel">
-                  <PanAllotments key={selected} pan={selected} issues={list} />
-                </div>
-              ) : null}
+              {view === "issue" ? (
+                <BulkByIssue issues={list} />
+              ) : (
+                <>
+                  <div className="mypan-cards" role="tablist" aria-label="Saved PANs">
+                    {pans.map((pan) => {
+                      const allotted = list.filter((issue) => {
+                        const status = statusOf(issue.slug, pan, results, marks);
+                        return status?.tone === "allotted";
+                      }).length;
+                      const active = pan === selected;
+                      return (
+                        <div
+                          key={pan}
+                          className="mypan-card"
+                          data-active={active || undefined}
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            className="mypan-card-pick"
+                            onClick={() => setPicked(pan)}
+                          >
+                            <PanName pan={pan} label={labels[pan]} />
+                            {statusReady && allotted ? (
+                              <span className="mypan-card-sub">{allotted} allotted</span>
+                            ) : null}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {selected ? (
+                    <div className="mypan-blocks" role="tabpanel">
+                      <PanAllotments key={selected} pan={selected} issues={list} />
+                    </div>
+                  ) : null}
+                </>
+              )}
+
+              <ManagePans />
             </>
           ) : (
             <p className="pan-empty">
-              No PANs yet.
+              No PANs yet. Add yours and your family&apos;s to check them all
+              against each IPO in one go.
             </p>
           )}
         </>
@@ -1078,8 +1147,8 @@ function MyPanTab({ issues }) {
       ) : null}
 
       <p className="pan-privacy">
-        Stored in your account, never shared, deleted when you remove it —{" "}
-        <Link href="/privacy">how that works</Link>.
+        Stored in your account, shown masked, never shared, deleted when you
+        remove it — <Link href="/privacy">how that works</Link>.
       </p>
 
       {modal && uid ? (
@@ -1094,6 +1163,373 @@ function MyPanTab({ issues }) {
   );
 }
 
+/** A saved PAN as the page shows it: the reader's name for it, then the
+ *  PAN masked (ABCDE****F). The full number never needs to be on screen. */
+function PanName({ pan, label }) {
+  return (
+    <span className="pan-name">
+      <span className="pan-name-label">{label || "PAN"}</span>
+      <span className="pan-value pan-masked">{maskPan(pan)}</span>
+    </span>
+  );
+}
+
+/** Whether this page can ask the registrar itself (KFin, with its id). */
+const canDirect = (issue) =>
+  Boolean(issue?.direct && issue.lookup?.client_id && issue.lookup?.endpoint);
+
+/** Copies a PAN for a registrar's form; true if the clipboard took it. */
+async function copyPan(pan) {
+  try {
+    await navigator.clipboard.writeText(pan);
+    return true;
+  } catch {
+    return false; /* clipboard refused; the reader can type it */
+  }
+}
+
+/**
+ * Every saved PAN against one IPO — the bulk check.
+ *
+ * For a KFin issue, "Check all" asks KFin for each PAN in turn, from this
+ * browser (lib/kfin.js), one at a time with a pause between, and stops the
+ * moment KFin says it is limiting. A PAN that already has a final answer
+ * stored on the account is not asked again: allotment does not change. For
+ * any other registrar only its own page can ask (a CAPTCHA, or a server that
+ * refuses other sites), so each row offers
+ * "Copy PAN & open" and a place to record what the registrar said.
+ */
+function BulkByIssue({ issues }) {
+  const { pans, labels, requireAuth, statusReady, results, marks, saveMark, saveResult } =
+    useAllotment();
+  const [slug, setSlug] = useState(issues[0]?.slug || "");
+  const [busy, setBusy] = useState({});
+  const [batch, setBatch] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  const issue = issues.find((i) => i.slug === slug) || issues[0];
+  if (!issue) return null;
+  const live = canDirect(issue);
+  const key = (pan) => `${issue.slug}|${pan}`;
+
+  const check = async (pan) => {
+    setBusy((b) => ({ ...b, [pan]: true }));
+    const result = await lookupKfin({
+      endpoint: issue.lookup.endpoint,
+      clientId: issue.lookup.client_id,
+      pan,
+    });
+    if (alive.current) {
+      await saveResult(issue.slug, pan, result);
+      setBusy((b) => {
+        const next = { ...b };
+        delete next[pan];
+        return next;
+      });
+    }
+    return result;
+  };
+
+  const checkAll = async () => {
+    if (!(await requireAuth())) return;
+    const todo = pans.filter((pan) => !isFinal(results[key(pan)]));
+    const saved = pans.length - todo.length;
+    setBatch({ done: 0, total: todo.length, saved, stopped: false, running: true });
+    for (let i = 0; i < todo.length; i += 1) {
+      if (!alive.current) return;
+      // eslint-disable-next-line no-await-in-loop
+      if (i > 0) await pause(BATCH_GAP_MS);
+      // eslint-disable-next-line no-await-in-loop
+      const result = await check(todo[i]);
+      if (!alive.current) return;
+      if (result?.state === "limited") {
+        setBatch((b) => ({ ...b, done: i + 1, stopped: true, running: false }));
+        return;
+      }
+      setBatch((b) => ({ ...b, done: i + 1 }));
+    }
+    setBatch((b) => ({ ...b, running: false }));
+  };
+
+  const openWithPan = async (pan) => {
+    if (await copyPan(pan)) {
+      setCopied(pan);
+      setTimeout(() => setCopied(null), 1600);
+    }
+  };
+
+  // The tally a family scans for first.
+  const tally = { allotted: 0, none: 0, open: 0 };
+  for (const pan of pans) {
+    const status = statusOf(issue.slug, pan, results, marks);
+    if (status?.tone === "allotted") tally.allotted += 1;
+    else if (status?.tone === "none") tally.none += 1;
+    else tally.open += 1;
+  }
+
+  return (
+    <article className="mypan-block bulk-block">
+      <div className="mypan-head bulk-head">
+        <label className="bulk-pick">
+          <span className="allot-pick-label">IPO</span>
+          <select
+            className="allot-select"
+            value={issue.slug}
+            onChange={(e) => {
+              setSlug(e.target.value);
+              setBatch(null);
+            }}
+          >
+            {issues.map((i) => (
+              <option key={i.slug} value={i.slug}>
+                {(i.short_name || i.name) +
+                  ` — ${i.registrar?.short || "registrar not published"}`}
+              </option>
+            ))}
+          </select>
+        </label>
+        {live ? (
+          <button
+            type="button"
+            className="lookup-btn mypan-checkall bulk-checkall"
+            onClick={checkAll}
+            disabled={Boolean(batch?.running) || Object.keys(busy).length > 0}
+          >
+            {batch?.running
+              ? `Checking ${Math.min(batch.done + 1, batch.total)} of ${batch.total}…`
+              : `Check all ${pans.length} with KFin`}
+          </button>
+        ) : null}
+      </div>
+
+      <p className="bulk-summary" aria-live="polite">
+        {statusReady ? (
+          <>
+            <strong className="bulk-up">{tally.allotted} allotted</strong>
+            <span>{tally.none} not allotted</span>
+            <span>{tally.open} not known yet</span>
+            {batch && !batch.running && batch.saved ? (
+              <span className="bulk-note">
+                {batch.saved} already final, not asked again
+              </span>
+            ) : null}
+            {batch?.stopped ? (
+              <span className="bulk-note bulk-warn">
+                KFin is limiting requests — stopped. Try the rest in a minute.
+              </span>
+            ) : null}
+          </>
+        ) : (
+          "Loading…"
+        )}
+      </p>
+
+      {!live ? (
+        <p className="bulk-hint">
+          {issue.registrar
+            ? `${issue.registrar.short} only answers on its own page, so each check is yours: copy the PAN, open their page, then note what it said.`
+            : "This issue's registrar is not published yet."}
+        </p>
+      ) : null}
+
+      <ul className="mypan-list">
+        {pans.map((pan) => {
+          const status = statusOf(issue.slug, pan, results, marks);
+          const result = results[key(pan)];
+          return (
+            <li key={pan} className="mypan-row" data-tone={status?.tone}>
+              <div className="mypan-issue">
+                <PanName pan={pan} label={labels[pan]} />
+              </div>
+
+              <div className="mypan-status">
+                {!statusReady ? (
+                  <span className="mypan-word mypan-unknown">Loading…</span>
+                ) : live ? (
+                  status ? (
+                    <>
+                      <span className="mypan-word">{status.label}</span>
+                      {status.via ? (
+                        <span className="mypan-via">from {status.via}</span>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span className="mypan-word mypan-unknown">Not checked</span>
+                  )
+                ) : (
+                  <label className="mypan-mark">
+                    <span className="sr-only">
+                      What {issue.registrar?.short || "the registrar"} showed for{" "}
+                      {labels[pan] || maskPan(pan)}
+                    </span>
+                    <select
+                      className="result-select mypan-select"
+                      value={marks[key(pan)] || ""}
+                      data-outcome={marks[key(pan)]}
+                      onChange={(event) => saveMark(issue.slug, pan, event.target.value)}
+                    >
+                      {OUTCOMES.map((o) => (
+                        <option key={o.key || "unset"} value={o.key}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+
+              <div className="mypan-action">
+                {live ? (
+                  <button
+                    type="button"
+                    className="lookup-btn"
+                    onClick={async () => {
+                      if (await requireAuth()) await check(pan);
+                    }}
+                    disabled={Boolean(busy[pan]) || Boolean(batch?.running)}
+                  >
+                    {busy[pan] ? "Asking…" : status ? "Again" : "Check"}
+                  </button>
+                ) : issue.registrar?.portal ? (
+                  <a
+                    className="result-go"
+                    href={issue.registrar.portal}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    onClick={() => openWithPan(pan)}
+                  >
+                    {copied === pan ? "PAN copied ✓" : `Copy PAN & open ${issue.registrar.short}`}
+                  </a>
+                ) : (
+                  <span className="mypan-via">no registrar page</span>
+                )}
+              </div>
+
+              {live && result ? (
+                <div className="mypan-verdict">
+                  <Verdict result={result} />
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  );
+}
+
+/**
+ * Manage saved PANs: rename, or delete with one click. Folded away by
+ * default — on allotment day the reader came for the results, not this.
+ */
+function ManagePans() {
+  const { pans, labels, rename, forgetPan, nightly, switchNightly } = useAllotment();
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState("");
+  const [confirm, setConfirm] = useState(null);
+
+  const save = async (pan) => {
+    if (await rename(pan, draft)) setEditing(null);
+  };
+
+  return (
+    <details className="pan-manage">
+      <summary>Manage saved PANs</summary>
+      <ul className="pan-manage-list">
+        {pans.map((pan) => (
+          <li key={pan} className="pan-manage-row">
+            {editing === pan ? (
+              <form
+                className="pan-manage-edit"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  save(pan);
+                }}
+              >
+                <input
+                  className="pan-input"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value.slice(0, MAX_LABEL))}
+                  maxLength={MAX_LABEL}
+                  placeholder="e.g. Mom"
+                  aria-label={`Name for ${maskPan(pan)}`}
+                  // eslint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus
+                />
+                <span className="pan-value pan-masked">{maskPan(pan)}</span>
+                <button type="submit" className="ghost-btn">Save</button>
+                <button type="button" className="link-btn" onClick={() => setEditing(null)}>
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <>
+                <PanName pan={pan} label={labels[pan]} />
+                <div className="pan-manage-actions">
+                  <label className="pan-nightly">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={Boolean(nightly[pan])}
+                      onChange={(e) => switchNightly(pan, e.target.checked)}
+                    />
+                    <span>Check every night</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => {
+                      setEditing(pan);
+                      setDraft(labels[pan] || "");
+                      setConfirm(null);
+                    }}
+                  >
+                    Rename
+                  </button>
+                  {confirm === pan ? (
+                    <>
+                      <button
+                        type="button"
+                        className="ghost-btn pan-delete-confirm"
+                        onClick={() => {
+                          setConfirm(null);
+                          forgetPan(pan);
+                        }}
+                      >
+                        Delete PAN and its results
+                      </button>
+                      <button type="button" className="link-btn" onClick={() => setConfirm(null)}>
+                        Keep
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="link-btn pan-delete"
+                      onClick={() => setConfirm(pan)}
+                      aria-label={`Delete ${labels[pan] || maskPan(pan)}`}
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /**
  * One PAN, against the recent issues.
  *
@@ -1104,7 +1540,7 @@ function MyPanTab({ issues }) {
  * cannot.
  */
 function PanAllotments({ pan, issues }) {
-  const { requireAuth, statusReady, marks, saveMark, results, saveResult } =
+  const { labels, requireAuth, statusReady, marks, saveMark, results, saveResult } =
     useAllotment();
   const [busy, setBusy] = useState({});
   const [copied, setCopied] = useState(null);
@@ -1117,9 +1553,6 @@ function PanAllotments({ pan, issues }) {
     };
   }, []);
 
-  const canDirect = (issue) =>
-    Boolean(issue.direct && issue.lookup?.client_id && issue.lookup?.endpoint);
-
   const check = async (issue) => {
     if (!(await requireAuth())) return;
     setBusy((b) => ({ ...b, [issue.slug]: true }));
@@ -1128,43 +1561,47 @@ function PanAllotments({ pan, issues }) {
       clientId: issue.lookup.client_id,
       pan,
     });
-    if (!alive.current) return;
+    if (!alive.current) return result;
     await saveResult(issue.slug, pan, result);
     setBusy((b) => {
       const next = { ...b };
       delete next[issue.slug];
       return next;
     });
+    return result;
   };
 
   // Empty is "not checked yet" — an absence, not a third answer.
   const mark = (slug, outcome) => saveMark(slug, pan, outcome);
 
   const openWithPan = async (token) => {
-    try {
-      await navigator.clipboard.writeText(pan);
+    if (await copyPan(pan)) {
       setCopied(token);
       setTimeout(() => setCopied(null), 1600);
-    } catch {
-      /* clipboard refused; the PAN is on screen to read */
     }
   };
 
   const checkable = issues.filter(canDirect);
 
+  // One at a time with a pause between, skipping answers that cannot
+  // change, and stopping the moment KFin says it is limiting.
   const checkAll = async () => {
     if (!(await requireAuth())) return;
-    for (const issue of checkable) {
+    const todo = checkable.filter((issue) => !isFinal(results[`${issue.slug}|${pan}`]));
+    for (let i = 0; i < todo.length; i += 1) {
       if (!alive.current) break;
       // eslint-disable-next-line no-await-in-loop
-      await check(issue);
+      if (i > 0) await pause(BATCH_GAP_MS);
+      // eslint-disable-next-line no-await-in-loop
+      const result = await check(todo[i]);
+      if (result?.state === "limited") break;
     }
   };
 
   return (
     <article className="mypan-block">
       <div className="mypan-head">
-        <span className="pan-value">{pan}</span>
+        <PanName pan={pan} label={labels[pan]} />
         <div className="mypan-head-actions">
           {checkable.length ? (
             <button
@@ -1254,8 +1691,8 @@ function PanAllotments({ pan, issues }) {
                     onClick={() => openWithPan(issue.slug)}
                   >
                     {copied === issue.slug
-                      ? "PAN copied"
-                      : `Open ${issue.registrar.short}`}
+                      ? "PAN copied ✓"
+                      : `Copy PAN & open ${issue.registrar.short}`}
                   </a>
                 ) : (
                   <span className="mypan-via">no registrar page</span>
