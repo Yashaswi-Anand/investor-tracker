@@ -121,8 +121,9 @@ class BackfillSession(Session):
 
     def post(self, url, **kwargs):
         if "generativelanguage" in url:
-            text = '[{"slug": "a", "image_prompt": "A ceiling fan in a bright room."}]'
-            return Resp(200, {"candidates": [{"content": {"parts": [{"text": text}]}}]})
+            # Split over two parts, as Gemini sometimes sends it.
+            parts = [{"text": '[{"slug": "a", "image_prompt": '}, {"text": '"A ceiling fan in a bright room."}]'}]
+            return Resp(200, {"candidates": [{"content": {"parts": parts}}]})
         return super().post(url, **kwargs)
 
     def patch(self, url, **kwargs):
@@ -152,7 +153,7 @@ def test_backfill_gives_the_newest_articles_a_photo(monkeypatch):
 
 def test_redo_replaces_and_deletes_the_old_photo(monkeypatch):
     configure(monkeypatch)
-    monkeypatch.setattr(ni.config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(ni.config, "GEMINI_API_KEY", "g")
     session = BackfillSession()
     session.rows[0]["image_url"] = "https://db.example.co/storage/v1/object/public/news-images/a.jpg"
     assert ni.backfill(2, session=session, out=lambda *_: None, redo=True) == 2
@@ -221,3 +222,19 @@ def test_add_text_draws_on_the_photo_and_keeps_its_shape():
     assert ImageChops.difference(image, plain).getbbox() is not None
     assert ni.add_text(b"raw", None, None, None) == b"raw"  # nothing to write
     assert ni.add_text(b"not an image", "Acme", None, None) == b"not an image"
+
+
+def test_redo_keeps_the_photos_when_the_model_gives_no_scenes(monkeypatch):
+    configure(monkeypatch)
+    monkeypatch.setattr(ni.config, "GEMINI_API_KEY", "")
+    session = BackfillSession()
+    log = []
+    assert ni.backfill(2, session=session, out=log.append, redo=True) == 0
+    assert session.patches == [] and session.deletes == []
+    assert not [u for u, _ in session.calls if "cloudflare" in u]
+    assert any("current photos stay" in line for line in log)
+
+
+def test_the_picture_shows_the_rupee_sign():
+    assert ni._rupee("Rs 3,700 Cr issue") == "\u20b93,700 Cr issue"
+    assert ni._rupee("Price band Rs.260-274") == "Price band \u20b9260-274"

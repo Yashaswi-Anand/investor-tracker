@@ -107,8 +107,8 @@ TEXT_RULE = """- image_company: the company's short name as the facts write it, 
   "IPO opens 17 Dec", "Price band fixed", "Lists today", "Files DRHP",
   "Subscribed 12.5x". Only facts given.
 - image_highlight: the single most striking figure in the facts with a few
-  words, at most 30 characters, written with the rupee sign and "Cr", e.g.
-  "₹3,700 Cr issue", "Price band ₹260-274", "GMP ₹38 (unofficial)".
+  words, at most 30 characters, money written as "Rs" and "Cr", e.g.
+  "Rs 3,700 Cr issue", "Price band Rs 260-274", "GMP Rs 38 (unofficial)".
   Every number must appear in the facts, dates included. Empty if there is
   no figure worth showing."""
 
@@ -304,13 +304,21 @@ def _logo(draw, x, y, size, fill):
         )
 
 
+_RS = re.compile(r"\b(?:Rs\.?|INR)\s?(?=\d)", re.I)
+
+
+def _rupee(text):
+    """"Rs 3,700" -> "₹3,700": the model writes Rs, the picture shows ₹."""
+    return _RS.sub("\u20b9", text)
+
+
 def add_text(data, company=None, kicker=None, highlight=None):
     """The photo with the story's words on it: a tag (what happened), the
     company, one key figure, and the site's mark. Unchanged if there is
     nothing to write, no Pillow, or anything goes wrong."""
     company = (company or "").strip()
-    kicker = (kicker or "").strip().upper()
-    highlight = (highlight or "").strip()
+    kicker = _rupee((kicker or "").strip()).upper()
+    highlight = _rupee((highlight or "").strip())
     if not (company or kicker or highlight):
         return data
     try:
@@ -469,6 +477,7 @@ def write_scenes(articles, session=requests):
              for a in articles], ensure_ascii=False)}]}],
         "generationConfig": {
             "temperature": 0.8,
+            "maxOutputTokens": 4096,
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "ARRAY",
@@ -486,23 +495,32 @@ def write_scenes(articles, session=requests):
             },
         },
     }
-    try:
-        response = session.post(
-            config.GEMINI_URL.format(model=config.GEMINI_MODEL),
-            headers={"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"},
-            json=payload,
-            timeout=120,
-        )
-        response.raise_for_status()
-        text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
-        return {
-            item["slug"]: item
-            for item in json.loads(text)
-            if isinstance(item, dict) and item.get("slug") and item.get("image_prompt")
-        }
-    except Exception as error:  # noqa: BLE001 - fall back to headline scenes
-        print(f"news-images: no scenes from the model ({str(error)[:160]}); using headlines.")
-        return {}
+    error = None
+    for _attempt in range(2):  # an unreadable answer is usually fine on a retry
+        try:
+            response = session.post(
+                config.GEMINI_URL.format(model=config.GEMINI_MODEL),
+                headers={"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"},
+                json=payload,
+                timeout=120,
+            )
+            response.raise_for_status()
+            candidate = response.json()["candidates"][0]
+            # The answer can arrive split over several parts.
+            text = "".join(part.get("text", "") for part in candidate["content"]["parts"])
+            try:
+                items = json.loads(text)
+            except ValueError as bad:
+                raise ValueError(f"{bad}; finishReason={candidate.get('finishReason')}") from bad
+            return {
+                item["slug"]: item
+                for item in items
+                if isinstance(item, dict) and item.get("slug") and item.get("image_prompt")
+            }
+        except Exception as caught:  # noqa: BLE001 - retry once, then headline scenes
+            error = caught
+    print(f"news-images: no scenes from the model ({str(error)[:200]}); using headlines.")
+    return {}
 
 
 def _rest_headers(extra=None):
@@ -560,6 +578,9 @@ def backfill(limit, session=requests, out=print, redo=False):
     for article in articles:
         article.pop("image_url", None)
     scenes = write_scenes(articles, session)
+    if redo and not scenes:
+        out("news-images: no scenes from the model, so the current photos stay.")
+        return 0
     for article in articles:
         _apply_scene(article, scenes.get(article["slug"]) or {})
         out(
