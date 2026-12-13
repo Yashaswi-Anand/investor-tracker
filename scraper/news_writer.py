@@ -277,6 +277,7 @@ RESPONSE_SCHEMA = {
             "image_company": {"type": "STRING"},
             "image_kicker": {"type": "STRING"},
             "image_highlight": {"type": "STRING"},
+            "image_tagline": {"type": "STRING"},
         },
         "required": ["id", "title", "summary", "paragraphs"],
     },

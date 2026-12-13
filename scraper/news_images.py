@@ -34,6 +34,7 @@ import os
 import re
 import sys
 import time
+import zlib
 
 import requests
 
@@ -90,10 +91,9 @@ SCENE_RULE = """- image_prompt: one or two sentences, at most 400 characters, de
   market scene (the exchange building at golden hour, a city skyline) only
   when the story is purely about listing or market moves. Name one clear
   subject, the setting, the light (golden hour, soft window light, blue
-  hour) and the mood. Frame it wide, with the subject in the centre or on
-  the right and a calm, darker lower third (a floor, table, water or sky),
-  because the headline is printed there. Never computer screens, charts,
-  documents, signs or
+  hour) and the mood. Frame it wide; do not say where things sit in the
+  frame (left, right, foreground), that is decided separately so the
+  headline has room. Never computer screens, charts, documents, signs or
   anything with writing on it. Generic: never the company's actual logo,
   branded product or real people. People may appear naturally and candidly,
   faces turned away or softly out of focus; never a real or famous person."""
@@ -110,7 +110,11 @@ TEXT_RULE = """- image_company: the company's short name as the facts write it, 
   words, at most 30 characters, money written as "Rs" and "Cr", e.g.
   "Rs 3,700 Cr issue", "Price band Rs 260-274", "GMP Rs 38 (unofficial)".
   Every number must appear in the facts, dates included. Empty if there is
-  no figure worth showing."""
+  no figure worth showing.
+- image_tagline: one short, catchy line a reader would care about, at most
+  44 characters, from the facts only, e.g. "Entire issue is an offer for
+  sale", "Backed by Marriott International", "Funds for 200 new branches".
+  Not a repeat of the other lines. Empty if nothing stands out."""
 
 _SUFFIX = re.compile(r"\s*(?:\(india\)\s*)?(?:private\s+)?(?:limited|ltd\.?)\s*$", re.I)
 
@@ -134,7 +138,7 @@ def _numbers(text):
 
 
 def image_words(article, allowed_text, company=None):
-    """The model's image_company/kicker/highlight, kept only if they fit and
+    """The model's image_company/kicker/highlight/tagline, kept only if they fit and
     EVERY number in them (dates too) is in `allowed_text`: a figure printed
     on a picture is read as fact. -> {"_image_company": ...}"""
     words = {}
@@ -144,7 +148,7 @@ def image_words(article, allowed_text, company=None):
         words["_image_company"] = named
     elif company:
         words["_image_company"] = short_company(company)
-    for key, limit in (("image_kicker", 26), ("image_highlight", 34)):
+    for key, limit in (("image_kicker", 26), ("image_highlight", 34), ("image_tagline", 48)):
         text = " ".join((article.get(key) or "").split())
         if text and len(text) <= limit and _numbers(text) <= _numbers(allowed_text):
             words[f"_{key}"] = text
@@ -189,7 +193,9 @@ def scene_for(article):
 
 
 def prompt_for(article):
-    return f"{scene_for(article).rstrip('.')}. {_STYLE}"
+    """Scene, where to leave room for the words, and the house style."""
+    layout = LAYOUTS[layout_for(article.get("slug"))]
+    return f"{scene_for(article).rstrip('.')}. {layout} {_STYLE}"
 
 
 # --------------------------------------------------------------------------
@@ -312,15 +318,100 @@ def _rupee(text):
     return _RS.sub("\u20b9", text)
 
 
-def add_text(data, company=None, kicker=None, highlight=None):
+# Where the words go. Each article keeps one layout (picked from its slug),
+# and its photo is asked to leave that part of the frame calm, so the words
+# sit on quiet space and the news page does not look like one template.
+LAYOUTS = {
+    "bottom-left": "Keep the lower third of the frame calm and darker (a floor, table, "
+                   "water or shadow), with the subject in the upper two-thirds.",
+    "top-left": "Keep the upper-left part of the frame calm and simple (sky, a plain "
+                "wall or soft shadow), with the subject lower and to the right.",
+    "left-panel": "Place the subject in the right half of the frame and keep the left "
+                  "half calm, darker and uncluttered.",
+    "right-panel": "Place the subject in the left half of the frame and keep the right "
+                   "half calm, darker and uncluttered.",
+    "bottom-center": "Symmetrical composition, the subject centred in the upper part of "
+                     "the frame, with a calm, darker lower third.",
+}
+
+
+def layout_for(slug):
+    """The article's layout: the same every time it is drawn."""
+    names = list(LAYOUTS)
+    return names[zlib.crc32((slug or "").encode("utf-8")) % len(names)]
+
+
+def _wrap(draw, text, font, max_width, max_lines):
+    """`text` in at most `max_lines` lines of `max_width`; the last clipped."""
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if draw.textlength(trial, font=font) <= max_width or not line:
+            line = trial
+        else:
+            lines.append(line)
+            line = word
+    if line:
+        lines.append(line)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines - 1] + [" ".join(lines[max_lines - 1:])]
+    return [_clip(draw, l, font, max_width) for l in lines]
+
+
+def _scrim(size, layout):
+    """A dark fade behind where the words go, so white text reads on any photo."""
+    from PIL import Image
+
+    w, h = size
+    horizontal = layout in ("left-panel", "right-panel")
+    length = w if horizontal else h
+    reach = 0.62 if horizontal else (0.58 if layout == "top-left" else 0.62)
+    ramp = Image.new("L", (length, 1))
+    for i in range(length):
+        t = max(0.0, 1 - i / (length * reach))  # 1 at the edge, 0 past `reach`
+        ramp.putpixel((i, 0), round(235 * min(1.0, t ** 1.2 * 1.15)))
+    if layout in ("right-panel",) or layout.startswith("bottom"):
+        ramp = ramp.transpose(Image.FLIP_LEFT_RIGHT)
+    if not horizontal:
+        ramp = ramp.rotate(-90, expand=True)  # top -> bottom
+    mask = ramp.resize((w, h))
+    scrim = Image.new("RGBA", (w, h), _NAVY + (0,))
+    scrim.putalpha(mask)
+    return scrim
+
+
+def _brand(canvas, corner, pad):
+    """The site's mark and name on a soft dark pill in `corner`."""
+    from PIL import Image, ImageDraw
+
+    font = _font("Bold", 21)
+    name = "IPO Investor"
+    probe = ImageDraw.Draw(canvas)
+    pill_w = round(probe.textlength(name, font=font)) + 30 + 14 + 26
+    pill_h = 44
+    w, h = canvas.size
+    x = pad if corner.endswith("left") else w - pad - pill_w
+    y = pad if corner.startswith("top") else h - pad - pill_h
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    draw.rounded_rectangle([x, y, x + pill_w, y + pill_h], radius=pill_h // 2, fill=_NAVY + (150,))
+    _logo(draw, x + 14, y + 8, 28, _WHITE)
+    draw.text((x + 14 + 30 + 6, y + 10), name, font=font, fill=_WHITE + (240,))
+    return Image.alpha_composite(canvas, layer)
+
+
+def add_text(data, company=None, kicker=None, highlight=None, tagline=None, layout="bottom-left"):
     """The photo with the story's words on it: a tag (what happened), the
-    company, one key figure, and the site's mark. Unchanged if there is
-    nothing to write, no Pillow, or anything goes wrong."""
+    company, a gold rule, one key figure, a one-line hook, and the site's
+    mark, placed by `layout`. Unchanged if there is nothing to write, no
+    Pillow, or anything goes wrong."""
     company = (company or "").strip()
     kicker = _rupee((kicker or "").strip()).upper()
     highlight = _rupee((highlight or "").strip())
-    if not (company or kicker or highlight):
+    tagline = _rupee((tagline or "").strip())
+    if not (company or kicker or highlight or tagline):
         return data
+    layout = layout if layout in LAYOUTS else "bottom-left"
     try:
         from PIL import Image, ImageDraw
 
@@ -328,53 +419,73 @@ def add_text(data, company=None, kicker=None, highlight=None):
         if photo.width != 1200:
             photo = photo.resize((1200, round(photo.height * 1200 / photo.width)), Image.LANCZOS)
         w, h = photo.size
-
-        # A dark fade up from the bottom, so white text reads on any photo.
-        shade = Image.new("L", (1, h))
-        top = int(h * 0.38)
-        for yy in range(h):
-            t = 0 if yy < top else (yy - top) / (h - top)
-            shade.putpixel((0, yy), round(235 * min(1, t ** 1.15 * 1.1)))
-        scrim = Image.new("RGBA", (w, h), _NAVY + (0,))
-        scrim.putalpha(shade.resize((w, h)))
-        canvas = Image.alpha_composite(photo.convert("RGBA"), scrim)
+        pad = 52
+        canvas = Image.alpha_composite(photo.convert("RGBA"), _scrim((w, h), layout))
+        corner = {
+            "bottom-left": "bottom-right", "top-left": "bottom-right",
+            "left-panel": "bottom-right", "right-panel": "bottom-left",
+            "bottom-center": "top-right",
+        }[layout]
+        canvas = _brand(canvas, corner, 40)
         draw = ImageDraw.Draw(canvas)
 
-        pad = 52
-        width = w - 2 * pad
-        y = h - pad
+        panel = layout in ("left-panel", "right-panel")
+        width = 560 if panel else (w - 2 * pad - (230 if layout == "bottom-left" else 0))
+        align = {"right-panel": "right", "bottom-center": "center"}.get(layout, "left")
 
-        # Bottom right: the site's mark and name.
-        brand_font = _font("Bold", 22)
-        brand = "IPO Investor"
-        bw = draw.textlength(brand, font=brand_font)
-        _logo(draw, w - pad - bw - 38, y - 30, 30, _WHITE)
-        draw.text((w - pad - bw, y - 27), brand, font=brand_font, fill=_WHITE + (230,))
-        text_width = width - bw - 70
-
-        # Bottom up: the figure, the company, the tag.
-        if highlight:
-            font = _fit(draw, highlight, "Bold", 38, text_width, 26)
-            box = draw.textbbox((0, 0), highlight, font=font)
-            y -= box[3]
-            draw.text((pad, y), highlight, font=font, fill=_GOLD)
-            y -= 14
-        if company:
-            font = _fit(draw, company, "ExtraBold", 66, width, 40)
-            company = _clip(draw, company, font, width)
-            box = draw.textbbox((0, 0), company, font=font)
-            y -= box[3]
-            draw.text((pad, y), company, font=font, fill=_WHITE)
-            y -= 18
+        # The block, top to bottom: (kind, text, font, height, gap after).
+        items = []
         if kicker:
-            font = _font("Bold", 22)
-            kicker = _clip(draw, kicker, font, width - 36)
-            box = draw.textbbox((0, 0), kicker, font=font)
-            chip_h = box[3] + 18
-            chip_w = draw.textlength(kicker, font=font) + 36
-            y -= chip_h
-            draw.rounded_rectangle([pad, y, pad + chip_w, y + chip_h], radius=chip_h // 2, fill=_TEAL)
-            draw.text((pad + 18, y + 9 - box[1] / 2), kicker, font=font, fill=_WHITE)
+            font = _font("Bold", 20)
+            items.append(("chip", _clip(draw, kicker, font, width - 36), font, 40, 18))
+        if company:
+            font = _fit(draw, company, "ExtraBold", 72 if panel else 68, width, 46)
+            lines = _wrap(draw, company, font, width, 2) if panel else [_clip(draw, company, font, width)]
+            for i, line in enumerate(lines):
+                items.append(("company", line, font, round(font.size * 1.08), 4 if i < len(lines) - 1 else 16))
+        if highlight or tagline:
+            items.append(("rule", "", None, 5, 16))
+        if highlight:
+            font = _fit(draw, highlight, "Bold", 38, width, 26)
+            items.append(("highlight", highlight, font, round(font.size * 1.15), 10))
+        if tagline:
+            font = _font("SemiBold", 24)
+            for line in _wrap(draw, tagline, font, width, 2):
+                items.append(("tagline", line, font, 32, 2))
+        total = sum(item[3] + item[4] for item in items) - items[-1][4]
+
+        if layout == "top-left":
+            y = pad
+        elif panel:
+            y = (h - total) // 2
+        else:
+            y = h - pad - total
+        for kind, text, font, height, gap in items:
+            if kind == "chip":
+                item_w = draw.textlength(text, font=font) + 36
+            elif kind == "rule":
+                item_w = 72
+            else:
+                item_w = draw.textlength(text, font=font)
+            if align == "right":
+                x = w - pad - item_w
+            elif align == "center":
+                x = (w - item_w) / 2
+            else:
+                x = pad
+            if kind == "chip":
+                draw.rounded_rectangle([x, y, x + item_w, y + height], radius=height // 2, fill=_TEAL)
+                box = draw.textbbox((0, 0), text, font=font)
+                draw.text((x + 18, y + (height - (box[3] + box[1])) / 2), text, font=font, fill=_WHITE)
+            elif kind == "rule":
+                draw.rounded_rectangle([x, y, x + item_w, y + height], radius=2, fill=_GOLD)
+            elif kind == "company":
+                draw.text((x, y), text, font=font, fill=_WHITE)
+            elif kind == "highlight":
+                draw.text((x, y), text, font=font, fill=_GOLD)
+            else:
+                draw.text((x, y), text, font=font, fill=_WHITE + (225,))
+            y += height + gap
 
         out = io.BytesIO()
         canvas.convert("RGB").save(out, "PNG")  # compress() makes the JPEG
@@ -447,6 +558,8 @@ def attach_images(rows, out=print, session=requests):
                 row.get("_image_company"),
                 row.get("_image_kicker"),
                 row.get("_image_highlight"),
+                row.get("_image_tagline"),
+                layout_for(row.get("slug")),
             ))
             row["image_url"] = upload(_file_name(row["slug"]), data, session)
             made += 1
@@ -489,6 +602,7 @@ def write_scenes(articles, session=requests):
                         "image_company": {"type": "STRING"},
                         "image_kicker": {"type": "STRING"},
                         "image_highlight": {"type": "STRING"},
+                        "image_tagline": {"type": "STRING"},
                     },
                     "required": ["slug", "image_prompt"],
                 },
@@ -586,7 +700,8 @@ def backfill(limit, session=requests, out=print, redo=False):
         out(
             f"news-images: {article['slug']}\n  scene: {scene_for(article)}\n"
             f"  text: {article.get('_image_kicker')} | {article.get('_image_company')}"
-            f" | {article.get('_image_highlight')}"
+            f" | {article.get('_image_highlight')} | {article.get('_image_tagline')}"
+            f" [{layout_for(article['slug'])}]"
         )
     attach_images(articles, out=out, session=session)
     made = 0
@@ -633,6 +748,8 @@ def sample(session=requests, out=print):
                 article.get("_image_company"),
                 article.get("_image_kicker"),
                 article.get("_image_highlight"),
+                article.get("_image_tagline"),
+                layout_for(article.get("slug")),
             ))
             url = upload(f"samples/{short}-{int(time.time()):x}.jpg", data, session)
             made += 1

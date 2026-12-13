@@ -51,9 +51,32 @@ def configure(monkeypatch):
 
 
 def test_prompt_uses_the_articles_own_scene_in_photo_style():
-    p = ni.prompt_for({"_image_prompt": "A modern ceiling fan in a bright living room.", "title": "x"})
-    assert p.startswith("A modern ceiling fan in a bright living room. Award-winning editorial photograph")
+    article = {"_image_prompt": "A modern ceiling fan in a bright living room.", "title": "x", "slug": "acme"}
+    p = ni.prompt_for(article)
+    room = ni.LAYOUTS[ni.layout_for("acme")]
+    assert p.startswith(f"A modern ceiling fan in a bright living room. {room} Award-winning")
     assert "photorealistic" in p and "No text" in p
+
+
+def test_each_article_keeps_one_layout_and_they_vary():
+    assert ni.layout_for("acme-ipo") == ni.layout_for("acme-ipo")
+    seen = {ni.layout_for(f"story-{i}") for i in range(40)}
+    assert seen == set(ni.LAYOUTS)
+
+
+def test_every_layout_draws_words_on_the_photo():
+    from PIL import Image
+    import io
+
+    raw = io.BytesIO()
+    Image.new("RGB", (1216, 640), (180, 140, 90)).save(raw, "PNG")
+    for layout in ni.LAYOUTS:
+        drawn = ni.add_text(
+            raw.getvalue(), "Acme Polymers", "IPO opens 17 Dec", "Rs 3,700 Cr issue",
+            "Entire issue is an offer for sale", layout,
+        )
+        assert drawn != raw.getvalue(), layout
+        assert Image.open(io.BytesIO(drawn)).size == (1200, 632)
 
 
 def test_prompt_falls_back_to_a_scene_from_the_headline():
