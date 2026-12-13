@@ -5,6 +5,8 @@
 #   redo:     new photos for the newest articles, replacing their old ones
 #   sample:   the newest article drawn by each image model, to compare
 #             (stored under samples/, not shown on the site)
+#   plan:     only the words and layout each article would get; draws
+#             nothing, so it spends none of the daily image allowance
 #
 # Each takes the newest published articles, asks Gemini for a
 # realistic scene for each, draws it on Cloudflare Workers AI and saves it
@@ -26,6 +28,7 @@ on:
           - backfill
           - redo
           - sample
+          - plan
       count:
         description: "How many of the newest articles, 1-20 (sample ignores it)"
         required: true

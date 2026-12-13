@@ -724,6 +724,21 @@ def backfill(limit, session=requests, out=print, redo=False):
     return made
 
 
+def plan(limit, session=requests, out=print):
+    """The words and layout the newest articles would get, with what the
+    model proposed: no image is drawn, so no allowance is spent."""
+    articles = newest_articles(limit, only_without_photo=False, session=session)
+    scenes = write_scenes(articles, session)
+    for article in articles:
+        raw = scenes.get(article["slug"]) or {}
+        _apply_scene(article, raw)
+        out(f"news-images: {article['slug']} [{layout_for(article['slug'])}]")
+        for key in ("image_company", "image_kicker", "image_highlight", "image_tagline"):
+            kept = article.get(f"_{key}")
+            out(f"  {key[6:]}: {raw.get(key)!r}" + ("" if kept else "  -> left off"))
+    return len(articles)
+
+
 def sample(session=requests, out=print):
     """The newest article drawn by every model in SAMPLE_MODELS, stored
     under samples/ (not linked from any article), to compare by eye."""
@@ -770,6 +785,8 @@ if __name__ == "__main__":
 
     if "--sample" in sys.argv:
         sample()
+    elif "--plan" in sys.argv:
+        plan(_count("--plan"))
     elif "--redo" in sys.argv:
         backfill(_count("--redo"), redo=True)
     elif "--backfill" in sys.argv:
