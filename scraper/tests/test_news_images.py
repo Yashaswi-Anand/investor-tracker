@@ -109,7 +109,8 @@ def test_a_failure_skips_one_row_and_a_spent_allowance_stops(monkeypatch):
     configure(monkeypatch)
     rows = [{"slug": s, "title": "t"} for s in ("a", "b", "c", "d")]
     log = []
-    session = Session([Resp(500), OK, Resp(429, text="daily limit")])
+    spent = '{"errors":[{"message":"AiError: 3036: Account limited: you have used up your daily free allocation of 10,000 neurons","code":3036}]}'
+    session = Session([Resp(500), OK, Resp(429, text=spent)])
     assert ni.attach_images(rows, out=log.append, session=session) == 1
     assert "image_url" not in rows[0]
     assert "/news-images/b-" in rows[1]["image_url"]
@@ -289,3 +290,38 @@ def test_a_missing_figure_comes_from_the_headline():
     assert ni.headline_figure("Veritas Finance IPO sees muted demand on day 2") is None
     words = ni.image_words({"title": "Acme opens Rs 1,329 crore IPO", "image_highlight": ""}, "Acme opens Rs 1,329 crore IPO")
     assert words["_image_highlight"] == "Rs 1,329 Cr issue"
+
+
+BUSY = '{"errors":[{"message":"AiError: 3040: Capacity temporarily exceeded, please try again.","code":3040}]}'
+
+
+def test_a_busy_model_is_waited_for_not_mistaken_for_a_spent_allowance(monkeypatch):
+    configure(monkeypatch)
+    rows = [{"slug": "a", "title": "t"}]
+    log, waits = [], []
+    session = Session([Resp(429, text=BUSY), OK])
+    made = ni.attach_images(rows, out=log.append, session=session, sleep=waits.append)
+    assert made == 1 and "/news-images/a-" in rows[0]["image_url"]
+    assert waits == [15]
+    assert not any("allowance spent" in line for line in log)
+
+
+def test_a_model_that_stays_busy_hands_over_to_the_smaller_one(monkeypatch):
+    configure(monkeypatch)
+    rows = [{"slug": "a", "title": "t"}]
+    log, waits = [], []
+    session = Session([Resp(429, text=BUSY)] * 3 + [OK])
+    assert ni.attach_images(rows, out=log.append, session=session, sleep=waits.append) == 1
+    asked = [url for url, _ in session.calls if "cloudflare" in url]
+    assert ni.MODEL in asked[0] and ni.FALLBACK_MODEL in asked[-1]
+    assert waits == [15, 45]
+
+
+def test_when_everything_is_busy_the_rest_use_the_card_and_the_log_says_why(monkeypatch):
+    configure(monkeypatch)
+    rows = [{"slug": s, "title": "t"} for s in ("a", "b")]
+    log = []
+    session = Session([Resp(429, text=BUSY)] * 4)
+    assert ni.attach_images(rows, out=log.append, session=session, sleep=lambda s: None) == 0
+    assert any("model busy" in line and "3040" in line for line in log)
+    assert sum("cloudflare" in url for url, _ in session.calls) == 4  # row b not tried

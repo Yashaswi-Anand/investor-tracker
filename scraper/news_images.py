@@ -55,6 +55,13 @@ MODELS = {
 }
 # One setting to change to switch models (or if Cloudflare retires one).
 MODEL = os.environ.get("NEWS_IMAGE_MODEL", "@cf/black-forest-labs/flux-2-klein-9b").strip()
+# Tried once when MODEL stays busy: its smaller sibling, a separate model
+# with its own capacity.
+FALLBACK_MODEL = os.environ.get(
+    "NEWS_IMAGE_FALLBACK_MODEL", "@cf/black-forest-labs/flux-2-klein-4b"
+).strip()
+# Waits before asking a busy model again, then the fallback gets one try.
+BUSY_WAITS = (15, 45)
 SAMPLE_MODELS = (
     "@cf/black-forest-labs/flux-2-klein-4b",
     "@cf/black-forest-labs/flux-2-klein-9b",
@@ -230,6 +237,22 @@ class AllowanceSpent(Exception):
     """Cloudflare's daily free allowance is used up: stop asking today."""
 
 
+class ModelBusy(Exception):
+    """Cloudflare is out of capacity for the model just now: ask again soon.
+
+    Cloudflare answers HTTP 429 for both this and a spent allowance. Until
+    14 Dec 2026 every 429 was read as "allowance spent", so a busy model
+    cost a whole day of photos and the log never said which it was.
+    """
+
+
+def _is_daily_limit(text):
+    """True when Cloudflare's 429 says the daily free neurons are used up
+    (error 3036), not that the model is briefly out of capacity (3040)."""
+    low = (text or "").lower()
+    return "3036" in low or "daily free" in low or "neurons" in low
+
+
 def generate(prompt, session=requests, model=None):
     """Image bytes from Cloudflare, or raises."""
     model = model or MODEL
@@ -251,7 +274,12 @@ def generate(prompt, session=requests, model=None):
         **request,
     )
     if response.status_code == 429:
-        raise AllowanceSpent(response.text[:200])
+        message = (response.text or "")[:300]
+        if _is_daily_limit(message):
+            raise AllowanceSpent(message)
+        raise ModelBusy(message)
+    if response.status_code in (502, 503, 504):
+        raise ModelBusy(f"HTTP {response.status_code}: {(response.text or '')[:200]}")
     if response.status_code >= 400:
         raise ValueError(f"HTTP {response.status_code}: {response.text[:300]}")
     if (response.headers.get("content-type") or "").startswith("image/"):
@@ -577,7 +605,26 @@ def _file_name(slug):
     return f"{slug}-{int(time.time()):x}{VERSION_MARK}.jpg"
 
 
-def attach_images(rows, out=print, session=requests):
+def generate_patiently(prompt, session=requests, sleep=None, out=print):
+    """generate(), riding out a busy model: two waits, then FALLBACK_MODEL.
+    Raises AllowanceSpent at once; ModelBusy if every try was busy."""
+    sleep = sleep or time.sleep
+    last = None
+    for wait in (*BUSY_WAITS, None):
+        try:
+            return generate(prompt, session)
+        except ModelBusy as busy:
+            last = busy
+            if wait is not None:
+                out(f"news-images: model busy ({str(busy)[:160]}); waiting {wait}s")
+                sleep(wait)
+    if FALLBACK_MODEL and FALLBACK_MODEL != MODEL:
+        out(f"news-images: still busy; trying {FALLBACK_MODEL.rsplit('/', 1)[1]}")
+        return generate(prompt, session, model=FALLBACK_MODEL)
+    raise last
+
+
+def attach_images(rows, out=print, session=requests, sleep=None):
     """Sets row["image_url"] on each published row it can illustrate.
     Returns how many got one. Never raises."""
     if not rows or not configured():
@@ -586,7 +633,7 @@ def attach_images(rows, out=print, session=requests):
     for row in rows:
         try:
             data = compress(add_text(
-                generate(prompt_for(row), session),
+                generate_patiently(prompt_for(row), session, sleep=sleep, out=out),
                 row.get("_image_company"),
                 row.get("_image_kicker"),
                 row.get("_image_highlight"),
@@ -595,8 +642,11 @@ def attach_images(rows, out=print, session=requests):
             ))
             row["image_url"] = upload(_file_name(row["slug"]), data, session)
             made += 1
-        except AllowanceSpent:
-            out("news: image allowance spent for today; the rest use the card.")
+        except AllowanceSpent as spent:
+            out(f"news: image allowance spent for today; the rest use the card. Cloudflare: {str(spent)[:200]}")
+            break
+        except ModelBusy as busy:
+            out(f"news: image model busy, the rest use the card this run. Cloudflare: {str(busy)[:200]}")
             break
         except Exception as error:  # noqa: BLE001 - an image is never worth an article
             out(f"news: no image for {row['slug']} ({str(error)[:200]}).")
