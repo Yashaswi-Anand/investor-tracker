@@ -19,6 +19,10 @@ What one run does:
        * a headline that is not a light reword of the source headline,
        * every number in it is a number the source or our data contains,
        * sane length and shape.
+     An article that fails gets ONE more try in the same run: the model is
+     told exactly what was wrong (the phrase it copied, the number that is
+     not in the facts, the length). Only a second failure is stored as
+     rejected.
      A failure is stored as status='rejected' (no text), so the story is not
      sent to the model again on every run.
   6. Gives each published article a realistic AI photo when Cloudflare is
@@ -218,6 +222,14 @@ def ipo_facts(ipo):
         "listing_price_rupees": _num(ipo.get("listing_price")),
         "listing_gain_percent": _num(ipo.get("listing_gain_pct")),
     }
+    # Worked out here so the model never has to: the prompt asks for the
+    # money one lot needs, and a figure the model multiplies itself is a
+    # figure the number check cannot find in the facts.
+    lot, high, gmp = ipo.get("lot_size"), _num(ipo.get("price_band_high")), _num(ipo.get("gmp"))
+    if lot and high and not facts.get("minimum_investment_rupees"):
+        facts["one_lot_costs_rupees"] = _num(float(lot) * float(high))
+    if gmp and high:
+        facts["gmp_percent_of_upper_price"] = round(float(gmp) / float(high) * 100, 1)
     return {k: v for k, v in facts.items() if v not in (None, "", 0)}
 
 
@@ -241,11 +253,16 @@ news article from those facts.
 
 Rules:
 - Write entirely in your own words. Do not reuse the source's sentences or
-  phrasing; never copy more than four words in a row from the source.
+  phrasing; never copy more than four words in a row from the source. The
+  company's name is fine; everything around it must be your own: change
+  the order of the facts, the verbs and the sentence structure.
 - The headline must be newly written, not a light rewording of the source
   headline. Clear and specific, at most 90 characters, no clickbait.
 - Use ONLY facts present in the source or in our_data. Never invent numbers,
   dates, names, quotes or reasons. If a fact is not given, leave it out.
+  Write every figure as given (you may round it to one decimal place);
+  do not calculate new ones. our_data already has the cost of one lot and
+  GMP as a percentage where they can be known.
 - Where our_data is given, weave the useful figures in (price band, lot,
   dates, GMP, subscription) and say GMP is an unofficial grey-market
   indicator when you mention it.
@@ -254,7 +271,7 @@ Rules:
 - No investment advice: never tell readers to apply, buy, sell or avoid.
 - Plain, simple English for retail investors in India. Use the rupee sign
   (Rs or the symbol) and Indian number style (lakh, crore) as in the facts.
-- 3 to 5 paragraphs, 180 to 320 words in total. Open with what happened,
+- 3 to 5 paragraphs, 180 to 320 words in total, and never under 90 words. Open with what happened,
   then give the details: every useful figure from the facts and our_data
   (issue size, price band, lot size and the money one lot needs, the dates
   it opens, closes, is allotted and lists, GMP, subscription by category).
@@ -266,6 +283,8 @@ Rules:
 - tags: 1 to 4 lowercase keywords (e.g. "mainboard", "sme", "listing",
   "gmp", "subscription", "allotment", "drhp").
 {scene_rule}
+If a story carries "fix", an earlier article for it was refused for the
+reason given there: write a completely new one that avoids that problem.
 Return one object per story with the same id.""".replace(
     "{scene_rule}", news_images.SCENE_RULE + "\n" + news_images.TEXT_RULE
 )
@@ -351,19 +370,51 @@ def _words(text):
     return _WORD.findall((text or "").lower())
 
 
-def longest_shared_run(a, b):
-    """Length of the longest run of consecutive words shared by a and b."""
-    wa, wb = _words(a), _words(b)
-    best = 0
+def _collapse_name(words, name_words):
+    """Each stretch of the company's own name becomes one word.
+
+    "Atomberg Technologies Limited" is a name, not phrasing: counted word by
+    word it turned an honest sentence into a "copied run" of nine.
+    """
+    if not name_words:
+        return words
+    out = []
+    for w in words:
+        if w in name_words:
+            if not out or out[-1] != "\x00name":
+                out.append("\x00name")
+        else:
+            out.append(w)
+    return out
+
+
+def shared_phrase(a, b, name_words=()):
+    """The longest run of consecutive words shared by a and b, as words."""
+    wa = _collapse_name(_words(a), set(name_words))
+    wb = _collapse_name(_words(b), set(name_words))
+    best, end = 0, 0
     prev = [0] * (len(wb) + 1)
     for i in range(1, len(wa) + 1):
         cur = [0] * (len(wb) + 1)
         for j in range(1, len(wb) + 1):
             if wa[i - 1] == wb[j - 1]:
                 cur[j] = prev[j - 1] + 1
-                best = max(best, cur[j])
+                if cur[j] > best:
+                    best, end = cur[j], i
         prev = cur
-    return best
+    return [w if w != "\x00name" else "(name)" for w in wa[end - best : end]]
+
+
+def longest_shared_run(a, b, name_words=()):
+    """Length of the longest run of consecutive words shared by a and b."""
+    return len(shared_phrase(a, b, name_words))
+
+
+def company_words(ipo):
+    """Every word of the company's name, for _collapse_name."""
+    if not ipo:
+        return set()
+    return set(_words(f"{ipo.get('short_name') or ''} {ipo.get('name') or ''}"))
 
 
 def title_similarity(a, b):
@@ -397,16 +448,32 @@ def unsupported_numbers(article_text, allowed_text):
     subscription figure, and those are never that small.
     """
     allowed = _numbers(allowed_text)
+    # The same figure written another way is not an invented one: rounded
+    # (7.46 times -> 7.5 times) or in another unit (Rs 7,500 million ->
+    # Rs 750 crore; Rs 1.2 billion -> Rs 120 crore).
+    near = set(allowed)
+    for a in allowed:
+        near.update({round(a, 1), round(a), a / 10, a * 10, a * 100, a / 100})
+    near = {round(x, 2) for x in near}
     bad = []
     for n in _numbers(article_text):
-        if n <= 31 or 2000 <= n <= 2100 or n in allowed:
+        if n <= 31 or 2000 <= n <= 2100 or n in near:
             continue
         bad.append(n)
     return bad
 
 
+MIN_WORDS = 50
+
+
 def check_article(article, story):
     """None if the article may be published, else the reason it may not."""
+    return review_article(article, story)[0]
+
+
+def review_article(article, story):
+    """(reason, fix) — reason None when it may be published; fix is what the
+    model is told on its second try."""
     title = (article.get("title") or "").strip()
     summary = (article.get("summary") or "").strip()
     paragraphs = [p.strip() for p in article.get("paragraphs") or [] if p and p.strip()]
@@ -414,24 +481,42 @@ def check_article(article, story):
     words = len(_words(" ".join(paragraphs)))
 
     if not (15 <= len(title) <= 110):
-        return f"title length {len(title)}"
+        return f"title length {len(title)}", "The headline must be 15 to 110 characters."
     if not (20 <= len(summary) <= 260):
-        return f"summary length {len(summary)}"
-    if not (2 <= len(paragraphs) <= 5) or not (70 <= words <= 400):
-        return f"shape: {len(paragraphs)} paragraphs, {words} words"
+        return f"summary length {len(summary)}", "The summary must be 20 to 260 characters."
+    if not (2 <= len(paragraphs) <= 5) or not (MIN_WORDS <= words <= 400):
+        return (
+            f"shape: {len(paragraphs)} paragraphs, {words} words",
+            f"It had {len(paragraphs)} paragraphs and {words} words. Write 3 to 5"
+            " paragraphs and at least 90 words, using every figure in the facts"
+            " and our_data and explaining any IPO term in plain words.",
+        )
 
     source_text = f"{story['title']} {story['summary']}"
-    run = longest_shared_run(text, source_text)
-    if run >= 8:
-        return f"copied run of {run} words"
+    phrase = shared_phrase(text, source_text, company_words(story.get("ipo")))
+    if len(phrase) >= 8:
+        return (
+            f"copied run of {len(phrase)} words",
+            f'It copied this run of words from the source: "{" ".join(phrase)}".'
+            " Rewrite every sentence with new wording and structure.",
+        )
     if title_similarity(title, story["title"]) >= 0.6:
-        return "headline too close to the source"
+        return (
+            "headline too close to the source",
+            "The headline was too close to the source headline. Write a new one"
+            " with different words and a different angle.",
+        )
 
     allowed = source_text + " " + json.dumps(story.get("our_data") or {})
     bad = unsupported_numbers(text, allowed)
     if bad:
-        return f"unsupported numbers {bad[:5]}"
-    return None
+        shown = ", ".join(f"{n:g}" for n in bad[:5])
+        return (
+            f"unsupported numbers {bad[:5]}",
+            f"It used figures that are not in the facts or our_data: {shown}."
+            " Use only the figures given, exactly as given.",
+        )
+    return None, None
 
 
 # --------------------------------------------------------------------------
@@ -500,7 +585,7 @@ def build_rows(stories, articles):
         if article is None:
             notes.append(f"#{story['id']}: no answer, retry next run")
             continue
-        reason = check_article(article, story)
+        reason, fix = review_article(article, story)
         if reason:
             notes.append(f"#{story['id']}: rejected ({reason})")
             rejected.append(
@@ -511,6 +596,9 @@ def build_rows(stories, articles):
                     "title": "(rejected)",
                     "summary": "",
                     "reject_reason": reason[:300],
+                    # Working fields, dropped before storing.
+                    "_story_id": story["id"],
+                    "_fix": fix,
                 }
             )
             continue
@@ -562,6 +650,31 @@ def select_new(feed, known, now=None):
             continue
         fresh.append({**story, "key": key})
     return fresh[: config.NEWS_MAX_PER_RUN]
+
+
+def second_try(stories, request, rejected):
+    """One more article for each refused story, told what was wrong.
+
+    -> (newly published rows, rows still rejected). Any trouble with the
+    model keeps the first refusals as they are: the story is not lost, it
+    is just not retried.
+    """
+    fixes = {row["_story_id"]: row["_fix"] for row in rejected if row.get("_fix")}
+    if not fixes:
+        return [], rejected
+    retry = [dict(item, fix=fixes[item["id"]]) for item in request if item["id"] in fixes]
+    try:
+        articles = call_model(retry)
+    except (QuotaExhausted, requests.RequestException, ValueError) as exc:
+        print(f"news: second try unavailable ({str(exc)[:120]})")
+        return [], rejected
+    again = [s for s in stories if s["id"] in fixes]
+    published, still, notes = build_rows(again, articles)
+    for line in notes:
+        print("news: second try", line)
+    settled = {row["source_key"] for row in published + still}
+    untouched = [row for row in rejected if row["source_key"] not in settled]
+    return published, still + untouched
 
 
 def run(dry_run=False):
@@ -620,6 +733,10 @@ def run(dry_run=False):
     published, rejected, notes = build_rows(stories, articles)
     for line in notes:
         print("news:", line)
+
+    if rejected:
+        published2, rejected = second_try(stories, request, rejected)
+        published += published2
 
     if dry_run:
         print(json.dumps(published, indent=2, ensure_ascii=False))
