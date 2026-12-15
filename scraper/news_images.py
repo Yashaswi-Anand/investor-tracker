@@ -39,6 +39,7 @@ import zlib
 import requests
 
 import config
+import error_log
 
 ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
 API_TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
@@ -644,12 +645,16 @@ def attach_images(rows, out=print, session=requests, sleep=None):
             made += 1
         except AllowanceSpent as spent:
             out(f"news: image allowance spent for today; the rest use the card. Cloudflare: {str(spent)[:200]}")
+            error_log.report("news images", "Cloudflare image allowance spent for today", str(spent), level="warning")
             break
         except ModelBusy as busy:
             out(f"news: image model busy, the rest use the card this run. Cloudflare: {str(busy)[:200]}")
+            error_log.report("news images", "Cloudflare image model busy", str(busy), level="warning")
             break
         except Exception as error:  # noqa: BLE001 - an image is never worth an article
             out(f"news: no image for {row['slug']} ({str(error)[:200]}).")
+            error_log.report("news images", f"No image: {type(error).__name__}: {str(error)[:300]}",
+                             f"Article: {row['slug']}", level="warning")
     return made
 
 
@@ -873,19 +878,24 @@ def sample(session=requests, out=print):
     return made
 
 
-if __name__ == "__main__":
+@error_log.guard("news_images.py")
+def _main(argv):
     def _count(flag):
-        position = sys.argv.index(flag)
-        value = sys.argv[position + 1] if len(sys.argv) > position + 1 else "3"
+        position = argv.index(flag)
+        value = argv[position + 1] if len(argv) > position + 1 else "3"
         return max(1, min(int(value), 20))
 
-    if "--sample" in sys.argv:
+    if "--sample" in argv:
         sample()
-    elif "--plan" in sys.argv:
+    elif "--plan" in argv:
         plan(_count("--plan"))
-    elif "--redo" in sys.argv:
+    elif "--redo" in argv:
         backfill(_count("--redo"), redo=True)
-    elif "--backfill" in sys.argv:
+    elif "--backfill" in argv:
         backfill(_count("--backfill"))
     else:
         print(__doc__)
+
+
+if __name__ == "__main__":
+    _main(sys.argv)

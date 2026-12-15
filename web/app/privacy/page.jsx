@@ -434,6 +434,18 @@ export default function PrivacyPage() {
           do not combine them with anything else.
         </p>
 
+        <h2>Error reports</h2>
+        <p>
+          When a page or the app breaks, a short report is sent to our Firebase
+          project so we can fix it: the error message, the technical trace,
+          the page or screen it happened on, the app version, and your browser
+          or phone type. It does <strong>not</strong> include your name,
+          account, IP address or anything you typed, and before it is sent any
+          PAN, email address, phone-length number or access token in it is
+          replaced with a placeholder. Only site admins can read these reports,
+          and we delete them once they are no longer needed.
+        </p>
+
         <h2>The data we publish is not about you</h2>
         <p>
           Everything on this site is public market information about companies:

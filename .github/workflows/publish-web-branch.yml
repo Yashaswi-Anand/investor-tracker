@@ -37,3 +37,19 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git subtree split --prefix web -b web-deploy
           git push -f origin web-deploy
+
+      # The publish failed: record it in the admin error log
+      # (/configuration?tab=errors on the website) with a link to this run.
+      - uses: actions/setup-python@v5
+        if: ${{ failure() }}
+        with:
+          python-version: "3.12"
+
+      - name: Report failure
+        if: ${{ failure() }}
+        working-directory: scraper
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install -q -r requirements.txt || true
+          python error_log.py action-failed

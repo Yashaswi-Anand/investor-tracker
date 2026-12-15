@@ -10,6 +10,7 @@ import json
 import sys
 
 import config
+import error_log
 from pipeline import compute_derived, run
 from sources import gmp as gmp_source
 from sources import nse
@@ -82,6 +83,6 @@ def dry_run():
 if __name__ == "__main__":
     if "--dry-run" in sys.argv:
         sys.exit(dry_run())
-    config.validate()
+    error_log.guard("run_once.py")(config.validate)()
     ok, _, _ = run()
     sys.exit(0 if ok else 1)

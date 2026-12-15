@@ -18,6 +18,7 @@ import requests
 
 import config
 import db
+import error_log
 import util
 from sources import gmp as gmp_source
 from sources import handoff as handoff_source
@@ -199,6 +200,7 @@ def run():
         print(f"      {len(rows)} IPOs")
         if not rows:
             message = "NSE returned no records"
+            error_log.report("scrape", message)
             db.log_run("nse", False, 0, message,
                        int((time.time() - started) * 1000))
             return False, message, 0
@@ -254,6 +256,7 @@ def run():
             lookup_by_slug = kfin_source.fetch(rows, existing)
         except Exception as error:  # noqa: BLE001 - a convenience, not the run
             print(f"      (kfin unavailable: {error})")
+            error_log.report("scrape / KFin lookup ids", f"KFin unavailable: {error}", level="warning")
             lookup_by_slug = {}
         for row in rows:
             lookup = lookup_by_slug.get(row["slug"])
@@ -271,6 +274,7 @@ def run():
             handoff_by_slug = handoff_source.fetch(rows, existing)
         except Exception as error:  # noqa: BLE001 - a convenience, not the run
             print(f"      (handoff names unavailable: {error})")
+            error_log.report("scrape / registrar names", f"Handoff names unavailable: {error}", level="warning")
             handoff_by_slug = {}
         for row in rows:
             named = handoff_by_slug.get(row["slug"])
@@ -291,6 +295,7 @@ def run():
             nse_bid_by_slug = nse_bid_source.fetch(rows)
         except Exception as error:  # noqa: BLE001 - a link, not the run
             print(f"      (nse bid list unavailable: {error})")
+            error_log.report("scrape / NSE bid list", f"NSE bid list unavailable: {error}", level="warning")
             nse_bid_by_slug = {}
         for row in rows:
             if nse_bid_by_slug.get(row["slug"]):
@@ -315,6 +320,7 @@ def run():
             prices_by_slug = prices_source.fetch(rows, existing)
         except Exception as error:  # noqa: BLE001 - a chart is not worth a run
             print(f"      (prices unavailable: {error})")
+            error_log.report("scrape / daily prices", f"Prices unavailable: {error}", level="warning")
             prices_by_slug = {}
         for row in rows:
             bars = prices_by_slug.get(row["slug"])
@@ -372,5 +378,6 @@ def run():
         message = f"{type(error).__name__}: {error}"
         print("FAILED:", message)
         traceback.print_exc()
+        error_log.report_exception("scrape", error)
         db.log_run("nse", False, 0, message, duration)
         return False, message, 0

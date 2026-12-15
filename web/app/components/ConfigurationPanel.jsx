@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Two tabs. Display: the admin's switches, one per part of the site, each showing subscription
+ * Three tabs. Display: the admin's switches, one per part of the site, each showing subscription
  * in place of GMP there, on the website and in the app. Values are read live
  * from Firestore, so what this page shows is what is set, not what was
  * clicked. Hidden IPOs: take any IPO off the website and the app
- * (HiddenIposPanel).
+ * (HiddenIposPanel). Errors: what went wrong anywhere, from the website to
+ * GitHub Actions (ErrorLogPanel).
  */
 
 import Link from "next/link";
@@ -14,6 +15,7 @@ import { useEffect, useState } from "react";
 
 import { saveDisplayConfig, watchDisplayConfig } from "../../lib/site-config";
 import { useAuth } from "./AuthProvider";
+import ErrorLogPanel from "./ErrorLogPanel";
 import HiddenIposPanel from "./HiddenIposPanel";
 import useIsAdmin from "./useIsAdmin";
 
@@ -50,6 +52,7 @@ const SWITCHES = [
 const TABS = [
   { key: "display", label: "GMP display" },
   { key: "hidden", label: "Hidden IPOs" },
+  { key: "errors", label: "Errors" },
 ];
 
 export default function ConfigurationPanel({ ipos = [], initialTab = "display" }) {
@@ -160,7 +163,9 @@ export default function ConfigurationPanel({ ipos = [], initialTab = "display" }
           ))}
         </div>
         <div role="tabpanel" id={`cfg-panel-${tab}`} aria-labelledby={`cfg-tab-${tab}`}>
-        {tab === "hidden" ? (
+        {tab === "errors" ? (
+          <ErrorLogPanel />
+        ) : tab === "hidden" ? (
           <HiddenIposPanel ipos={ipos} />
         ) : (
         <>

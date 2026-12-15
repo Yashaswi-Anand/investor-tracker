@@ -48,6 +48,7 @@ import urllib.parse
 import requests
 
 import config
+import error_log
 from push import Firebase, decode_fields
 from sources.kfin import match as match_name
 
@@ -500,6 +501,14 @@ def run(plan_only=False, sleep=time.sleep):
         print(f"  {key}: {issue['slug']} {mask(pan)} -> {result['state']}")
 
     print(f"allotment: saved {saved}, failed {failed}, stopped {sorted(stopped) or 'none'}")
+    if failed or stopped:
+        # Counts and registrar names only: never a PAN.
+        error_log.report(
+            "allotment nightly",
+            f"Allotment check: {failed} lookups failed, stopped for {sorted(stopped) or 'none'}",
+            f"saved {saved}, failed {failed}, stopped {sorted(stopped) or 'none'}",
+            level="warning",
+        )
     return 0
 
 
@@ -511,4 +520,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(error_log.guard("allotment_nightly.py")(main)())

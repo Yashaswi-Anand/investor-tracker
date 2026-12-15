@@ -26,6 +26,7 @@ import requests
 
 import config
 import db
+import error_log
 
 
 def _fetch_all(url, page=1000):
@@ -131,4 +132,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(error_log.guard("maintenance.py")(main)())

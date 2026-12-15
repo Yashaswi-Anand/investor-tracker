@@ -61,3 +61,15 @@ jobs:
           else
             python allotment_nightly.py
           fi
+
+      # Any step above failed: record it in the admin error log
+      # (/configuration?tab=errors on the website) with a link to this run.
+      # Quiet when FIREBASE_SERVICE_ACCOUNT is not set.
+      - name: Report failure
+        if: ${{ failure() }}
+        working-directory: scraper
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install -q -r requirements.txt || true
+          python error_log.py action-failed

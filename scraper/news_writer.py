@@ -49,6 +49,7 @@ import requests
 
 import config
 import db
+import error_log
 import news_images
 import util
 
@@ -687,6 +688,7 @@ def run(dry_run=False):
         feed = fetch_feed()
     except requests.RequestException as exc:
         print(f"news: feed unavailable ({exc}); nothing to do.")
+        error_log.report("news writer", f"News feed unavailable: {exc}", level="warning")
         return 0
     if not feed:
         print("news: the feed had no stories.")
@@ -697,6 +699,7 @@ def run(dry_run=False):
         ipos = fetch_ipos() if config.SUPABASE_URL else []
     except requests.RequestException as exc:
         print(f"news: database unavailable ({exc}); nothing published.")
+        error_log.report("news writer", f"Database unavailable: {exc}")
         return 0
 
     stories = select_new(feed, known)
@@ -723,10 +726,12 @@ def run(dry_run=False):
         articles = call_model(request)
     except QuotaExhausted as exc:
         print(f"news: model quota exhausted (HTTP 429), retry next run: {str(exc)[:160]}")
+        error_log.report("news writer", "Gemini quota exhausted (HTTP 429)", str(exc), level="warning")
         db.log_run("news", False, 0, "quota exhausted", int((time.time() - started) * 1000))
         return 0
     except (requests.RequestException, ValueError) as exc:
         print(f"news: model call failed ({exc}); nothing published.")
+        error_log.report("news writer", f"Model call failed: {type(exc).__name__}: {str(exc)[:300]}")
         db.log_run("news", False, 0, str(exc), int((time.time() - started) * 1000))
         return 0
 
@@ -757,6 +762,7 @@ def run(dry_run=False):
         insert_rows(rejected)
     except requests.RequestException as exc:
         print(f"news: could not store articles ({exc}).")
+        error_log.report("news writer", f"Could not store articles: {exc}")
         db.log_run("news", False, 0, str(exc), int((time.time() - started) * 1000))
         return 0
 
@@ -767,4 +773,4 @@ def run(dry_run=False):
 
 
 if __name__ == "__main__":
-    sys.exit(run(dry_run="--dry-run" in sys.argv))
+    sys.exit(error_log.guard("news_writer.py")(run)(dry_run="--dry-run" in sys.argv))

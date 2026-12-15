@@ -10,6 +10,8 @@ rules_version = '2';
 //   admins/{uid}                         who may use /configuration
 //   site_config/display                  site-wide switches (public read)
 //   site_config/hidden_ipos              IPOs an admin hid (public read)
+//   error_logs/{id}                      what went wrong, for admins (no
+//                                        personal data; see web/lib/error-log.js)
 //
 // A PAN is a government identifier, so these rules are the guarantee, not the
 // client. The client's checks are a convenience; anything that reaches the
@@ -175,6 +177,48 @@ service cloud.firestore {
         && request.resource.data.slugs is list
         && request.resource.data.slugs.size() <= 1000
         && request.resource.data.updatedAt == request.time;
+    }
+
+    // The error log (web/lib/error-log.js), read on /configuration?tab=errors.
+    // One document per kind of error; the id is a hash of where it came
+    // from, its message and its route, so repeats add to `count` instead of
+    // piling up. Browsers, the website's server and the app write here
+    // without signing in — an error on a signed-out page is still an error —
+    // so the shape is pinned and every field is capped. The scraper and
+    // GitHub Actions write with the service account, which these rules do
+    // not govern (sources "backend" and "action").
+    //
+    // Anyone may add one to a count: same source and message, the count
+    // exactly one more, the time the server's. Recurring reopens an entry
+    // (resolved back to false). Only an admin may read, mark fixed or delete.
+    function validLog(d) {
+      return d.keys().hasOnly(['source', 'level', 'message', 'where', 'detail',
+                               'version', 'count', 'lastAt', 'resolved'])
+        && d.source in ['web', 'server', 'app']
+        && d.level in ['error', 'warning']
+        && d.message is string && d.message.size() > 0 && d.message.size() <= 500
+        && d.where is string && d.where.size() <= 300
+        && d.detail is string && d.detail.size() <= 4000
+        && d.version is string && d.version.size() <= 60
+        && d.count is int
+        && d.lastAt == request.time
+        && d.resolved == false;
+    }
+
+    match /error_logs/{id} {
+      allow get, list, delete: if isAdmin();
+      allow create: if id.matches('^(web|server|app)-[0-9a-f]{16}$')
+        && validLog(request.resource.data)
+        && request.resource.data.count == 1;
+      allow update: if (validLog(request.resource.data)
+          && request.resource.data.source == resource.data.source
+          && request.resource.data.message == resource.data.message
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['count', 'lastAt', 'where', 'detail', 'version', 'level', 'resolved']))
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])
+          && request.resource.data.resolved is bool);
     }
 
     // One document per browser or app install. The id is a random 128-bit

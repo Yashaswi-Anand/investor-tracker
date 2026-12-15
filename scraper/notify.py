@@ -29,6 +29,7 @@ import sys
 
 import notify_rules as rules
 import util
+import error_log
 from notify_store import MAX_ATTEMPTS, Store
 from push import Firebase
 
@@ -272,4 +273,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(error_log.guard("notify.py")(main)())

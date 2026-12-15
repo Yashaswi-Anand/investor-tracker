@@ -24,6 +24,8 @@
 
 import { useEffect, useState } from "react";
 
+import { reportBrowserError } from "../lib/error-log";
+
 const RETRY_KEY = "ipo-chunk-retry";
 
 /** A missing chunk, under the several names browsers give it. */
@@ -50,6 +52,15 @@ function readRetried() {
 
 export default function PageError({ error, reset }) {
   const [recovering, setRecovering] = useState(false);
+
+  useEffect(() => {
+    // A stale build is repaired, not reported; anything else goes to the
+    // admin error log (lib/error-log.js), with the digest that matches the
+    // server's own report when the error came from the server.
+    if (!looksLikeStaleBuild(error)) {
+      reportBrowserError(error, error?.digest ? `Page error, digest ${error.digest}` : "Page error");
+    }
+  }, [error]);
 
   useEffect(() => {
     if (!looksLikeStaleBuild(error) || readRetried()) return;
