@@ -4870,3 +4870,87 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   cursor: pointer;
 }
 .pan-nightly input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+/* Configuration: the Errors tab (ErrorLogPanel). */
+.errlog-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.errlog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.errlog-chip[data-on] { background: var(--brand-1); border-color: var(--brand-1); color: var(--on-brand, #fff); }
+.errlog-chip:focus-visible { outline: 2px solid var(--brand-1); outline-offset: 2px; }
+.errlog-chip-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--down);
+  color: #fff;
+  font-size: 0.74rem;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.errlog-state { margin-top: 10px; }
+.errlog-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.errlog-row {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--down);
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.errlog-row[data-level="warning"] { border-left-color: var(--warn); }
+.errlog-head {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.errlog-head:focus-visible { outline: 2px solid var(--brand-1); outline-offset: -2px; }
+.errlog-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.errlog-level {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--down);
+  background: var(--down-soft);
+}
+.errlog-level[data-level="warning"] { color: var(--warn); background: var(--warn-soft); }
+.errlog-when, .errlog-count { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.errlog-count { margin-left: auto; font-weight: 700; color: var(--text-2); }
+.errlog-message { font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.errlog-where { font-size: 0.82rem; color: var(--text-2); overflow-wrap: anywhere; }
+.errlog-body { padding: 0 14px 14px; }
+.errlog-facts { margin: 0 0 8px; font-size: 0.84rem; color: var(--text-muted); }
+.errlog-detail {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.errlog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.errlog-clear { margin: 16px 0 0; color: var(--text-2); }

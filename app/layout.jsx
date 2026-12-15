@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FEATURES, SITE } from "../lib/config";
 import Logo from "./components/Logo";
 import ServiceWorker from "./components/ServiceWorker";
+import ErrorReporter from "./components/ErrorReporter";
 import ThemeToggle from "./components/ThemeToggle";
 import ScrollJump from "./components/ScrollJump";
 import SiteMenu from "./components/SiteMenu";
@@ -206,6 +207,7 @@ export default async function RootLayout({ children }) {
         <ScrollJump />
 
         <ServiceWorker />
+        <ErrorReporter />
       </body>
     </html>
   );

@@ -12,7 +12,13 @@
  * it, and that is where the stylesheet is loaded from; a class name here
  * would be a bet that the CSS arrived, on the one screen that exists because
  * something did not. The colours are the site's, written out by hand.
+ *
+ * The error itself goes to the admin error log (lib/error-log.js).
  */
+
+import { useEffect } from "react";
+
+import { reportBrowserError } from "../lib/error-log";
 
 const wrap = {
   minHeight: "100vh",
@@ -49,7 +55,11 @@ const button = {
   cursor: "pointer",
 };
 
-export default function GlobalError() {
+export default function GlobalError({ error }) {
+  useEffect(() => {
+    reportBrowserError(error, error?.digest ? `Layout error, digest ${error.digest}` : "Layout error");
+  }, [error]);
+
   return (
     <html lang="en">
       <body style={wrap}>
