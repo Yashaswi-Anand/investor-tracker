@@ -848,4 +848,165 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsArticleMissing => 'This article isn\'t available right now.';
+
+  @override
+  String get sectionApplicationSizes => 'Application sizes';
+
+  @override
+  String get sectionAllotmentChance => 'Chance of allotment';
+
+  @override
+  String get sectionDocuments => 'Offer documents';
+
+  @override
+  String get sectionRegistrarContact => 'Registrar contact';
+
+  @override
+  String get rungRetailMin => 'Retail (min)';
+
+  @override
+  String get rungRetailMax => 'Retail (max)';
+
+  @override
+  String get rungIndividualMin => 'Individual (min)';
+
+  @override
+  String get rungShniMin => 'sHNI (min)';
+
+  @override
+  String get rungShniMax => 'sHNI (max)';
+
+  @override
+  String get rungBhniMin => 'bHNI (min)';
+
+  @override
+  String get ladderLots => 'Lots';
+
+  @override
+  String get ladderShares => 'Shares';
+
+  @override
+  String get ladderAmount => 'Amount';
+
+  @override
+  String get ladderFoot =>
+      'Priced at the top of the band. Retail up to ₹2 lakh, sHNI ₹2–10 lakh, bHNI above ₹10 lakh.';
+
+  @override
+  String get ladderFootSme =>
+      'Priced at the top of the band. On SME, individuals apply for the minimum only; anything larger is HNI (sHNI up to ₹10 lakh).';
+
+  @override
+  String get catShni => 'sNII · ₹2L–₹10L';
+
+  @override
+  String get catBhni => 'bNII · above ₹10L';
+
+  @override
+  String get catEmployeeShort => 'Employee';
+
+  @override
+  String get catShareholder => 'Shareholder';
+
+  @override
+  String get bookBid => 'Bid for';
+
+  @override
+  String get bookApplications => 'Applications';
+
+  @override
+  String get bookDemand => 'Demand';
+
+  @override
+  String get bookTitle => 'Category-wise bidding';
+
+  @override
+  String bookFootNse(String at) {
+    return 'Bids on NSE, as at $at. sNII and bNII are parts of NII. Demand is at the top of the band.';
+  }
+
+  @override
+  String bookFootAll(String at) {
+    return 'Bids across NSE and BSE, as at $at. sNII and bNII are parts of NII. Demand is at the top of the band.';
+  }
+
+  @override
+  String chanceOneIn(String count) {
+    return 'At least 1 in $count';
+  }
+
+  @override
+  String get chanceAll => 'Every valid application should get shares';
+
+  @override
+  String get chanceHigh => 'High';
+
+  @override
+  String get chanceGood => 'Good';
+
+  @override
+  String get chanceLow => 'Low';
+
+  @override
+  String get chanceVeryLow => 'Very low';
+
+  @override
+  String get chanceRetail => 'Retail';
+
+  @override
+  String get chanceShni => 'sHNI';
+
+  @override
+  String get docRhp => 'Red Herring Prospectus';
+
+  @override
+  String get docRatios => 'Basis of Issue Price';
+
+  @override
+  String get docAnchor => 'Anchor Allocation';
+
+  @override
+  String get docForms => 'Application Form';
+
+  @override
+  String get labelContact => 'Contact';
+
+  @override
+  String get labelAddress => 'Address';
+
+  @override
+  String get zoneIndividual => 'Individual';
+
+  @override
+  String get zoneBhni => 'bHNI';
+
+  @override
+  String get demandShareTitle => 'Where the money is';
+
+  @override
+  String get demandTotal => 'total demand';
+
+  @override
+  String applicationsCount(String count) {
+    return '$count applications';
+  }
+
+  @override
+  String get chanceNoteAll =>
+      'Worked out from each category\'s subscription for a minimum application. Real odds are a little better, because some applicants bid for more than one lot.';
+
+  @override
+  String lotsExact(String count) {
+    return '$count lots';
+  }
+
+  @override
+  String lotsRange(String from, String to) {
+    return '$from–$to lots';
+  }
+
+  @override
+  String lotsFrom(String count) {
+    return '$count+ lots';
+  }
 }

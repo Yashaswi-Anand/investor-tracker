@@ -1573,6 +1573,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This article isn\'t available right now.'**
   String get newsArticleMissing;
+
+  /// No description provided for @sectionApplicationSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Application sizes'**
+  String get sectionApplicationSizes;
+
+  /// No description provided for @sectionAllotmentChance.
+  ///
+  /// In en, this message translates to:
+  /// **'Chance of allotment'**
+  String get sectionAllotmentChance;
+
+  /// No description provided for @sectionDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer documents'**
+  String get sectionDocuments;
+
+  /// No description provided for @sectionRegistrarContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Registrar contact'**
+  String get sectionRegistrarContact;
+
+  /// No description provided for @rungRetailMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail (min)'**
+  String get rungRetailMin;
+
+  /// No description provided for @rungRetailMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail (max)'**
+  String get rungRetailMax;
+
+  /// No description provided for @rungIndividualMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual (min)'**
+  String get rungIndividualMin;
+
+  /// No description provided for @rungShniMin.
+  ///
+  /// In en, this message translates to:
+  /// **'sHNI (min)'**
+  String get rungShniMin;
+
+  /// No description provided for @rungShniMax.
+  ///
+  /// In en, this message translates to:
+  /// **'sHNI (max)'**
+  String get rungShniMax;
+
+  /// No description provided for @rungBhniMin.
+  ///
+  /// In en, this message translates to:
+  /// **'bHNI (min)'**
+  String get rungBhniMin;
+
+  /// No description provided for @ladderLots.
+  ///
+  /// In en, this message translates to:
+  /// **'Lots'**
+  String get ladderLots;
+
+  /// No description provided for @ladderShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares'**
+  String get ladderShares;
+
+  /// No description provided for @ladderAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get ladderAmount;
+
+  /// No description provided for @ladderFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Priced at the top of the band. Retail up to ₹2 lakh, sHNI ₹2–10 lakh, bHNI above ₹10 lakh.'**
+  String get ladderFoot;
+
+  /// No description provided for @ladderFootSme.
+  ///
+  /// In en, this message translates to:
+  /// **'Priced at the top of the band. On SME, individuals apply for the minimum only; anything larger is HNI (sHNI up to ₹10 lakh).'**
+  String get ladderFootSme;
+
+  /// No description provided for @catShni.
+  ///
+  /// In en, this message translates to:
+  /// **'sNII · ₹2L–₹10L'**
+  String get catShni;
+
+  /// No description provided for @catBhni.
+  ///
+  /// In en, this message translates to:
+  /// **'bNII · above ₹10L'**
+  String get catBhni;
+
+  /// No description provided for @catEmployeeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get catEmployeeShort;
+
+  /// No description provided for @catShareholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Shareholder'**
+  String get catShareholder;
+
+  /// No description provided for @bookBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid for'**
+  String get bookBid;
+
+  /// No description provided for @bookApplications.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get bookApplications;
+
+  /// No description provided for @bookDemand.
+  ///
+  /// In en, this message translates to:
+  /// **'Demand'**
+  String get bookDemand;
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category-wise bidding'**
+  String get bookTitle;
+
+  /// No description provided for @bookFootNse.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids on NSE, as at {at}. sNII and bNII are parts of NII. Demand is at the top of the band.'**
+  String bookFootNse(String at);
+
+  /// No description provided for @bookFootAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids across NSE and BSE, as at {at}. sNII and bNII are parts of NII. Demand is at the top of the band.'**
+  String bookFootAll(String at);
+
+  /// No description provided for @chanceOneIn.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 1 in {count}'**
+  String chanceOneIn(String count);
+
+  /// No description provided for @chanceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Every valid application should get shares'**
+  String get chanceAll;
+
+  /// No description provided for @chanceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get chanceHigh;
+
+  /// No description provided for @chanceGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get chanceGood;
+
+  /// No description provided for @chanceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get chanceLow;
+
+  /// No description provided for @chanceVeryLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very low'**
+  String get chanceVeryLow;
+
+  /// No description provided for @chanceRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get chanceRetail;
+
+  /// No description provided for @chanceShni.
+  ///
+  /// In en, this message translates to:
+  /// **'sHNI'**
+  String get chanceShni;
+
+  /// No description provided for @docRhp.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Herring Prospectus'**
+  String get docRhp;
+
+  /// No description provided for @docRatios.
+  ///
+  /// In en, this message translates to:
+  /// **'Basis of Issue Price'**
+  String get docRatios;
+
+  /// No description provided for @docAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor Allocation'**
+  String get docAnchor;
+
+  /// No description provided for @docForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Application Form'**
+  String get docForms;
+
+  /// No description provided for @labelContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get labelContact;
+
+  /// No description provided for @labelAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get labelAddress;
+
+  /// No description provided for @zoneIndividual.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual'**
+  String get zoneIndividual;
+
+  /// No description provided for @zoneBhni.
+  ///
+  /// In en, this message translates to:
+  /// **'bHNI'**
+  String get zoneBhni;
+
+  /// No description provided for @demandShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the money is'**
+  String get demandShareTitle;
+
+  /// No description provided for @demandTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'total demand'**
+  String get demandTotal;
+
+  /// No description provided for @applicationsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} applications'**
+  String applicationsCount(String count);
+
+  /// No description provided for @chanceNoteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from each category\'s subscription for a minimum application. Real odds are a little better, because some applicants bid for more than one lot.'**
+  String get chanceNoteAll;
+
+  /// No description provided for @lotsExact.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lots'**
+  String lotsExact(String count);
+
+  /// No description provided for @lotsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} lots'**
+  String lotsRange(String from, String to);
+
+  /// No description provided for @lotsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}+ lots'**
+  String lotsFrom(String count);
 }
 
 class _AppLocalizationsDelegate

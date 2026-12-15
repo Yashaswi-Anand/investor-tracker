@@ -420,5 +420,105 @@
   },
   "newsArticleDisclaimer": "GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.",
   "newsViewIpo": "View IPO details",
-  "newsArticleMissing": "This article isn't available right now."
+  "newsArticleMissing": "This article isn't available right now.",
+  "sectionApplicationSizes": "Application sizes",
+  "sectionAllotmentChance": "Chance of allotment",
+  "sectionDocuments": "Offer documents",
+  "sectionRegistrarContact": "Registrar contact",
+  "rungRetailMin": "Retail (min)",
+  "rungRetailMax": "Retail (max)",
+  "rungIndividualMin": "Individual (min)",
+  "rungShniMin": "sHNI (min)",
+  "rungShniMax": "sHNI (max)",
+  "rungBhniMin": "bHNI (min)",
+  "ladderLots": "Lots",
+  "ladderShares": "Shares",
+  "ladderAmount": "Amount",
+  "ladderFoot": "Priced at the top of the band. Retail up to ₹2 lakh, sHNI ₹2–10 lakh, bHNI above ₹10 lakh.",
+  "ladderFootSme": "Priced at the top of the band. On SME, individuals apply for the minimum only; anything larger is HNI (sHNI up to ₹10 lakh).",
+  "catShni": "sNII · ₹2L–₹10L",
+  "catBhni": "bNII · above ₹10L",
+  "catEmployeeShort": "Employee",
+  "catShareholder": "Shareholder",
+  "bookBid": "Bid for",
+  "bookApplications": "Applications",
+  "bookDemand": "Demand",
+  "bookTitle": "Category-wise bidding",
+  "bookFootNse": "Bids on NSE, as at {at}. sNII and bNII are parts of NII. Demand is at the top of the band.",
+  "@bookFootNse": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "bookFootAll": "Bids across NSE and BSE, as at {at}. sNII and bNII are parts of NII. Demand is at the top of the band.",
+  "@bookFootAll": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "chanceOneIn": "At least 1 in {count}",
+  "@chanceOneIn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chanceAll": "Every valid application should get shares",
+  "chanceHigh": "High",
+  "chanceGood": "Good",
+  "chanceLow": "Low",
+  "chanceVeryLow": "Very low",
+  "chanceRetail": "Retail",
+  "chanceShni": "sHNI",
+  "docRhp": "Red Herring Prospectus",
+  "docRatios": "Basis of Issue Price",
+  "docAnchor": "Anchor Allocation",
+  "docForms": "Application Form",
+  "labelContact": "Contact",
+  "labelAddress": "Address",
+  "zoneIndividual": "Individual",
+  "zoneBhni": "bHNI",
+  "demandShareTitle": "Where the money is",
+  "demandTotal": "total demand",
+  "applicationsCount": "{count} applications",
+  "@applicationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chanceNoteAll": "Worked out from each category's subscription for a minimum application. Real odds are a little better, because some applicants bid for more than one lot.",
+  "lotsExact": "{count} lots",
+  "@lotsExact": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lotsRange": "{from}–{to} lots",
+  "@lotsRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "lotsFrom": "{count}+ lots",
+  "@lotsFrom": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

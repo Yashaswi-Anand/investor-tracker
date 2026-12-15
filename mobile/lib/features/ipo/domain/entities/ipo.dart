@@ -70,6 +70,10 @@ final class IpoDetails {
     this.issueSplit,
     this.financials,
     this.issueType,
+    this.categoryBook,
+    this.documents = const [],
+    this.registrarContact,
+    this.registrarAddress,
   });
 
   final String? about;
@@ -82,7 +86,79 @@ final class IpoDetails {
   final Financials? financials;
   final String? issueType;
 
+  /// Bids per category from NSE, sNII and bNII included.
+  final CategoryBook? categoryBook;
+
+  /// The offer documents NSE published for this issue.
+  final List<IpoDocument> documents;
+
+  /// The registrar's contact line and address, as NSE prints them.
+  final String? registrarContact;
+  final String? registrarAddress;
+
   static const IpoDetails empty = IpoDetails();
+}
+
+/// One investor category's bids, from NSE (scraper/sources/nse.py
+/// parse_book). Any figure may be missing: NSE publishes applications only
+/// for its own book, and reservations only in a table that can lag.
+final class CategoryRow {
+  const CategoryRow({
+    required this.key,
+    this.offered,
+    this.bid,
+    this.applications,
+    this.times,
+  });
+
+  /// qib, nii, nii_big, nii_small, retail, employee, shareholder.
+  final String key;
+  final int? offered;
+  final int? bid;
+  final int? applications;
+  final double? times;
+
+  /// sNII and bNII sit inside NII.
+  bool get nested => key.startsWith('nii_');
+}
+
+final class CategoryBook {
+  const CategoryBook({required this.rows, this.at, this.allExchanges = false});
+
+  final List<CategoryRow> rows;
+
+  /// When NSE last wrote it, as NSE prints it ("15-Dec-2026 13:20:31 IST").
+  final String? at;
+
+  /// True for the combined NSE+BSE book, false for NSE's own.
+  final bool allExchanges;
+
+  CategoryRow? row(String key) {
+    for (final r in rows) {
+      if (r.key == key) return r;
+    }
+    return null;
+  }
+}
+
+/// Offer documents, in reading order. The website's /api/doc route opens
+/// each as a PDF (NSE serves them zipped, which most phones cannot open).
+enum IpoDocumentKind {
+  rhp('rhp_url'),
+  ratios('ratios_url'),
+  anchor('anchor_url'),
+  forms('forms_url');
+
+  const IpoDocumentKind(this.field);
+
+  /// The details key holding NSE's archive URL.
+  final String field;
+}
+
+final class IpoDocument {
+  const IpoDocument(this.kind);
+
+  final IpoDocumentKind kind;
 }
 
 /// One IPO, as the database stores it, plus the figures derived from it.

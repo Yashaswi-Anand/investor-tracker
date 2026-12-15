@@ -93,8 +93,10 @@ DateTime? _instant(String? value) =>
     value == null ? null : DateTime.tryParse(value)?.toUtc();
 
 /// Backslashes the scraper copied from the source's escaping: rows saved
-/// before it learnt to drop them end every bullet with a backslash pair.
-final _strayBackslashes = RegExp(r'\\+');
+/// before it learnt to drop them end every bullet with a backslash pair, and
+/// some carry a written-out newline ("\\n Strong R&D. \\n"), whose letter
+/// would otherwise be left behind as a stray "n" at each end.
+final _strayBackslashes = RegExp(r'\\+[nrt]?');
 final _spaces = RegExp(r'\s{2,}');
 
 String? _prose(Object? value) {
@@ -127,6 +129,43 @@ IpoDetails _details(Map<String, dynamic> scraped, Map<String, dynamic> manual) {
     issueSplit: _split(scraped['issue_split']),
     financials: _financials(scraped['financials']),
     issueType: _text(scraped['issue_type']),
+    categoryBook: _book(scraped['category_bids']),
+    documents: [
+      for (final kind in IpoDocumentKind.values)
+        if (scraped[kind.field] case final String url
+            when url.startsWith('http'))
+          IpoDocument(kind),
+    ],
+    registrarContact: _text(scraped['registrar_contact']),
+    registrarAddress: _text(scraped['registrar_address']),
+  );
+}
+
+CategoryBook? _book(Object? raw) {
+  if (raw is! Map<String, dynamic>) return null;
+  final rows = raw['rows'];
+  if (rows is! List<Object?>) return null;
+  int? count(Object? value) {
+    final n = readDouble(value);
+    return n == null || n <= 0 ? null : n.round();
+  }
+
+  final parsed = [
+    for (final row in rows)
+      if (row is Map<String, dynamic> && row['key'] is String)
+        CategoryRow(
+          key: row['key'] as String,
+          offered: count(row['offered']),
+          bid: count(row['bid']),
+          applications: count(row['applications']),
+          times: readDouble(row['times']),
+        ),
+  ];
+  if (parsed.isEmpty) return null;
+  return CategoryBook(
+    rows: parsed,
+    at: _text(raw['at']),
+    allExchanges: raw['scope'] == 'all',
   );
 }
 

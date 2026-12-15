@@ -88,11 +88,20 @@ void main() {
         'manual': null,
         'details': {
           'about': r'\\ Makes CNC machines.',
-          'strengths': [r'Wide range of machines.\\', r'\\'],
+          'strengths': [
+            r'Wide range of machines.\\',
+            r'\\',
+            r'\n Strong in-house R&D. \n',
+            r'\nnew plant in Pune',
+          ],
         },
       }).toEntity();
       expect(ipo.details.about, 'Makes CNC machines.');
-      expect(ipo.details.strengths, ['Wide range of machines.']);
+      expect(ipo.details.strengths, [
+        'Wide range of machines.',
+        'Strong in-house R&D.',
+        'new plant in Pune',
+      ]);
     });
 
     test('financials are padded to the periods and junk is dropped', () {

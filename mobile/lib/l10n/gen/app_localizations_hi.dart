@@ -843,4 +843,165 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newsArticleMissing => 'यह लेख अभी उपलब्ध नहीं है।';
+
+  @override
+  String get sectionApplicationSizes => 'आवेदन का आकार';
+
+  @override
+  String get sectionAllotmentChance => 'अलॉटमेंट की संभावना';
+
+  @override
+  String get sectionDocuments => 'ऑफ़र दस्तावेज़';
+
+  @override
+  String get sectionRegistrarContact => 'रजिस्ट्रार संपर्क';
+
+  @override
+  String get rungRetailMin => 'रिटेल (न्यूनतम)';
+
+  @override
+  String get rungRetailMax => 'रिटेल (अधिकतम)';
+
+  @override
+  String get rungIndividualMin => 'व्यक्तिगत (न्यूनतम)';
+
+  @override
+  String get rungShniMin => 'sHNI (न्यूनतम)';
+
+  @override
+  String get rungShniMax => 'sHNI (अधिकतम)';
+
+  @override
+  String get rungBhniMin => 'bHNI (न्यूनतम)';
+
+  @override
+  String get ladderLots => 'लॉट';
+
+  @override
+  String get ladderShares => 'शेयर';
+
+  @override
+  String get ladderAmount => 'राशि';
+
+  @override
+  String get ladderFoot =>
+      'प्राइस बैंड के ऊपरी भाव पर। रिटेल ₹2 लाख तक, sHNI ₹2–10 लाख, bHNI ₹10 लाख से ऊपर।';
+
+  @override
+  String get ladderFootSme =>
+      'प्राइस बैंड के ऊपरी भाव पर। SME में व्यक्तिगत निवेशक केवल न्यूनतम के लिए आवेदन करते हैं; उससे बड़ा आवेदन HNI है (sHNI ₹10 लाख तक)।';
+
+  @override
+  String get catShni => 'sNII · ₹2L–₹10L';
+
+  @override
+  String get catBhni => 'bNII · ₹10L से ऊपर';
+
+  @override
+  String get catEmployeeShort => 'कर्मचारी';
+
+  @override
+  String get catShareholder => 'शेयरधारक';
+
+  @override
+  String get bookBid => 'बोली';
+
+  @override
+  String get bookApplications => 'आवेदन';
+
+  @override
+  String get bookDemand => 'मांग';
+
+  @override
+  String get bookTitle => 'कैटेगरी के हिसाब से बोली';
+
+  @override
+  String bookFootNse(String at) {
+    return 'NSE पर बोलियाँ, $at तक। sNII और bNII, NII का हिस्सा हैं। मांग प्राइस बैंड के ऊपरी भाव पर।';
+  }
+
+  @override
+  String bookFootAll(String at) {
+    return 'NSE और BSE पर कुल बोलियाँ, $at तक। sNII और bNII, NII का हिस्सा हैं। मांग प्राइस बैंड के ऊपरी भाव पर।';
+  }
+
+  @override
+  String chanceOneIn(String count) {
+    return 'कम से कम $count में 1';
+  }
+
+  @override
+  String get chanceAll => 'हर वैध आवेदन को शेयर मिलने चाहिए';
+
+  @override
+  String get chanceHigh => 'अधिक';
+
+  @override
+  String get chanceGood => 'अच्छी';
+
+  @override
+  String get chanceLow => 'कम';
+
+  @override
+  String get chanceVeryLow => 'बहुत कम';
+
+  @override
+  String get chanceRetail => 'रिटेल';
+
+  @override
+  String get chanceShni => 'sHNI';
+
+  @override
+  String get docRhp => 'रेड हेरिंग प्रॉस्पेक्टस';
+
+  @override
+  String get docRatios => 'इश्यू प्राइस का आधार';
+
+  @override
+  String get docAnchor => 'एंकर अलॉटमेंट';
+
+  @override
+  String get docForms => 'आवेदन फ़ॉर्म';
+
+  @override
+  String get labelContact => 'संपर्क';
+
+  @override
+  String get labelAddress => 'पता';
+
+  @override
+  String get zoneIndividual => 'व्यक्तिगत';
+
+  @override
+  String get zoneBhni => 'bHNI';
+
+  @override
+  String get demandShareTitle => 'पैसा कहाँ लगा';
+
+  @override
+  String get demandTotal => 'कुल मांग';
+
+  @override
+  String applicationsCount(String count) {
+    return '$count आवेदन';
+  }
+
+  @override
+  String get chanceNoteAll =>
+      'हर कैटेगरी के सब्सक्रिप्शन से, न्यूनतम आवेदन के लिए। असली संभावना थोड़ी बेहतर है, क्योंकि कुछ लोग एक से ज़्यादा लॉट के लिए बोली लगाते हैं।';
+
+  @override
+  String lotsExact(String count) {
+    return '$count लॉट';
+  }
+
+  @override
+  String lotsRange(String from, String to) {
+    return '$from–$to लॉट';
+  }
+
+  @override
+  String lotsFrom(String count) {
+    return '$count+ लॉट';
+  }
 }

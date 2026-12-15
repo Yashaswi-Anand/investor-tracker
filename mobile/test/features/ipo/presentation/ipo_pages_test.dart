@@ -304,10 +304,15 @@ void main() {
     expect(find.textContaining('2 days left'), findsWidgets);
     expect(find.text('Timetable'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Application sizes'), 300);
+    expect(find.text('₹1,95,000'), findsOneWidget); // most retail can bid
+
     await tester.scrollUntilVisible(find.text('GMP history'), 300);
     expect(find.bySemanticsLabel(RegExp('GMP chart, 3 days')), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Subscription'), 300);
     expect(find.text('2.10x'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Chance of allotment'), 300);
+    expect(find.text('1 : 2'), findsOneWidget); // retail 1.5x on the gauge
   });
 
   testWidgets('a link to an IPO opens it directly, past onboarding', (

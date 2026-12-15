@@ -33,9 +33,11 @@ import Financials from "../../components/Financials";
 import LiveChart from "../../components/LiveChart";
 import { dailyBars } from "../../../lib/bars";
 import {
+  allotmentChance,
   categoryRows,
   categoryScope,
   categoryStamp,
+  demandCrore,
   lotLadder,
   RETAIL_CAP,
   SHNI_CAP,
@@ -119,7 +121,12 @@ export async function generateMetadata({ params }) {
  */
 function scrubProse(text) {
   if (typeof text !== "string") return text;
-  const clean = text.replace(/\\+/g, " ").replace(/\s{2,}/g, " ").trim();
+  // A written-out newline ("\\n Strong R&D. \\n") goes with its letter, or
+  // every bullet is left starting and ending with a stray "n".
+  const clean = text
+    .replace(/\\+[nrt]?/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
   return clean || null;
 }
 
@@ -402,8 +409,67 @@ function LotLadder({ ipo }) {
         </table>
       </div>
       <p className="subtitle table-foot">
-        Priced at the top of the band. Retail up to {inr(RETAIL_CAP)}, S-HNI
-        up to {inr(SHNI_CAP)}.
+        {String(ipo.board || "").toLowerCase() === "sme" ? (
+          <>
+            Priced at the top of the band. On an SME issue an individual
+            applies for the minimum only; any larger bid is HNI, S-HNI up to{" "}
+            {inr(SHNI_CAP)}.
+          </>
+        ) : (
+          <>
+            Priced at the top of the band. Retail up to {inr(RETAIL_CAP)}, S-HNI
+            up to {inr(SHNI_CAP)}.
+          </>
+        )}
+      </p>
+    </>
+  );
+}
+
+/** "₹1,234 Cr", "₹12.4 Cr", "₹0.85 Cr", or a dash. */
+function croreText(value) {
+  if (value == null) return "—";
+  if (value >= 100) return `₹${Math.round(value).toLocaleString("en-IN")} Cr`;
+  return `₹${value < 1 ? value.toFixed(2) : value.toFixed(1)} Cr`;
+}
+
+const CHANCE_WORD = { high: "High", good: "Good", low: "Low", "very-low": "Very low" };
+
+/**
+ * The odds of a minimum application being allotted, for the two categories
+ * allotted by lottery. It is the question every applicant has once the
+ * subscription number is up, and the arithmetic is one division — but the
+ * honest answer is a floor ("at least 1 in 58"), because subscription counts
+ * shares and some applicants bid for more than the minimum.
+ */
+function AllotmentChance({ ipo }) {
+  const rows = [
+    ["Retail", allotmentChance(ipo, "retail")],
+    ["S-HNI", allotmentChance(ipo, "nii_small")],
+  ].filter(([, chance]) => chance);
+  if (!rows.length) return null;
+  return (
+    <>
+      <p className="subtitle sub-hist-caption">Chance of allotment</p>
+      <ul className="chance-list">
+        {rows.map(([label, chance]) => (
+          <li key={label} className="chance-row">
+            <span className="chance-label">{label}</span>
+            <span className="chance-odds">
+              {chance.oneIn == null
+                ? "Every valid application should get shares"
+                : `At least 1 in ${chance.oneIn.toLocaleString("en-IN")}`}
+            </span>
+            <span className={`chance-pill chance-${chance.level}`}>
+              {CHANCE_WORD[chance.level]}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="subtitle table-foot">
+        Worked out from each category&apos;s subscription for a minimum
+        application. Real odds are a little better, because some applicants
+        bid for more than one lot.
       </p>
     </>
   );
@@ -419,9 +485,11 @@ function LotLadder({ ipo }) {
  * carries the split of NII into bids above and below ten lakh, which is the
  * line that decides which HNI pool an application lands in.
  */
-function CategoryBook({ details }) {
+function CategoryBook({ ipo }) {
+  const details = ipo.details;
   const rows = categoryRows(details);
   if (!rows.length) return null;
+  const anyDemand = rows.some((r) => demandCrore(ipo, r) != null);
 
   const stamp = categoryStamp(details);
   const scope = categoryScope(details);
@@ -439,6 +507,7 @@ function CategoryBook({ details }) {
               {anyOffered && <th scope="col" className="num">Offered</th>}
               <th scope="col" className="num">Bid for</th>
               {anyApplications && <th scope="col" className="num">Applications</th>}
+              {anyDemand && <th scope="col" className="num">Demand</th>}
               <th scope="col" className="num">Times</th>
             </tr>
           </thead>
@@ -460,6 +529,7 @@ function CategoryBook({ details }) {
                     {row.applications ? row.applications.toLocaleString("en-IN") : "—"}
                   </td>
                 )}
+                {anyDemand && <td className="num">{croreText(demandCrore(ipo, row))}</td>}
                 <td className="num">{row.times != null ? `${row.times}x` : "—"}</td>
               </tr>
             ))}
@@ -495,7 +565,7 @@ function CategoryBook({ details }) {
           </>
         ) : null}
         . The two NII rows are parts of the NII total above them, not
-        additions to it.
+        additions to it.{anyDemand && " Demand is the shares bid for at the top of the band."}
       </p>
     </>
   );
@@ -1051,7 +1121,8 @@ export default async function IpoDetailPage({ params }) {
                 )}
             </>
           )}
-          <CategoryBook details={ipo.details} />
+          <AllotmentChance ipo={ipo} />
+          <CategoryBook ipo={ipo} />
           <SubscriptionHistory history={subscriptionHistory} />
         </section>
 

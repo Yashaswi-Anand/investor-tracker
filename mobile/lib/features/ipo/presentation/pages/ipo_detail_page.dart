@@ -22,6 +22,7 @@ import '../../../news/presentation/widgets/news_sections.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/gmp_series.dart';
 import '../providers/ipo_providers.dart';
+import '../widgets/ipo_application_sections.dart';
 import '../widgets/ipo_charts.dart';
 import '../widgets/ipo_detail_hero.dart';
 import '../widgets/ipo_ui.dart';
@@ -142,6 +143,7 @@ class IpoDetailPage extends ConsumerWidget {
                   EntranceFade(index: 3, child: _Timetable(ipo: ipo)),
                   const SizedBox(height: 12),
                   EntranceFade(index: 4, child: _IssueDetails(ipo: ipo)),
+                  ApplicationSizesCard(ipo: ipo),
                   const SizedBox(height: 12),
                   // Not built while hidden, so its history is not fetched.
                   if (!hideGmp) ...[
@@ -149,6 +151,7 @@ class IpoDetailPage extends ConsumerWidget {
                     const SizedBox(height: 12),
                   ],
                   EntranceFade(index: 6, child: _Subscription(ipo: ipo)),
+                  AllotmentChanceCard(ipo: ipo),
                   if (ipo.details.financials case final financials?) ...[
                     const SizedBox(height: 12),
                     SectionCard(
@@ -181,6 +184,7 @@ class IpoDetailPage extends ConsumerWidget {
                       child: _Bullets(items: ipo.leadManagers),
                     ),
                   ],
+                  OfferDocumentsCard(ipo: ipo),
                   IpoNewsSection(ipo: ipo),
                 ],
               ),
@@ -708,9 +712,16 @@ class _Subscription extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return SectionCard(
       title: l10n.sectionSubscription,
-      child: ipo.hasSubscription
-          ? SubscriptionBars(ipo: ipo)
-          : Text(l10n.subscriptionEmpty),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (ipo.hasSubscription)
+            SubscriptionBars(ipo: ipo)
+          else if (ipo.details.categoryBook == null)
+            Text(l10n.subscriptionEmpty),
+          CategoryBookTable(ipo: ipo),
+        ],
+      ),
     );
   }
 }
