@@ -140,7 +140,30 @@ IpoDetails _details(Map<String, dynamic> scraped, Map<String, dynamic> manual) {
     registrarAddress: _text(scraped['registrar_address']),
     kpis: _kpis(scraped['kpis']),
     peers: _peers(scraped['peers']),
+    prices: _prices(scraped['prices']),
   );
+}
+
+/// Stored daily bars ({d, o, h, l, c}); a bar missing its date or close
+/// is dropped, and a missing open/high/low falls back to the close.
+List<PriceBar> _prices(Object? raw) {
+  if (raw is! List<Object?>) return const [];
+  final bars = <PriceBar>[
+    for (final item in raw)
+      if (item is Map<String, dynamic>)
+        if ((CalendarDate.tryParse(item['d']), readDouble(item['c'])) case (
+          final CalendarDate date,
+          final double close,
+        ) when close > 0)
+          PriceBar(
+            date: date,
+            open: readDouble(item['o']) ?? close,
+            high: readDouble(item['h']) ?? close,
+            low: readDouble(item['l']) ?? close,
+            close: close,
+          ),
+  ]..sort((a, b) => a.date.compareTo(b.date));
+  return bars;
 }
 
 KpiValue? _kpiValue(Object? raw) {

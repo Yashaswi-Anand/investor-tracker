@@ -138,4 +138,43 @@ void main() {
     expect(find.byType(SplashView), findsNothing);
     semantics.dispose();
   });
+
+  testWidgets('choosing a language switches the app and is remembered', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 5000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpInvestorApp(tester, config: const AppConfig());
+    await _openSettings(tester);
+    expect(find.text("Phone's language"), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('settings-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('language-gu')));
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.locale, const Locale('gu'));
+    expect(find.text('ભાષા'), findsWidgets);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(StorageKeys.language), 'gu');
+
+    await tester.tap(find.byKey(const ValueKey('settings-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('language-system')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale, isNull);
+    expect(prefs.getString(StorageKeys.language), isNull);
+  });
+
+  testWidgets('a saved language applies from launch', (tester) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      prefs: {StorageKeys.language: 'ta'},
+    );
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.locale, const Locale('ta'));
+  });
 }

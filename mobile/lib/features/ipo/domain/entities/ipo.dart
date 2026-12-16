@@ -76,6 +76,7 @@ final class IpoDetails {
     this.registrarAddress,
     this.kpis,
     this.peers = const [],
+    this.prices = const [],
   });
 
   final String? about;
@@ -104,7 +105,27 @@ final class IpoDetails {
   /// Listed peers from the RHP, the issuer itself among them as subject.
   final List<Peer> peers;
 
+  /// Daily bars since listing, oldest first, from NSE's bhavcopy.
+  final List<PriceBar> prices;
+
   static const IpoDetails empty = IpoDetails();
+}
+
+/// One trading day of a listed issue.
+final class PriceBar {
+  const PriceBar({
+    required this.date,
+    required this.open,
+    required this.high,
+    required this.low,
+    required this.close,
+  });
+
+  final CalendarDate date;
+  final double open;
+  final double high;
+  final double low;
+  final double close;
 }
 
 /// A KPI figure: a number, or [negative] where the source says only that

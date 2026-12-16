@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/providers/core_providers.dart';
 import '../../../core/result/result.dart';
+import '../../settings/presentation/settings_providers.dart';
 import '../data/alert_history_data_source.dart';
 import '../data/notification_repository_impl.dart';
 import '../domain/notification_settings.dart';
@@ -13,7 +14,10 @@ final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) => NotificationRepositoryImpl(
     prefs: ref.watch(sharedPreferencesProvider),
     available: ref.watch(firebaseReadyProvider),
+    // Alerts are written in English and Hindi only; the repository maps
+    // every other language to English.
     locale: () =>
+        ref.read(languageChoiceProvider) ??
         WidgetsBinding.instance.platformDispatcher.locale.languageCode,
   ),
 );

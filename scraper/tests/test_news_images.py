@@ -187,10 +187,29 @@ def test_words_stay_inside_the_band_the_website_shows():
             raw.getvalue(), "Acme Polymers", "IPO opens 17 Dec", "Rs 3,700 Cr issue",
             "Entire issue is an offer for sale", layout,
         ))).convert("RGB")
-        # Only the shade changes outside the band: no white or gold text.
-        for band in ((0, 0, 1200, ni.BAND), (0, 632 - ni.BAND, 1200, 632)):
-            top = drawn.crop(band)
-            assert max(max(px) for px in top.getdata()) < 120, layout
+        # Only the shade changes outside the band: no white or gold text,
+        # bar the site's mark in its own corner (the app shows it there;
+        # the website's crop leaves it out).
+        corner = {
+            "bottom-left": "bottom-right", "top-left": "bottom-right",
+            "left-panel": "bottom-right", "right-panel": "bottom-left",
+            "bottom-center": "top-right",
+        }[layout]
+        mark_x = (0, 320) if corner.endswith("left") else (880, 1200)
+        for top_edge, band in ((True, (0, 0, 1200, ni.BAND)),
+                               (False, (0, 632 - ni.BAND, 1200, 632))):
+            strip = drawn.crop(band)
+            for (x, _y), px in zip(
+                ((x, y) for y in range(strip.height) for x in range(strip.width)),
+                strip.getdata(),
+            ):
+                if corner.startswith("top") == top_edge and mark_x[0] <= x < mark_x[1]:
+                    continue
+                assert max(px) < 120, (layout, x)
+        # The mark itself is drawn, low in its corner.
+        y0 = 632 - 24 - 44 if corner.startswith("bottom") else 24
+        mark = drawn.crop((mark_x[0], y0, mark_x[1], y0 + 44))
+        assert max(max(px) for px in mark.getdata()) > 200, layout
 
 
 def test_redo_replaces_and_deletes_the_old_photo(monkeypatch):

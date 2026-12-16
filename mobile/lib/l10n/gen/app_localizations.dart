@@ -5,8 +5,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_bn.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_gu.dart';
 import 'app_localizations_hi.dart';
+import 'app_localizations_kn.dart';
+import 'app_localizations_ml.dart';
+import 'app_localizations_mr.dart';
+import 'app_localizations_pa.dart';
+import 'app_localizations_ta.dart';
+import 'app_localizations_te.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +102,16 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('bn'),
     Locale('en'),
+    Locale('gu'),
     Locale('hi'),
+    Locale('kn'),
+    Locale('ml'),
+    Locale('mr'),
+    Locale('pa'),
+    Locale('ta'),
+    Locale('te'),
   ];
 
   /// App name, shown where the server has not set one.
@@ -2119,6 +2135,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report a wrong figure or a problem'**
   String get settingsSupportSubtitle;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch live'**
+  String get liveTitle;
+
+  /// No description provided for @livePhaseOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get livePhaseOpen;
+
+  /// No description provided for @livePhasePreOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-open'**
+  String get livePhasePreOpen;
+
+  /// No description provided for @livePhaseBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens 9:15 AM'**
+  String get livePhaseBefore;
+
+  /// No description provided for @livePhaseClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Market closed'**
+  String get livePhaseClosed;
+
+  /// No description provided for @livePhaseWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed for the weekend'**
+  String get livePhaseWeekend;
+
+  /// No description provided for @liveUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {time}'**
+  String liveUpdated(String time);
+
+  /// No description provided for @liveStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last price we have, from {time}'**
+  String liveStale(String time);
+
+  /// No description provided for @liveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get liveOpen;
+
+  /// No description provided for @liveHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Day high'**
+  String get liveHigh;
+
+  /// No description provided for @liveLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Day low'**
+  String get liveLow;
+
+  /// No description provided for @livePrevClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev. close'**
+  String get livePrevClose;
+
+  /// No description provided for @liveVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get liveVolume;
+
+  /// No description provided for @liveListingHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High since listing'**
+  String get liveListingHigh;
+
+  /// No description provided for @liveListingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low since listing'**
+  String get liveListingLow;
+
+  /// No description provided for @liveVsIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} vs issue price {price}'**
+  String liveVsIssue(String change, String price);
+
+  /// No description provided for @liveRange5m.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min'**
+  String get liveRange5m;
+
+  /// No description provided for @liveRange15m.
+  ///
+  /// In en, this message translates to:
+  /// **'15 min'**
+  String get liveRange15m;
+
+  /// No description provided for @liveRangeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get liveRangeDaily;
+
+  /// No description provided for @liveNoChart.
+  ///
+  /// In en, this message translates to:
+  /// **'The chart fills in once the stock has traded.'**
+  String get liveNoChart;
+
+  /// No description provided for @liveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The live price isn\'t available right now.'**
+  String get liveUnavailable;
+
+  /// No description provided for @liveFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Last traded price on NSE. Refreshes every 30 seconds while the market is open.'**
+  String get liveFoot;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s language'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @updateYourVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version'**
+  String get updateYourVersion;
+
+  /// No description provided for @updateNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get updateNewVersion;
+
+  /// No description provided for @updatePointQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes less than a minute'**
+  String get updatePointQuick;
+
+  /// No description provided for @updatePointSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alerts and settings stay as they are'**
+  String get updatePointSafe;
+
+  /// No description provided for @updatePointFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free on Google Play'**
+  String get updatePointFree;
+
+  /// No description provided for @playUpdateReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart to finish installing.'**
+  String get playUpdateReadyMessage;
 }
 
 class _AppLocalizationsDelegate
@@ -2131,8 +2327,18 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'hi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'bn',
+    'en',
+    'gu',
+    'hi',
+    'kn',
+    'ml',
+    'mr',
+    'pa',
+    'ta',
+    'te',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2141,10 +2347,26 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'bn':
+      return AppLocalizationsBn();
     case 'en':
       return AppLocalizationsEn();
+    case 'gu':
+      return AppLocalizationsGu();
     case 'hi':
       return AppLocalizationsHi();
+    case 'kn':
+      return AppLocalizationsKn();
+    case 'ml':
+      return AppLocalizationsMl();
+    case 'mr':
+      return AppLocalizationsMr();
+    case 'pa':
+      return AppLocalizationsPa();
+    case 'ta':
+      return AppLocalizationsTa();
+    case 'te':
+      return AppLocalizationsTe();
   }
 
   throw FlutterError(

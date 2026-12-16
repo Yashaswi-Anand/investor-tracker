@@ -584,5 +584,59 @@
   "settingsFaq": "FAQs",
   "settingsFaqSubtitle": "GMP, subscription, allotment and more, explained",
   "settingsSupport": "Help & support",
-  "settingsSupportSubtitle": "Report a wrong figure or a problem"
+  "settingsSupportSubtitle": "Report a wrong figure or a problem",
+  "liveTitle": "Watch live",
+  "livePhaseOpen": "Live",
+  "livePhasePreOpen": "Pre-open",
+  "livePhaseBefore": "Opens 9:15 AM",
+  "livePhaseClosed": "Market closed",
+  "livePhaseWeekend": "Closed for the weekend",
+  "liveUpdated": "As of {time}",
+  "@liveUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveStale": "Last price we have, from {time}",
+  "@liveStale": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOpen": "Open",
+  "liveHigh": "Day high",
+  "liveLow": "Day low",
+  "livePrevClose": "Prev. close",
+  "liveVolume": "Volume",
+  "liveListingHigh": "High since listing",
+  "liveListingLow": "Low since listing",
+  "liveVsIssue": "{change} vs issue price {price}",
+  "@liveVsIssue": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "liveRange5m": "5 min",
+  "liveRange15m": "15 min",
+  "liveRangeDaily": "Daily",
+  "liveNoChart": "The chart fills in once the stock has traded.",
+  "liveUnavailable": "The live price isn't available right now.",
+  "liveFoot": "Last traded price on NSE. Refreshes every 30 seconds while the market is open.",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "Phone's language",
+  "updateYourVersion": "Your version",
+  "updateNewVersion": "New version",
+  "updatePointQuick": "Takes less than a minute",
+  "updatePointSafe": "Your alerts and settings stay as they are",
+  "updatePointFree": "Free on Google Play",
+  "playUpdateReadyMessage": "Restart to finish installing."
 }

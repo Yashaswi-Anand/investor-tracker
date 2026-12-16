@@ -33,6 +33,47 @@ final class ThemeModeChoice extends Notifier<ThemeMode?> {
   }
 }
 
+/// The languages the app is translated into, each named in itself so a
+/// reader can find their own whatever language the app is showing now.
+const appLanguages = <(String, String)>[
+  ('en', 'English'),
+  ('hi', 'हिन्दी'),
+  ('bn', 'বাংলা'),
+  ('gu', 'ગુજરાતી'),
+  ('kn', 'ಕನ್ನಡ'),
+  ('ml', 'മലയാളം'),
+  ('mr', 'मराठी'),
+  ('pa', 'ਪੰਜਾਬੀ'),
+  ('ta', 'தமிழ்'),
+  ('te', 'తెలుగు'),
+];
+
+/// The reader's language, saved on this phone. `null` follows the phone.
+final languageChoiceProvider = NotifierProvider<LanguageChoice, String?>(
+  LanguageChoice.new,
+);
+
+final class LanguageChoice extends Notifier<String?> {
+  @override
+  String? build() {
+    final saved = ref
+        .watch(sharedPreferencesProvider)
+        .getString(StorageKeys.language);
+    return appLanguages.any((l) => l.$1 == saved) ? saved : null;
+  }
+
+  /// A language code from [appLanguages], or null to follow the phone.
+  void set(String? code) {
+    state = code;
+    final prefs = ref.read(sharedPreferencesProvider);
+    unawaited(
+      code == null
+          ? prefs.remove(StorageKeys.language)
+          : prefs.setString(StorageKeys.language, code),
+    );
+  }
+}
+
 /// How long the splash stays at least, on a cold start. Tests set zero.
 final splashMinDurationProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 1700),

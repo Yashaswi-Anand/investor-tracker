@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../config/env.dart';
 import '../../../core/providers/core_providers.dart';
@@ -47,6 +46,11 @@ class SettingsPage extends StatelessWidget {
                     Icons.palette_outlined,
                     l10n.settingsAppearance,
                     const _ThemeCard(),
+                  ),
+                  (
+                    Icons.translate_rounded,
+                    l10n.settingsLanguage,
+                    const _LanguageCard(),
                   ),
                   (
                     Icons.notifications_active_outlined,
@@ -333,6 +337,80 @@ class _MiniScreen extends StatelessWidget {
 /// Rate and share the app, the FAQs and the way to reach us. The FAQ and
 /// contact pages are the website's, opened in the in-app browser like the
 /// privacy policy, so there is one copy of each to keep right.
+/// The app's language: the phone's, or one picked from [appLanguages].
+class _LanguageCard extends ConsumerWidget {
+  const _LanguageCard();
+
+  static String _name(String? code, AppLocalizations l10n) => code == null
+      ? l10n.settingsLanguageSystem
+      : appLanguages.firstWhere((l) => l.$1 == code).$2;
+
+  Future<void> _pick(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.read(languageChoiceProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final picked = await showModalBottomSheet<(String?,)>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheet).height * 0.8,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: 12),
+            children: [
+              for (final code in <String?>[
+                null,
+                for (final l in appLanguages) l.$1,
+              ])
+                ListTile(
+                  key: ValueKey('language-${code ?? 'system'}'),
+                  title: Text(
+                    _name(code, l10n),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  trailing: code == current
+                      ? Icon(Icons.check_circle_rounded, color: scheme.primary)
+                      : null,
+                  selected: code == current,
+                  onTap: () => Navigator.of(sheet).pop((code,)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) {
+      ref.read(languageChoiceProvider.notifier).set(picked.$1);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final current = ref.watch(languageChoiceProvider);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: const ValueKey('settings-language'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Icon(Icons.translate_rounded, color: scheme.primary),
+        title: Text(
+          l10n.settingsLanguage,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(_name(current, l10n)),
+        trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+        onTap: () => unawaited(_pick(context, ref)),
+      ),
+    );
+  }
+}
+
 class _HelpCard extends ConsumerWidget {
   const _HelpCard();
 
@@ -343,25 +421,6 @@ class _HelpCard extends ConsumerWidget {
     return Uri.https('play.google.com', '/store/apps/details', {
       'id': released,
     });
-  }
-
-  static Future<void> _rate(Uri listing) async {
-    // The Play Store app first; the web listing if it is not installed.
-    final market = Uri.parse(
-      'market://details?id=${listing.queryParameters['id']}',
-    );
-    try {
-      if (await launchUrl(market, mode: LaunchMode.externalApplication)) {
-        return;
-      }
-    } on Object catch (error) {
-      debugPrint('Play Store app unavailable: $error');
-    }
-    try {
-      await launchUrl(listing, mode: LaunchMode.externalApplication);
-    } on Object catch (error) {
-      debugPrint('Could not open the listing: $error');
-    }
   }
 
   @override
@@ -392,15 +451,6 @@ class _HelpCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          tile(
-            'settings-rate',
-            Icons.star_rate_rounded,
-            l10n.settingsRateApp,
-            l10n.settingsRateAppSubtitle,
-            () => unawaited(_rate(listing)),
-            trailing: Icons.open_in_new_rounded,
-          ),
-          divider,
           tile(
             'settings-share',
             Icons.ios_share_rounded,

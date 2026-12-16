@@ -1143,4 +1143,102 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSupportSubtitle => 'गलत आंकड़ा या कोई दिक्कत बताएं';
+
+  @override
+  String get liveTitle => 'लाइव देखें';
+
+  @override
+  String get livePhaseOpen => 'लाइव';
+
+  @override
+  String get livePhasePreOpen => 'प्री-ओपन';
+
+  @override
+  String get livePhaseBefore => 'सुबह 9:15 बजे खुलेगा';
+
+  @override
+  String get livePhaseClosed => 'बाज़ार बंद';
+
+  @override
+  String get livePhaseWeekend => 'वीकेंड पर बंद';
+
+  @override
+  String liveUpdated(String time) {
+    return '$time तक';
+  }
+
+  @override
+  String liveStale(String time) {
+    return 'हमारे पास आखिरी कीमत, $time की';
+  }
+
+  @override
+  String get liveOpen => 'ओपन';
+
+  @override
+  String get liveHigh => 'दिन का हाई';
+
+  @override
+  String get liveLow => 'दिन का लो';
+
+  @override
+  String get livePrevClose => 'पिछला क्लोज़';
+
+  @override
+  String get liveVolume => 'वॉल्यूम';
+
+  @override
+  String get liveListingHigh => 'लिस्टिंग के बाद का हाई';
+
+  @override
+  String get liveListingLow => 'लिस्टिंग के बाद का लो';
+
+  @override
+  String liveVsIssue(String change, String price) {
+    return 'इश्यू प्राइस $price से $change';
+  }
+
+  @override
+  String get liveRange5m => '5 मिनट';
+
+  @override
+  String get liveRange15m => '15 मिनट';
+
+  @override
+  String get liveRangeDaily => 'रोज़ाना';
+
+  @override
+  String get liveNoChart => 'शेयर में ट्रेडिंग होते ही चार्ट दिखेगा।';
+
+  @override
+  String get liveUnavailable => 'लाइव कीमत अभी उपलब्ध नहीं है।';
+
+  @override
+  String get liveFoot =>
+      'NSE पर आखिरी ट्रेड हुई कीमत। बाज़ार खुला रहने पर हर 30 सेकंड में अपडेट होती है।';
+
+  @override
+  String get settingsLanguage => 'भाषा';
+
+  @override
+  String get settingsLanguageSystem => 'फ़ोन की भाषा';
+
+  @override
+  String get updateYourVersion => 'आपका वर्शन';
+
+  @override
+  String get updateNewVersion => 'नया वर्शन';
+
+  @override
+  String get updatePointQuick => 'एक मिनट से कम लगता है';
+
+  @override
+  String get updatePointSafe => 'आपके अलर्ट और सेटिंग्स वैसे ही रहेंगे';
+
+  @override
+  String get updatePointFree => 'Google Play पर मुफ़्त';
+
+  @override
+  String get playUpdateReadyMessage =>
+      'इंस्टॉल पूरा करने के लिए रीस्टार्ट करें।';
 }

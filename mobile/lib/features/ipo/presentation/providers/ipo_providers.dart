@@ -1,13 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../config/env.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../data/datasources/ipo_local_data_source.dart';
 import '../../data/datasources/ipo_remote_data_source.dart';
+import '../../data/live_quote.dart';
 import '../../data/repositories/ipo_repository_impl.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/repositories/ipo_repository.dart';
@@ -216,3 +220,41 @@ final subscriptionHistoryProvider = FutureProvider.autoDispose
         Err(:final failure) => throw failure,
       };
     });
+
+/// Whether listed issues fetch a live price. Off in widget tests.
+final liveQuotesEnabledProvider = Provider<bool>((ref) => true);
+
+final liveQuoteSourceProvider = Provider<LiveQuoteSource>((ref) {
+  // Our own website, with no database key on the request.
+  final dio = buildDio(baseUrl: Env.websiteUrl);
+  ref.onDispose(dio.close);
+  return LiveQuoteSource(dio);
+});
+
+/// A listed issue's live price, asked for again every 30 seconds while
+/// the market trades and the app is in front; null when there is none.
+/// Leaving the page disposes it, and the polling with it.
+final liveQuoteProvider = FutureProvider.autoDispose.family<LiveQuote?, String>(
+  (ref, symbol) async {
+    if (!ref.watch(liveQuotesEnabledProvider)) return null;
+    final quote = await ref.watch(liveQuoteSourceProvider).fetch(symbol);
+    if (quote != null && quote.phase.trading) {
+      Timer? timer;
+      void schedule() {
+        timer = Timer(const Duration(seconds: 30), () {
+          final state = WidgetsBinding.instance.lifecycleState;
+          if (state == null || state == AppLifecycleState.resumed) {
+            ref.invalidateSelf();
+          } else {
+            schedule();
+          }
+        });
+      }
+
+      schedule();
+      ref.onDispose(() => timer?.cancel());
+    }
+    return quote;
+  },
+  retry: noAutoRetry,
+);

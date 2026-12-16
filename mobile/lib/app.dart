@@ -19,6 +19,7 @@ class InvestorApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final spec = ref.watch(activeThemeProvider.select((t) => t.spec));
     final remoteFonts = ref.watch(remoteFontsEnabledProvider);
+    final language = ref.watch(languageChoiceProvider);
 
     return MaterialApp.router(
       title: Env.appName,
@@ -35,6 +36,7 @@ class InvestorApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      locale: language == null ? null : Locale(language),
       builder: (context, child) {
         final gated = PushMessages(
           child: AppGate(child: child ?? const SizedBox.shrink()),

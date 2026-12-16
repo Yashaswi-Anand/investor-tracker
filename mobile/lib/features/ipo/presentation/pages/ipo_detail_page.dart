@@ -27,6 +27,7 @@ import '../widgets/ipo_charts.dart';
 import '../widgets/ipo_detail_hero.dart';
 import '../widgets/ipo_kpi_section.dart';
 import '../widgets/ipo_ui.dart';
+import '../widgets/ipo_watch_live.dart';
 
 /// Everything about one IPO.
 ///
@@ -141,6 +142,10 @@ class IpoDetailPage extends ConsumerWidget {
                   const SizedBox(height: 12),
                   _Header(ipo: ipo),
                   const SizedBox(height: 12),
+                  if (WatchLiveCard.shows(ipo)) ...[
+                    EntranceFade(index: 2, child: WatchLiveCard(ipo: ipo)),
+                    const SizedBox(height: 12),
+                  ],
                   EntranceFade(index: 3, child: _Timetable(ipo: ipo)),
                   const SizedBox(height: 12),
                   EntranceFade(index: 4, child: _IssueDetails(ipo: ipo)),

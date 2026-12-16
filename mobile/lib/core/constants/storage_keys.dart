@@ -30,6 +30,9 @@ abstract final class StorageKeys {
   /// Light / dark / system, as the reader chose in Settings.
   static const String themeMode = 'settings.theme_mode';
 
+  /// The app's language code as chosen in Settings; absent = the phone's.
+  static const String language = 'settings.language';
+
   /// Ids of announcements already shown once.
   static const String dismissedAnnouncements = 'announcements.dismissed';
 

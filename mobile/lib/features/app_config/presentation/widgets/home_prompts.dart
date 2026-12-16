@@ -11,6 +11,7 @@ import '../../domain/entities/app_status.dart';
 import '../pages/status_pages.dart';
 import '../providers/app_config_providers.dart';
 import '../providers/play_update_providers.dart';
+import 'update_ui.dart';
 
 /// Shows the server's dialogs over the home screen, one at a time.
 ///
@@ -60,27 +61,17 @@ class _HomePromptsState extends ConsumerState<HomePrompts> {
   }
 
   Future<void> _showSoftUpdate(AppStatusSoftUpdate update) async {
-    final l10n = AppLocalizations.of(context);
     final store = storeUri(
       update.policy,
       packageName: ref.read(packageInfoProvider).packageName,
     );
-    final accepted = await showDialog<bool>(
+    final current = ref.read(packageInfoProvider).version;
+    final accepted = await showModalBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.softUpdateTitle),
-        content: Text(l10n.softUpdateMessage(update.latest.toString())),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.later),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.updateNow),
-          ),
-        ],
-      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) =>
+          _SoftUpdateSheet(current: current, latest: update.latest.toString()),
     );
     // Declining, or dismissing by tapping outside, both count: the prompt
     // returns only for an even newer version.
@@ -157,3 +148,91 @@ final homeAnnouncementProvider = Provider<Announcement?>((ref) {
   }
   return announcement;
 });
+
+/// "Update available", as a sheet: the teal ground with the app's mark and
+/// the new version, then what updating costs and the two choices.
+class _SoftUpdateSheet extends StatelessWidget {
+  const _SoftUpdateSheet({required this.current, required this.latest});
+
+  final String current;
+  final String latest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    // On a short screen the reassurances go, so both buttons stay in view.
+    final roomy = MediaQuery.sizeOf(context).height >= 720;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: ColoredBox(
+            color: theme.colorScheme.surface,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: roomy ? 190 : 150,
+                    child: UpdateHeroGround(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const UpdateMark(size: 72),
+                          const SizedBox(height: 20),
+                          UpdatePill(text: '${l10n.updateNewVersion} $latest'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 22, 22, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.softUpdateTitle,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.softUpdateMessage(latest),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        UpdateVersions(current: current, next: latest),
+                        if (roomy) ...[
+                          const SizedBox(height: 10),
+                          const UpdatePoints(),
+                        ],
+                        const SizedBox(height: 18),
+                        UpdateButton(
+                          label: l10n.updateNow,
+                          onPressed: () => Navigator.of(context).pop(true),
+                        ),
+                        const SizedBox(height: 4),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          child: Text(l10n.later),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

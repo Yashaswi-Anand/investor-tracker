@@ -1148,4 +1148,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSupportSubtitle => 'Report a wrong figure or a problem';
+
+  @override
+  String get liveTitle => 'Watch live';
+
+  @override
+  String get livePhaseOpen => 'Live';
+
+  @override
+  String get livePhasePreOpen => 'Pre-open';
+
+  @override
+  String get livePhaseBefore => 'Opens 9:15 AM';
+
+  @override
+  String get livePhaseClosed => 'Market closed';
+
+  @override
+  String get livePhaseWeekend => 'Closed for the weekend';
+
+  @override
+  String liveUpdated(String time) {
+    return 'As of $time';
+  }
+
+  @override
+  String liveStale(String time) {
+    return 'Last price we have, from $time';
+  }
+
+  @override
+  String get liveOpen => 'Open';
+
+  @override
+  String get liveHigh => 'Day high';
+
+  @override
+  String get liveLow => 'Day low';
+
+  @override
+  String get livePrevClose => 'Prev. close';
+
+  @override
+  String get liveVolume => 'Volume';
+
+  @override
+  String get liveListingHigh => 'High since listing';
+
+  @override
+  String get liveListingLow => 'Low since listing';
+
+  @override
+  String liveVsIssue(String change, String price) {
+    return '$change vs issue price $price';
+  }
+
+  @override
+  String get liveRange5m => '5 min';
+
+  @override
+  String get liveRange15m => '15 min';
+
+  @override
+  String get liveRangeDaily => 'Daily';
+
+  @override
+  String get liveNoChart => 'The chart fills in once the stock has traded.';
+
+  @override
+  String get liveUnavailable => 'The live price isn\'t available right now.';
+
+  @override
+  String get liveFoot =>
+      'Last traded price on NSE. Refreshes every 30 seconds while the market is open.';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'Phone\'s language';
+
+  @override
+  String get updateYourVersion => 'Your version';
+
+  @override
+  String get updateNewVersion => 'New version';
+
+  @override
+  String get updatePointQuick => 'Takes less than a minute';
+
+  @override
+  String get updatePointSafe => 'Your alerts and settings stay as they are';
+
+  @override
+  String get updatePointFree => 'Free on Google Play';
+
+  @override
+  String get playUpdateReadyMessage => 'Restart to finish installing.';
 }

@@ -82,12 +82,19 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: background,
     );
 
+    final textTheme = _textTheme(
+      spec.fontFamily ?? BrandColors.fontFamily,
+      base.textTheme,
+      remoteFonts: remoteFonts,
+    );
+    // Button labels in the brand face too: a bare TextStyle here would
+    // drop the family and print them in the platform font.
+    final buttonText = textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+
     return base.copyWith(
-      textTheme: _textTheme(
-        spec.fontFamily ?? BrandColors.fontFamily,
-        base.textTheme,
-        remoteFonts: remoteFonts,
-      ),
+      textTheme: textTheme,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
@@ -115,14 +122,14 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 48),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 48),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(

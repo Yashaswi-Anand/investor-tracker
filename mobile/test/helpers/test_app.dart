@@ -249,6 +249,7 @@ Future<FakeConfigRepository> pumpInvestorApp(
         splashMinDurationProvider.overrideWithValue(splashMinDuration),
         remoteFontsEnabledProvider.overrideWithValue(false),
         networkImagesEnabledProvider.overrideWithValue(false),
+        liveQuotesEnabledProvider.overrideWithValue(false),
         launcherIconServiceProvider.overrideWithValue(
           FakeLauncherIconService(),
         ),

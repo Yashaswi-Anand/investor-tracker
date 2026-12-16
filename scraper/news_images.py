@@ -487,7 +487,9 @@ def add_text(data, company=None, kicker=None, highlight=None, tagline=None, layo
             "left-panel": "bottom-right", "right-panel": "bottom-left",
             "bottom-center": "top-right",
         }[layout]
-        canvas = _brand(canvas, corner, 40, BAND + 22)
+        # The mark sits right in the corner, below the band: the app shows
+        # it whole there, and the website's crop leaves it out.
+        canvas = _brand(canvas, corner, 28, 24)
         draw = ImageDraw.Draw(canvas)
 
         panel = layout in ("left-panel", "right-panel")

@@ -16,6 +16,7 @@ import '../../domain/entities/app_config.dart';
 import '../providers/app_config_providers.dart';
 import '../providers/remote_text.dart';
 import '../widgets/remote_logo.dart';
+import '../widgets/update_ui.dart';
 
 /// Shown while the device copy of the config is read, for at least
 /// splashMinDurationProvider, so a cold start shows the brand.
@@ -726,6 +727,10 @@ class MaintenancePage extends ConsumerWidget {
 }
 
 /// This version is below the minimum the server accepts.
+///
+/// The brand's teal ground with the app's mark on top; underneath, a
+/// panel that says why, which versions are involved, what updating costs
+/// (nothing, and a minute) and the one way forward.
 class ForceUpdatePage extends ConsumerWidget {
   const ForceUpdatePage({required this.policy, super.key});
 
@@ -734,28 +739,104 @@ class ForceUpdatePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final store = storeUri(
-      policy,
-      packageName: ref.watch(packageInfoProvider).packageName,
-    );
+    final theme = Theme.of(context);
+    final info = ref.watch(packageInfoProvider);
+    final store = storeUri(policy, packageName: info.packageName);
+    final required = policy.minVersion?.toString();
+
     // No back button of its own: back reaches the router underneath, which
     // leaves the app from its root, and the gate stays in place either way.
     return Scaffold(
-      body: SafeArea(
-        child: MessageView(
-          leading: const RemoteLogo(size: 64),
-          title: ref.remoteText(
-            context,
-            'force_update_title',
-            l10n.forceUpdateTitle,
+      backgroundColor: theme.colorScheme.surface,
+      body: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: math.max(280, box.maxHeight * 0.42),
+                  child: UpdateHeroGround(
+                    child: SafeArea(
+                      bottom: false,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const UpdateMark(size: 96),
+                          if (required != null) ...[
+                            const SizedBox(height: 26),
+                            UpdatePill(
+                              text: '${l10n.updateNewVersion} $required',
+                            ),
+                          ],
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Transform.translate(
+                  offset: const Offset(0, -26),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                    child: SafeArea(
+                      top: false,
+                      child: ContentWidth(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              ref.remoteText(
+                                context,
+                                'force_update_title',
+                                l10n.forceUpdateTitle,
+                              ),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              ref.remoteText(
+                                context,
+                                'force_update_message',
+                                l10n.forceUpdateMessage,
+                              ),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.45,
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            UpdateVersions(
+                              current: info.version,
+                              next: required,
+                            ),
+                            const SizedBox(height: 14),
+                            const UpdatePoints(),
+                            const SizedBox(height: 22),
+                            UpdateButton(
+                              label: l10n.updateNow,
+                              onPressed: () => unawaited(openStore(store)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          message: ref.remoteText(
-            context,
-            'force_update_message',
-            l10n.forceUpdateMessage,
-          ),
-          actionLabel: l10n.updateNow,
-          onAction: () => unawaited(openStore(store)),
         ),
       ),
     );
