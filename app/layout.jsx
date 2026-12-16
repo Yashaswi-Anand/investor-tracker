@@ -182,6 +182,7 @@ export default async function RootLayout({ children }) {
                 ) : null}
                 <Link href="/ipo">All IPOs</Link>
                 <Link href="/about">About</Link>
+                <Link href="/faq">FAQs</Link>
                 <Link href="/editorial">Editorial Standards</Link>
                 <Link href="/contact">Contact</Link>
                 <Link href="/privacy">Privacy Policy</Link>

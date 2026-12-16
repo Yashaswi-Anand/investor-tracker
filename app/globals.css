@@ -4998,3 +4998,10 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
   color: var(--down);
   background: var(--down-soft);
 }
+
+/* Key indicators: the issuer's KPIs, valuation and listed peers. */
+.kpi-table td.kpi-neg { color: var(--down); }
+.peer-table tr[data-subject] th,
+.peer-table tr[data-subject] td { background: var(--primary-soft); font-weight: 600; }
+.peer-table .peer-tag { margin-left: 8px; color: var(--primary); }
+.peer-table .peer-basis { display: block; font-weight: 400; }

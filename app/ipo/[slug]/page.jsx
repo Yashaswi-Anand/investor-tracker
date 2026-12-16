@@ -34,6 +34,7 @@ import LiveChart from "../../components/LiveChart";
 import { dailyBars } from "../../../lib/bars";
 import {
   allotmentChance,
+  applicationCount,
   categoryRows,
   categoryScope,
   categoryStamp,
@@ -494,7 +495,9 @@ function CategoryBook({ ipo }) {
   const stamp = categoryStamp(details);
   const scope = categoryScope(details);
   const anyOffered = rows.some((r) => r.offered);
-  const anyApplications = rows.some((r) => r.applications);
+  const counts = Object.fromEntries(rows.map((r) => [r.key, applicationCount(ipo, r)]));
+  const anyApplications = rows.some((r) => counts[r.key]);
+  const anyEstimated = rows.some((r) => counts[r.key]?.estimated);
 
   return (
     <>
@@ -526,7 +529,9 @@ function CategoryBook({ ipo }) {
                 <td className="num">{row.bid ? row.bid.toLocaleString("en-IN") : "—"}</td>
                 {anyApplications && (
                   <td className="num">
-                    {row.applications ? row.applications.toLocaleString("en-IN") : "—"}
+                    {counts[row.key]
+                      ? `${counts[row.key].estimated ? "≤ " : ""}${counts[row.key].count.toLocaleString("en-IN")}`
+                      : "—"}
                   </td>
                 )}
                 {anyDemand && <td className="num">{croreText(demandCrore(ipo, row))}</td>}
@@ -566,6 +571,8 @@ function CategoryBook({ ipo }) {
         ) : null}
         . The two NII rows are parts of the NII total above them, not
         additions to it.{anyDemand && " Demand is the shares bid for at the top of the band."}
+        {anyEstimated &&
+          " Applications marked ≤ are the most there could be — the shares bid divided by the smallest application in that category. Anyone who bid more makes the real count lower."}
       </p>
     </>
   );
@@ -581,6 +588,157 @@ function CategoryBook({ ipo }) {
  *
  * Renders nothing at all when the blob is empty, rather than an empty card.
  */
+const KPI_LABELS = {
+  roe: "ROE",
+  roce: "ROCE",
+  ronw: "RoNW",
+  debt_equity: "Debt / Equity",
+  pat_margin: "PAT margin",
+  ebitda_margin: "EBITDA margin",
+  price_to_book: "Price to book",
+};
+
+/** A KPI figure with its unit; "Negative" for the source's -ve marker. */
+function kpiText(value, unit) {
+  if (value === "negative") return "Negative";
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  const text = value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  return unit === "%" ? `${text}%` : unit === "x" ? `${text}x` : text;
+}
+
+function kpiClass(value) {
+  return value === "negative" || (typeof value === "number" && value < 0)
+    ? "num kpi-neg"
+    : "num";
+}
+
+/**
+ * The issuer's KPIs as its RHP states them, the valuation before and after
+ * the issue, and the listed peers it compares itself with. All of it is
+ * the company's own disclosure, republished — not a rating of ours.
+ */
+function KeyIndicators({ ipo }) {
+  const kpis = ipo.details?.kpis;
+  const peers = (ipo.details?.peers || []).filter((p) => p && p.name);
+  const rows = kpis?.rows || [];
+  const valuation = kpis?.valuation || {};
+  const periods = kpis?.periods || [];
+  const pairs = [
+    ["EPS (₹)", valuation.eps, ""],
+    ["P/E", valuation.pe, "x"],
+    ["Promoter holding", valuation.promoter_holding, "%"],
+  ].filter(([, pair]) => Array.isArray(pair) && pair.some((v) => v != null));
+  if (!rows.length && !pairs.length && !valuation.market_cap_cr && peers.length < 2) {
+    return null;
+  }
+
+  return (
+    <section className="card card-wide">
+      <h2>Key indicators</h2>
+      <div className="hist-layout">
+        {rows.length > 0 && (
+          <div className="table-scroll">
+            <table className="hist kpi-table">
+              <thead>
+                <tr>
+                  <th scope="col">KPI</th>
+                  {periods.map((p) => (
+                    <th scope="col" className="num" key={p}>
+                      {p}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.key}>
+                    <th scope="row">{KPI_LABELS[row.key] || row.key}</th>
+                    {periods.map((p, i) => (
+                      <td className={kpiClass(row.values?.[i])} key={p}>
+                        {kpiText(row.values?.[i], row.unit)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {(pairs.length > 0 || valuation.market_cap_cr) && (
+          <div className="table-scroll">
+            <table className="hist kpi-table">
+              <thead>
+                <tr>
+                  <th scope="col">Valuation</th>
+                  <th scope="col" className="num">Pre-issue</th>
+                  <th scope="col" className="num">Post-issue</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pairs.map(([label, pair, unit]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td className={kpiClass(pair[0])}>{kpiText(pair[0], unit)}</td>
+                    <td className={kpiClass(pair[1])}>{kpiText(pair[1], unit)}</td>
+                  </tr>
+                ))}
+                {valuation.market_cap_cr ? (
+                  <tr>
+                    <th scope="row">Market cap</th>
+                    <td className="num" colSpan={2}>
+                      {croreText(valuation.market_cap_cr)}
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {peers.length >= 2 && (
+        <>
+          <p className="subtitle sub-hist-caption">Listed peers, from the RHP</p>
+          <div className="table-scroll">
+            <table className="hist kpi-table peer-table">
+              <thead>
+                <tr>
+                  <th scope="col">Company</th>
+                  <th scope="col" className="num">EPS</th>
+                  <th scope="col" className="num">NAV</th>
+                  <th scope="col" className="num">P/E</th>
+                  <th scope="col" className="num">RoNW</th>
+                </tr>
+              </thead>
+              <tbody>
+                {peers.map((peer) => (
+                  <tr key={peer.name} data-subject={peer.subject || undefined}>
+                    <th scope="row">
+                      {peer.name}
+                      {peer.subject && <span className="kv-note peer-tag">This IPO</span>}
+                      {peer.basis && <span className="kv-note peer-basis">{peer.basis}</span>}
+                    </th>
+                    <td className={kpiClass(peer.eps_basic)}>{kpiText(peer.eps_basic, "")}</td>
+                    <td className="num">{kpiText(peer.nav, "")}</td>
+                    <td className={kpiClass(peer.pe)}>{kpiText(peer.pe, "x")}</td>
+                    <td className={kpiClass(peer.ronw)}>{kpiText(peer.ronw, "%")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      <p className="subtitle table-foot">
+        As the company states them in its offer document. KPIs are for the
+        periods shown; pre-issue P/E uses the latest full-year earnings,
+        post-issue P/E the annualised latest period. These are the issuer&apos;s
+        own figures, not a rating.
+      </p>
+    </section>
+  );
+}
+
 function IssueDetails({ ipo }) {
   const details = ipo.details || {};
   const issueRows = ISSUE_DETAIL_ROWS.filter(([key]) => details[key]);
@@ -1152,6 +1310,8 @@ export default async function IpoDetailPage({ params }) {
             </section>
           )
         )}
+
+        <KeyIndicators ipo={ipo} />
 
         {about && (
           <section className="card card-wide about-card">
