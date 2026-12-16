@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:investor/features/news/domain/highlight.dart';
 
-List<String> keys(String text) =>
-    [for (final p in splitHighlights(text)) if (p.key) p.text];
+List<String> keys(String text) => [
+  for (final p in splitHighlights(text))
+    if (p.key) p.text,
+];
 
 void main() {
   test('highlights figures and dates from the paragraph itself', () {

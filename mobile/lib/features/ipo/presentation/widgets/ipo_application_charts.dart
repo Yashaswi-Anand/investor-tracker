@@ -12,26 +12,6 @@ import '../../domain/usecases/application_math.dart';
 /// bars for demand per category. Each animates in once and holds still when
 /// the reader has asked for reduced motion.
 
-/// Runs [builder] from 0 to 1 once, or straight at 1 with reduced motion.
-class _Grow extends StatelessWidget {
-  const _Grow({required this.builder, this.delay = 0});
-
-  final Widget Function(BuildContext context, double t) builder;
-  final double delay;
-
-  @override
-  Widget build(BuildContext context) {
-    if (Motion.reduced(context)) return builder(context, 1);
-    const run = 1100.0;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: (delay + run).round()),
-      curve: Interval(delay / (delay + run), 1, curve: Curves.easeOutCubic),
-      builder: (context, t, _) => builder(context, t),
-    );
-  }
-}
-
 /// The colour for a chance level: green when likely, amber, then red.
 Color chanceColor(BuildContext context, ChanceLevel level) {
   final market = MarketColors.of(context);
@@ -75,7 +55,7 @@ class ChanceGauge extends StatelessWidget {
       child: ExcludeSemantics(
         child: Column(
           children: [
-            _Grow(
+            GrowIn(
               delay: delay,
               builder: (context, t) => SizedBox(
                 width: 150,
@@ -223,7 +203,7 @@ class LotZoneScale extends StatelessWidget {
               child: Stack(clipBehavior: Clip.none, children: children),
             );
 
-            return _Grow(
+            return GrowIn(
               builder: (context, t) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -350,7 +330,7 @@ class DemandDonut extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           children: [
-            _Grow(
+            GrowIn(
               builder: (context, t) => SizedBox.square(
                 dimension: 132,
                 child: CustomPaint(
@@ -531,7 +511,7 @@ class DemandBars extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   ExcludeSemantics(
-                    child: _Grow(
+                    child: GrowIn(
                       delay: 90.0 * i,
                       builder: (context, t) => Container(
                         height: row.nested ? 6 : 10,

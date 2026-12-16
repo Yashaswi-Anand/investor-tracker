@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:investor/core/utils/calendar_date.dart';
 import 'package:investor/features/ipo/domain/entities/ipo.dart';
 import 'package:investor/features/ipo/domain/usecases/gmp_series.dart';
 import 'package:investor/features/ipo/domain/usecases/ipo_list_rules.dart';
@@ -206,6 +207,41 @@ void main() {
         'beta-foods',
         'gamma-steel',
       ]);
+    });
+
+    test('date sorts put the latest first and undated issues last', () {
+      const ipos = [
+        Ipo(
+          slug: 'early',
+          name: 'Early',
+          listingDate: CalendarDate(2026, 12, 2),
+        ),
+        Ipo(slug: 'none', name: 'None'),
+        Ipo(
+          slug: 'late',
+          name: 'Late',
+          listingDate: CalendarDate(2026, 12, 24),
+        ),
+      ];
+      final result = const FilterIpos()(
+        ipos,
+        const IpoFilter(sort: IpoSort.listingDate),
+        today,
+      );
+      expect(result.ipos.map((ipo) => ipo.slug), ['late', 'early', 'none']);
+    });
+
+    test('price sort is the top of the band, high to low', () {
+      const ipos = [
+        Ipo(slug: 'cheap', name: 'Cheap', priceBandHigh: 72),
+        Ipo(slug: 'dear', name: 'Dear', priceBandHigh: 819),
+      ];
+      final result = const FilterIpos()(
+        ipos,
+        const IpoFilter(sort: IpoSort.price),
+        today,
+      );
+      expect(result.ipos.first.slug, 'dear');
     });
   });
 

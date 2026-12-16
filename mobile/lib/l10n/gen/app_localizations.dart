@@ -1861,6 +1861,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}+ lots'**
   String lotsFrom(String count);
+
+  /// No description provided for @sortPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (high → low)'**
+  String get sortPrice;
+
+  /// No description provided for @sortOpenDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Open date (latest first)'**
+  String get sortOpenDate;
+
+  /// No description provided for @sortCloseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Close date (latest first)'**
+  String get sortCloseDate;
+
+  /// No description provided for @sortAllotmentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Allotment date (latest first)'**
+  String get sortAllotmentDate;
+
+  /// No description provided for @sortListingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing date (latest first)'**
+  String get sortListingDate;
+
+  /// No description provided for @applicationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get applicationsTitle;
+
+  /// No description provided for @applicationsUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'≤ {count}'**
+  String applicationsUpTo(String count);
+
+  /// No description provided for @applicationsReported.
+  ///
+  /// In en, this message translates to:
+  /// **'As reported by NSE'**
+  String get applicationsReported;
+
+  /// No description provided for @applicationsMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest application: {lots}'**
+  String applicationsMinimum(String lots);
+
+  /// No description provided for @applicationsFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'≤ is the most there could be: the shares bid divided by the smallest application in that category. Anyone who bid more makes the real count lower.'**
+  String get applicationsFoot;
+
+  /// No description provided for @sectionKeyIndicators.
+  ///
+  /// In en, this message translates to:
+  /// **'Key indicators'**
+  String get sectionKeyIndicators;
+
+  /// No description provided for @kpiRoe.
+  ///
+  /// In en, this message translates to:
+  /// **'ROE'**
+  String get kpiRoe;
+
+  /// No description provided for @kpiRoce.
+  ///
+  /// In en, this message translates to:
+  /// **'ROCE'**
+  String get kpiRoce;
+
+  /// No description provided for @kpiRonw.
+  ///
+  /// In en, this message translates to:
+  /// **'RoNW'**
+  String get kpiRonw;
+
+  /// No description provided for @kpiDebtEquity.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt / Equity'**
+  String get kpiDebtEquity;
+
+  /// No description provided for @kpiPatMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'PAT margin'**
+  String get kpiPatMargin;
+
+  /// No description provided for @kpiEbitdaMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'EBITDA margin'**
+  String get kpiEbitdaMargin;
+
+  /// No description provided for @kpiPriceToBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Price to book'**
+  String get kpiPriceToBook;
+
+  /// No description provided for @kpiNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative'**
+  String get kpiNegative;
+
+  /// No description provided for @valuationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Valuation'**
+  String get valuationTitle;
+
+  /// No description provided for @valuationPre.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-issue'**
+  String get valuationPre;
+
+  /// No description provided for @valuationPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-issue'**
+  String get valuationPost;
+
+  /// No description provided for @valuationEps.
+  ///
+  /// In en, this message translates to:
+  /// **'EPS'**
+  String get valuationEps;
+
+  /// No description provided for @valuationPe.
+  ///
+  /// In en, this message translates to:
+  /// **'P/E'**
+  String get valuationPe;
+
+  /// No description provided for @valuationPromoter.
+  ///
+  /// In en, this message translates to:
+  /// **'Promoter holding'**
+  String get valuationPromoter;
+
+  /// No description provided for @valuationMarketCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Market cap'**
+  String get valuationMarketCap;
+
+  /// No description provided for @peersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed peers, from the RHP'**
+  String get peersTitle;
+
+  /// No description provided for @peersPe.
+  ///
+  /// In en, this message translates to:
+  /// **'P/E'**
+  String get peersPe;
+
+  /// No description provided for @peersRonw.
+  ///
+  /// In en, this message translates to:
+  /// **'RoNW'**
+  String get peersRonw;
+
+  /// No description provided for @peersEps.
+  ///
+  /// In en, this message translates to:
+  /// **'EPS'**
+  String get peersEps;
+
+  /// No description provided for @peersThisIpo.
+  ///
+  /// In en, this message translates to:
+  /// **'This IPO'**
+  String get peersThisIpo;
+
+  /// No description provided for @peersNoPe.
+  ///
+  /// In en, this message translates to:
+  /// **'No P/E for the issuer in the RHP'**
+  String get peersNoPe;
+
+  /// No description provided for @kpiFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'As the company states them in its offer document. These are the issuer\'s own figures, not a rating.'**
+  String get kpiFoot;
+
+  /// No description provided for @settingsHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & feedback'**
+  String get settingsHelpTitle;
+
+  /// No description provided for @settingsRateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the app'**
+  String get settingsRateApp;
+
+  /// No description provided for @settingsRateAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A review on Google Play helps others find us'**
+  String get settingsRateAppSubtitle;
+
+  /// No description provided for @settingsShareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the app'**
+  String get settingsShareApp;
+
+  /// No description provided for @settingsShareAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send IPO Investor to a friend'**
+  String get settingsShareAppSubtitle;
+
+  /// No description provided for @settingsShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Track IPO GMP, subscription, allotment odds and listing dates in one app: {url}'**
+  String settingsShareMessage(String url);
+
+  /// No description provided for @settingsFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQs'**
+  String get settingsFaq;
+
+  /// No description provided for @settingsFaqSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GMP, subscription, allotment and more, explained'**
+  String get settingsFaqSubtitle;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsSupportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a wrong figure or a problem'**
+  String get settingsSupportSubtitle;
 }
 
 class _AppLocalizationsDelegate

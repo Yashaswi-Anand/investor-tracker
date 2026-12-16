@@ -1004,4 +1004,143 @@ class AppLocalizationsHi extends AppLocalizations {
   String lotsFrom(String count) {
     return '$count+ लॉट';
   }
+
+  @override
+  String get sortPrice => 'कीमत (ज़्यादा → कम)';
+
+  @override
+  String get sortOpenDate => 'खुलने की तारीख़ (नई पहले)';
+
+  @override
+  String get sortCloseDate => 'बंद होने की तारीख़ (नई पहले)';
+
+  @override
+  String get sortAllotmentDate => 'अलॉटमेंट की तारीख़ (नई पहले)';
+
+  @override
+  String get sortListingDate => 'लिस्टिंग की तारीख़ (नई पहले)';
+
+  @override
+  String get applicationsTitle => 'आवेदन';
+
+  @override
+  String applicationsUpTo(String count) {
+    return '≤ $count';
+  }
+
+  @override
+  String get applicationsReported => 'NSE के अनुसार';
+
+  @override
+  String applicationsMinimum(String lots) {
+    return 'सबसे छोटा आवेदन: $lots';
+  }
+
+  @override
+  String get applicationsFoot =>
+      '≤ का मतलब ज़्यादा से ज़्यादा: बोली के शेयरों को उस कैटेगरी के सबसे छोटे आवेदन से भाग देकर। जिसने ज़्यादा बोली लगाई, उससे असली संख्या कम होती है।';
+
+  @override
+  String get sectionKeyIndicators => 'मुख्य संकेतक';
+
+  @override
+  String get kpiRoe => 'ROE';
+
+  @override
+  String get kpiRoce => 'ROCE';
+
+  @override
+  String get kpiRonw => 'RoNW';
+
+  @override
+  String get kpiDebtEquity => 'कर्ज़ / इक्विटी';
+
+  @override
+  String get kpiPatMargin => 'PAT मार्जिन';
+
+  @override
+  String get kpiEbitdaMargin => 'EBITDA मार्जिन';
+
+  @override
+  String get kpiPriceToBook => 'प्राइस टू बुक';
+
+  @override
+  String get kpiNegative => 'नेगेटिव';
+
+  @override
+  String get valuationTitle => 'वैल्यूएशन';
+
+  @override
+  String get valuationPre => 'इश्यू से पहले';
+
+  @override
+  String get valuationPost => 'इश्यू के बाद';
+
+  @override
+  String get valuationEps => 'EPS';
+
+  @override
+  String get valuationPe => 'P/E';
+
+  @override
+  String get valuationPromoter => 'प्रमोटर हिस्सेदारी';
+
+  @override
+  String get valuationMarketCap => 'मार्केट कैप';
+
+  @override
+  String get peersTitle => 'लिस्टेड प्रतिस्पर्धी, RHP से';
+
+  @override
+  String get peersPe => 'P/E';
+
+  @override
+  String get peersRonw => 'RoNW';
+
+  @override
+  String get peersEps => 'EPS';
+
+  @override
+  String get peersThisIpo => 'यह IPO';
+
+  @override
+  String get peersNoPe => 'RHP में इश्यूअर का P/E नहीं';
+
+  @override
+  String get kpiFoot =>
+      'कंपनी के ऑफ़र डॉक्यूमेंट के अनुसार। ये कंपनी के अपने आंकड़े हैं, हमारी रेटिंग नहीं।';
+
+  @override
+  String get settingsHelpTitle => 'मदद और सुझाव';
+
+  @override
+  String get settingsRateApp => 'ऐप को रेट करें';
+
+  @override
+  String get settingsRateAppSubtitle =>
+      'Google Play पर रिव्यू से दूसरों को हम मिलते हैं';
+
+  @override
+  String get settingsShareApp => 'ऐप शेयर करें';
+
+  @override
+  String get settingsShareAppSubtitle => 'IPO Investor किसी दोस्त को भेजें';
+
+  @override
+  String settingsShareMessage(String url) {
+    return 'IPO का GMP, सब्सक्रिप्शन, अलॉटमेंट के चांस और लिस्टिंग की तारीख़ें एक ऐप में: $url';
+  }
+
+  @override
+  String get settingsFaq => 'सवाल-जवाब (FAQ)';
+
+  @override
+  String get settingsFaqSubtitle =>
+      'GMP, सब्सक्रिप्शन, अलॉटमेंट और बहुत कुछ, आसान भाषा में';
+
+  @override
+  String get settingsSupport => 'मदद और सपोर्ट';
+
+  @override
+  String get settingsSupportSubtitle => 'गलत आंकड़ा या कोई दिक्कत बताएं';
 }

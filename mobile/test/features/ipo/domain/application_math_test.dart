@@ -126,4 +126,124 @@ void main() {
     expect(ipo.details.documents.map((d) => d.kind), [IpoDocumentKind.rhp]);
     expect(ipo.details.registrarContact, startsWith('Desk'));
   });
+
+  group('applicationCount', () {
+    const ipo = Ipo(
+      slug: 'atomberg',
+      name: 'Atomberg',
+      priceBandHigh: 127,
+      lotSize: 118,
+    );
+
+    test('NSE\'s own count wins and is not an estimate', () {
+      final c = applicationCount(
+        ipo,
+        const CategoryRow(key: 'retail', bid: 1000000, applications: 4321),
+      );
+      expect(c, (count: 4321, estimated: false));
+    });
+
+    test('otherwise the most there could be, per smallest application', () {
+      // Retail: one lot of 118.
+      expect(
+        applicationCount(ipo, const CategoryRow(key: 'retail', bid: 609862114)),
+        (count: 5168323, estimated: true),
+      );
+      // sHNI starts one lot above the ₹2 lakh retail cap: 14 lots.
+      expect(
+        applicationCount(
+          ipo,
+          const CategoryRow(key: 'nii_small', bid: 439733136),
+        )!.count,
+        439733136 ~/ (14 * 118),
+      );
+      // bHNI starts one lot above ₹10 lakh: 67 lots.
+      expect(
+        applicationCount(
+          ipo,
+          const CategoryRow(key: 'nii_big', bid: 1154957922),
+        )!.count,
+        1154957922 ~/ (67 * 118),
+      );
+    });
+
+    test('nothing for QIBs, or without a lot or a bid', () {
+      expect(
+        applicationCount(ipo, const CategoryRow(key: 'qib', bid: 99999)),
+        isNull,
+      );
+      expect(
+        applicationCount(
+          const Ipo(slug: 'x', name: 'X'),
+          const CategoryRow(key: 'retail', bid: 5000),
+        ),
+        isNull,
+      );
+      expect(applicationCount(ipo, const CategoryRow(key: 'retail')), isNull);
+    });
+  });
+
+  test('the mapper reads KPIs, valuation and peers', () {
+    final ipo = IpoModel.fromJson({
+      'slug': 'carlsberg',
+      'name': 'Carlsberg India Limited',
+      'details': {
+        'kpis': {
+          'periods': ['Sep 30, 2026', 'Mar 31, 2026'],
+          'rows': [
+            {
+              'key': 'roe',
+              'unit': '%',
+              'values': [12.5, '18.2'],
+            },
+            {
+              'key': 'debt_equity',
+              'unit': 'x',
+              'values': [0.4],
+            },
+            {
+              'key': 'ronw',
+              'unit': '%',
+              'values': [null, null],
+            },
+          ],
+          'valuation': {
+            'eps': [-2.89, 'negative'],
+            'pe': [null, 41.2],
+            'market_cap_cr': 24485.35,
+          },
+        },
+        'peers': [
+          {'name': 'Carlsberg India', 'subject': true, 'pe': null},
+          {'name': 'United Breweries', 'pe': 98.4, 'ronw': 10.2},
+        ],
+      },
+    }).toEntity();
+    final kpis = ipo.details.kpis!;
+    expect(kpis.rows.map((r) => r.key), ['roe', 'debt_equity']);
+    expect(kpis.rows.first.values[1]!.value, 18.2);
+    expect(kpis.rows[1].unit, KpiUnit.times);
+    expect(kpis.rows[1].values, hasLength(2)); // padded to the periods
+    expect(kpis.eps!.$1!.isBelowZero, isTrue);
+    expect(kpis.eps!.$2!.negative, isTrue);
+    expect(kpis.pe!.$1, isNull);
+    expect(kpis.marketCapCrore, 24485.35);
+    expect(ipo.details.peers.map((p) => p.subject), [true, false]);
+    expect(ipo.details.peers.last.pe, 98.4);
+  });
+
+  test('peers alone, with nobody to compare against, are dropped', () {
+    final ipo = IpoModel.fromJson({
+      'slug': 'x',
+      'name': 'X',
+      'details': {
+        'peers': [
+          {'name': 'X', 'subject': true},
+        ],
+        'kpis': {'periods': [], 'rows': []},
+      },
+    }).toEntity();
+    expect(ipo.details.peers, isEmpty);
+    expect(ipo.details.kpis, isNull);
+  });
 }

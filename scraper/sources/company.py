@@ -246,3 +246,184 @@ def parse_highlights(raw_html):
         if items:
             found[key] = items
     return found or None
+
+
+# --------------------------------------------------------------------------
+# Key performance indicators and peer comparison
+# --------------------------------------------------------------------------
+# Row label on the page -> (key, unit). "%" rows are percentages; "x" rows
+# are ratios. Debt / Equity is a ratio even though the source prints a "%"
+# after it — 0.01% debt to equity would be a meaningless figure.
+KPI_ROWS = {
+    "roe": ("roe", "%"),
+    "roce": ("roce", "%"),
+    "ronw": ("ronw", "%"),
+    "debt / equity": ("debt_equity", "x"),
+    "debt/equity": ("debt_equity", "x"),
+    "pat margin": ("pat_margin", "%"),
+    "ebitda margin": ("ebitda_margin", "%"),
+    "price to book value": ("price_to_book", "x"),
+}
+
+# Pre/post-issue metric label -> key.
+VALUATION_ROWS = {
+    "eps": "eps",
+    "p/e": "pe",
+    "promoter holding": "promoter_holding",
+}
+
+# Peer chip label -> key.
+PEER_FIELDS = {
+    "eps basic": "eps_basic",
+    "eps diluted": "eps_diluted",
+    "nav": "nav",
+    "p/e": "pe",
+    "ronw": "ronw",
+}
+
+_KPI_TABLE = re.compile(r'<table class="kpi-table">(.*?)</table>', re.S)
+_ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
+_CELL = re.compile(r"<t[dh][^>]*>(.*?)</t[dh]>", re.S)
+
+
+def _cells(row):
+    return [_clean(cell) for cell in _CELL.findall(row)]
+
+
+def _figure(text):
+    """A published figure: a number, "negative" for the source's "-ve", or None.
+
+    "-ve" is kept: a negative post-issue EPS is a fact a reader should see,
+    and showing a dash would hide it.
+    """
+    text = (text or "").strip()
+    if text.lower() in ("-ve", "negative"):
+        return "negative"
+    # The first number in the cell: "₹24485.35 Cr." ends in a full stop that
+    # would otherwise be read as part of the figure.
+    match = re.search(r"-?\d[\d,]*(?:\.\d+)?", text)
+    return float(match.group(0).replace(",", "")) if match else None
+
+
+def _label_key(label, table):
+    label = re.sub(r"\s*\(.*?\)\s*", "", label.lower()).strip(" :")
+    return table.get(label)
+
+
+def _section(page, anchor_id):
+    """The server-rendered markup of one d-card section, or None.
+
+    The page streams each section twice — once as escaped RSC data and once
+    as HTML. Only the HTML copy is read, so nothing here depends on the
+    shape of the flight records.
+    """
+    start = page.find(f'id="{anchor_id}"')
+    if start < 0:
+        return None
+    end = page.find('class="d-card"', start + 10)
+    return page[start: end if end > 0 else start + 30000]
+
+
+def parse_kpis(raw_html):
+    """{"periods": [...], "rows": [...], "valuation": {...}} or None.
+
+    rows: [{"key", "unit", "values": [per period]}] in the source's order.
+    valuation: {"eps": [pre, post], "pe": [pre, post],
+                "promoter_holding": [pre, post], "market_cap_cr": n}.
+    """
+    section = _section(raw_html, "kpi")
+    if not section:
+        return None
+
+    periods, rows, valuation = [], [], {}
+    for table in _KPI_TABLE.findall(section):
+        lines = [_cells(row) for row in _ROW.findall(table)]
+        lines = [cells for cells in lines if cells]
+        if not lines:
+            continue
+        head = [cell.lower() for cell in lines[0]]
+        if head and head[0] == "kpi":
+            periods = lines[0][1:]
+            for cells in lines[1:]:
+                found = _label_key(cells[0], {k: v for k, v in KPI_ROWS.items()})
+                if not found:
+                    continue
+                key, unit = found
+                values = [_figure(c) for c in cells[1:]]
+                values = (values + [None] * len(periods))[: len(periods)]
+                if any(v is not None for v in values):
+                    rows.append({"key": key, "unit": unit, "values": values})
+        elif head and head[0] == "metric":
+            for cells in lines[1:]:
+                label = cells[0].lower()
+                if label.startswith("market cap"):
+                    cap = _figure(cells[1]) if len(cells) > 1 else None
+                    if isinstance(cap, float) and cap > 0:
+                        valuation["market_cap_cr"] = cap
+                    continue
+                key = _label_key(cells[0], VALUATION_ROWS)
+                if key:
+                    pair = [_figure(c) for c in cells[1:3]]
+                    pair = (pair + [None, None])[:2]
+                    if any(v is not None for v in pair):
+                        valuation[key] = pair
+
+    if not rows and not valuation:
+        return None
+    return {"periods": periods, "rows": rows, "valuation": valuation}
+
+
+_PEER_CARD = re.compile(r'<div class="peer-card(?P<cls>[^"]*)">(?P<body>.*?)(?=<div class="peer-card[ "]|$)', re.S)
+_PEER_NAME = re.compile(r'<div class="peer-company-name">(.*?)</div>', re.S)
+_PEER_BASIS = re.compile(r'<span class="peer-fs-link">(.*?)</span>', re.S)
+_PEER_CHIP = re.compile(
+    r'<span class="peer-chip-lbl">(.*?)</span>\s*<span class="peer-chip-val">(.*?)</span>',
+    re.S,
+)
+
+
+def parse_peers(raw_html, limit=8):
+    """[{"name", "basis", "subject", eps_basic, eps_diluted, nav, pe, ronw}]
+
+    The listed companies the issuer compares itself with in its RHP, plus
+    the issuer itself (subject: True) so a reader can line them up. Figures
+    are as the RHP states them; nothing here is ours.
+    """
+    section = _section(raw_html, "peers")
+    if not section:
+        return None
+    grid_end = section.find("Compare on more parameters")
+    if grid_end > 0:
+        section = section[:grid_end]
+
+    peers = []
+    for match in _PEER_CARD.finditer(section):
+        body = match.group("body")
+        name_html = _PEER_NAME.search(body)
+        if not name_html:
+            continue
+        raw_name = name_html.group(1)
+        subject = "subject" in match.group("cls") or "peer-subject-badge" in raw_name
+        name = _clean(re.sub(r'<span class="peer-subject-badge">.*?</span>', "", raw_name))
+        if not name:
+            continue
+        peer = {"name": trim(name, 120), "subject": subject}
+        basis = _PEER_BASIS.search(body)
+        if basis:
+            text = _clean(basis.group(1))
+            text = re.sub(r"(?i)^financial statements\s*-\s*", "", text)
+            if text:
+                peer["basis"] = text[:40]
+        for label, value in _PEER_CHIP.findall(body):
+            key = _label_key(_clean(label), PEER_FIELDS)
+            figure = _figure(_clean(value))
+            if key and figure is not None:
+                peer[key] = figure
+        if len(peer) > 2:
+            peers.append(peer)
+        if len(peers) >= limit:
+            break
+    # A comparison with nothing to compare against is not one.
+    if not any(not p["subject"] for p in peers):
+        return None
+    return peers

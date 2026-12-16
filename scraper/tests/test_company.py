@@ -244,3 +244,75 @@ def test_highlights_drop_the_sources_stray_backslashes():
         "Comprehensive range of CNC machinery.",
         "More than 25 years of experience.",
     ]
+
+
+# --------------------------------------------------------------------------
+# KPIs and peer comparison
+# --------------------------------------------------------------------------
+_KPI_PAGE = (
+    '<div class="d-card" id="kpi"><table class="kpi-table"><thead><tr><th>KPI</th>'
+    "<th>Sep 30, 2026</th><th>Mar 31, 2026</th></tr></thead><tbody>"
+    '<tr><td class="kpi-td-label">ROE</td><td class="kpi-td-val">12.95<!-- -->%</td>'
+    '<td class="kpi-td-val">23.76<!-- -->%</td></tr>'
+    '<tr><td class="kpi-td-label">Debt / Equity</td><td class="kpi-td-val">0.01<!-- -->%</td>'
+    '<td class="kpi-td-val">0.02<!-- -->%</td></tr>'
+    '<tr><td class="kpi-td-label">Price to Book Value</td><td class="kpi-td-val"></td>'
+    '<td class="kpi-td-val">11.39</td></tr></tbody></table>'
+    '<table class="kpi-table"><thead><tr><th>Metric</th><th>Pre IPO</th><th>Post IPO</th>'
+    '</tr></thead><tbody><tr><td class="kpi-td-label">EPS (₹)</td><td class="kpi-td-val">-2.89</td>'
+    '<td class="kpi-td-val"><span class="kpi-negative">-ve</span></td></tr>'
+    '<tr><td class="kpi-td-label">P/E (x)</td><td class="kpi-td-val">45.8</td>'
+    '<td class="kpi-td-val">39.94</td></tr>'
+    '<tr><td class="kpi-td-label">Market Cap</td><td class="kpi-td-val" colSpan="2">'
+    "₹<!-- -->24485.35<!-- --> Cr.</td></tr></tbody></table></div>"
+    '<div class="d-card" id="peers"><div class="peer-grid">'
+    '<div class="peer-card"><div class="peer-card-header">'
+    '<div class="peer-company-name">Radico Khaitan Ltd.</div>'
+    '<span class="peer-fs-link">Financial Statements - Consolidated</span></div>'
+    '<div class="peer-chips"><div class="peer-chip"><span class="peer-chip-lbl">EPS Basic</span>'
+    '<span class="peer-chip-val">45.16</span></div><div class="peer-chip">'
+    '<span class="peer-chip-lbl">P/E (x)</span><span class="peer-chip-val">103.72</span></div>'
+    '<div class="peer-chip"><span class="peer-chip-lbl">RoNW</span>'
+    '<span class="peer-chip-val">18.23%</span></div></div></div>'
+    '<div class="peer-card peer-card--subject"><div class="peer-card-header">'
+    '<div class="peer-company-name">Carlsberg India Ltd.<span class="peer-subject-badge">'
+    'Subject IPO</span></div></div><div class="peer-chips"><div class="peer-chip">'
+    '<span class="peer-chip-lbl">EPS Basic</span><span class="peer-chip-val">9.28</span></div>'
+    "</div></div>Compare on more parameters</div></div>"
+)
+
+
+def test_kpis_are_read_with_their_units():
+    kpis = company.parse_kpis(_KPI_PAGE)
+    assert kpis["periods"] == ["Sep 30, 2026", "Mar 31, 2026"]
+    assert kpis["rows"][0] == {"key": "roe", "unit": "%", "values": [12.95, 23.76]}
+    # A ratio, whatever symbol the source prints after it.
+    assert kpis["rows"][1] == {"key": "debt_equity", "unit": "x", "values": [0.01, 0.02]}
+    # A blank period stays blank rather than sliding the next figure over.
+    assert kpis["rows"][2]["values"] == [None, 11.39]
+
+
+def test_valuation_keeps_a_negative_marker_and_reads_market_cap():
+    valuation = company.parse_kpis(_KPI_PAGE)["valuation"]
+    assert valuation["eps"] == [-2.89, "negative"]
+    assert valuation["pe"] == [45.8, 39.94]
+    assert valuation["market_cap_cr"] == 24485.35
+
+
+def test_peers_include_the_issuer_marked_as_subject():
+    peers = company.parse_peers(_KPI_PAGE)
+    assert peers[0] == {
+        "name": "Radico Khaitan Ltd.",
+        "subject": False,
+        "basis": "Consolidated",
+        "eps_basic": 45.16,
+        "pe": 103.72,
+        "ronw": 18.23,
+    }
+    assert peers[1]["name"] == "Carlsberg India Ltd."
+    assert peers[1]["subject"] is True
+
+
+def test_a_page_without_the_sections_yields_nothing():
+    assert company.parse_kpis("<html></html>") is None
+    assert company.parse_peers("<html></html>") is None

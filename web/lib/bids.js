@@ -105,6 +105,38 @@ export function allotmentChance(ipo, category = "retail") {
   };
 }
 
+/**
+ * Applications in a category: NSE's own count when it publishes one, and
+ * otherwise the MOST there could be — the shares bid divided by the
+ * smallest application that category accepts. {count, estimated} or null.
+ *
+ * The estimate is a ceiling, not a guess at the real number: every
+ * applicant who bid more than the minimum makes the true count smaller.
+ * QIBs are left out; a count of institutions is not what anyone asks.
+ */
+export function applicationCount(ipo, row) {
+  if (!row || row.key === "qib") return null;
+  if (row.applications) return { count: row.applications, estimated: false };
+  const lot = Number(ipo?.lot_size);
+  const price = Number(ipo?.price_band_high);
+  if (!row.bid || !Number.isFinite(lot) || lot <= 0) return null;
+  const sme = String(ipo?.board || "").toLowerCase() === "sme";
+  const perLot = Number.isFinite(price) && price > 0 ? lot * price : null;
+  const retailMax = perLot ? Math.floor(RETAIL_CAP / perLot) : null;
+  const shniMax = perLot ? Math.floor(SHNI_CAP / perLot) : null;
+  const minLots = {
+    retail: sme ? SME_MIN_LOTS : 1,
+    employee: sme ? SME_MIN_LOTS : 1,
+    shareholder: sme ? SME_MIN_LOTS : 1,
+    nii_small: sme ? SME_MIN_LOTS + 1 : retailMax != null ? retailMax + 1 : null,
+    nii: sme ? SME_MIN_LOTS + 1 : retailMax != null ? retailMax + 1 : null,
+    nii_big: shniMax != null ? Math.max(shniMax + 1, sme ? SME_MIN_LOTS + 1 : 1) : null,
+  }[row.key];
+  if (!minLots || minLots <= 0) return null;
+  const count = Math.floor(row.bid / (minLots * lot));
+  return count > 0 ? { count, estimated: true } : null;
+}
+
 /** Shares bid for, as rupees in crore at the top of the band; null if unknown. */
 export function demandCrore(ipo, row) {
   const price = Number(ipo?.price_band_high);

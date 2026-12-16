@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/brand_colors.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
@@ -33,6 +34,11 @@ String sortLabel(AppLocalizations l10n, IpoSort sort) => switch (sort) {
   IpoSort.closingSoon => l10n.sortClosingSoon,
   IpoSort.issueSize => l10n.sortIssueSize,
   IpoSort.minInvestment => l10n.sortMinInvestment,
+  IpoSort.price => l10n.sortPrice,
+  IpoSort.openDate => l10n.sortOpenDate,
+  IpoSort.closeDate => l10n.sortCloseDate,
+  IpoSort.allotmentDate => l10n.sortAllotmentDate,
+  IpoSort.listingDate => l10n.sortListingDate,
   IpoSort.name => l10n.sortName,
 };
 
@@ -459,7 +465,7 @@ class _Indicator extends StatelessWidget {
   }
 }
 
-const _deepTeal = [Color(0xFF2E728B), Color(0xFF0F5D7A), Color(0xFF0B3F53)];
+final _deepTeal = BrandColors.heroGround.reversed.toList();
 
 /// The sheet's main action, on the brand gradient like the website's.
 class _GradientButton extends StatelessWidget {
@@ -483,7 +489,7 @@ class _GradientButton extends StatelessWidget {
           borderRadius: radius,
           // The logo's deep teal in both themes: white text stays readable
           // on it, where the dark theme's brighter accent would not.
-          gradient: const LinearGradient(colors: _deepTeal),
+          gradient: LinearGradient(colors: _deepTeal),
         ),
         child: Material(
           color: Colors.transparent,

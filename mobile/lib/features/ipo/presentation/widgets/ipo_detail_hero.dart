@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -13,7 +14,7 @@ import 'ipo_ui.dart';
 
 // The carousel's ground (hot_ipo_slide.dart), so an IPO opened from a
 // slide lands on the same colours it was tapped on.
-const _ground = [Color(0xFF0B3F53), Color(0xFF0F5D7A), Color(0xFF2E728B)];
+const _ground = BrandColors.heroGround;
 const _sky = Color(0xFF52B2D5);
 const _mint = Color(0xFF5EE6A8);
 const _coral = Color(0xFFFF9A85);

@@ -36,24 +36,44 @@ abstract final class AppTheme {
       brightness: brightness,
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
-    scheme = isDark
-        // A brand colour chosen for a light ground is usually too dark to
-        // read on a dark one, so dark mode keeps the seed's own light tone —
-        // what the website's dark theme does too.
-        ? scheme.copyWith(
-            primary: custom ? null : BrandColors.primaryOnDark,
-            secondary: secondary,
-            surface: custom ? null : BrandColors.surfaceDark,
+    // Surfaces stay the brand's clean neutrals whatever the seed: a seeded
+    // surface is tinted by it, which read muddy, and a festival theme
+    // should recolour the accent, not the paper.
+    final surfaces = isDark
+        ? (
+            surface: BrandColors.surfaceDark,
+            low: const Color(0xFF16242A),
+            container: const Color(0xFF223036),
+            high: const Color(0xFF26353C),
+            highest: const Color(0xFF2B3B42),
           )
-        : scheme.copyWith(
-            primary: seed,
-            secondary: secondary,
-            surface: custom ? null : BrandColors.surfaceLight,
+        : (
+            surface: BrandColors.surfaceLight,
+            low: const Color(0xFFF7FAFB),
+            container: const Color(0xFFEEF4F6),
+            high: const Color(0xFFE7EFF2),
+            highest: const Color(0xFFE0EAEE),
           );
+    scheme = scheme.copyWith(
+      // A brand colour chosen for a light ground is usually too dark to
+      // read on a dark one, so dark mode keeps the seed's own light tone —
+      // what the website's dark theme does too.
+      primary: isDark ? (custom ? null : BrandColors.primaryOnDark) : seed,
+      secondary: secondary ?? (custom ? null : BrandColors.secondary),
+      surface: surfaces.surface,
+      surfaceContainerLowest: isDark
+          ? BrandColors.backgroundDark
+          : BrandColors.surfaceLight,
+      surfaceContainerLow: surfaces.low,
+      surfaceContainer: surfaces.container,
+      surfaceContainerHigh: surfaces.high,
+      surfaceContainerHighest: surfaces.highest,
+      outlineVariant: isDark ? BrandColors.borderDark : BrandColors.borderLight,
+    );
 
-    final background = custom
-        ? scheme.surfaceContainerLowest
-        : (isDark ? BrandColors.backgroundDark : BrandColors.backgroundLight);
+    final background = isDark
+        ? BrandColors.backgroundDark
+        : BrandColors.backgroundLight;
     final border = isDark ? BrandColors.borderDark : BrandColors.borderLight;
 
     final base = ThemeData(
@@ -75,13 +95,19 @@ abstract final class AppTheme {
         backgroundColor: background,
         foregroundColor: scheme.onSurface,
       ),
+      // Cards float a little on light grounds (a soft blue-grey shadow)
+      // and are edged on dark ones, where a shadow does not show.
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: isDark ? 0 : 1.5,
+        shadowColor: const Color(0xFF0B3F53).withValues(alpha: 0.12),
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         color: scheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: border),
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: isDark ? border : border.withValues(alpha: 0.7),
+          ),
         ),
       ),
       dividerTheme: DividerThemeData(color: border, space: 1),

@@ -138,7 +138,76 @@ IpoDetails _details(Map<String, dynamic> scraped, Map<String, dynamic> manual) {
     ],
     registrarContact: _text(scraped['registrar_contact']),
     registrarAddress: _text(scraped['registrar_address']),
+    kpis: _kpis(scraped['kpis']),
+    peers: _peers(scraped['peers']),
   );
+}
+
+KpiValue? _kpiValue(Object? raw) {
+  if (raw == 'negative') return const KpiValue.negative();
+  final n = readDouble(raw);
+  return n == null ? null : KpiValue(n);
+}
+
+(KpiValue?, KpiValue?)? _pair(Object? raw) {
+  if (raw is! List<Object?> || raw.isEmpty) return null;
+  final pre = _kpiValue(raw[0]);
+  final post = raw.length > 1 ? _kpiValue(raw[1]) : null;
+  return pre == null && post == null ? null : (pre, post);
+}
+
+Kpis? _kpis(Object? raw) {
+  if (raw is! Map<String, dynamic>) return null;
+  final periods = readStringList(raw['periods']);
+  final rows = [
+    if (raw['rows'] case final List<Object?> list)
+      for (final row in list)
+        if (row is Map<String, dynamic> && row['key'] is String)
+          KpiRow(
+            key: row['key'] as String,
+            unit: row['unit'] == 'x' ? KpiUnit.times : KpiUnit.percent,
+            values: [
+              for (var i = 0; i < periods.length; i++)
+                if (row['values'] case final List<Object?> values
+                    when i < values.length)
+                  _kpiValue(values[i])
+                else
+                  null,
+            ],
+          ),
+  ].where((row) => row.values.any((v) => v != null)).toList();
+  final valuation = raw['valuation'] is Map<String, dynamic>
+      ? raw['valuation'] as Map<String, dynamic>
+      : const <String, dynamic>{};
+  final kpis = Kpis(
+    periods: periods,
+    rows: rows,
+    eps: _pair(valuation['eps']),
+    pe: _pair(valuation['pe']),
+    promoterHolding: _pair(valuation['promoter_holding']),
+    marketCapCrore: readDouble(valuation['market_cap_cr']),
+  );
+  return rows.isEmpty && !kpis.hasValuation ? null : kpis;
+}
+
+List<Peer> _peers(Object? raw) {
+  if (raw is! List<Object?>) return const [];
+  final peers = [
+    for (final peer in raw)
+      if (peer is Map<String, dynamic>)
+        if (_text(peer['name']) case final name?)
+          Peer(
+            name: name,
+            subject: peer['subject'] == true,
+            basis: _text(peer['basis']),
+            epsBasic: readDouble(peer['eps_basic']),
+            nav: readDouble(peer['nav']),
+            pe: readDouble(peer['pe']),
+            ronw: readDouble(peer['ronw']),
+          ),
+  ];
+  // A comparison needs something to compare against.
+  return peers.any((p) => !p.subject) ? peers : const [];
 }
 
 CategoryBook? _book(Object? raw) {

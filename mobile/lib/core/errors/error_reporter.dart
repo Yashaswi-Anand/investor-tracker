@@ -78,7 +78,11 @@ class ErrorReporter {
     try {
       final message = _clip(_messageOf(error), _maxMessage);
       final where = _clip(currentScreen, _maxWhere);
-      final id = logId('app', message.isEmpty ? 'Unknown error' : message, where);
+      final id = logId(
+        'app',
+        message.isEmpty ? 'Unknown error' : message,
+        where,
+      );
       if (_sentIds.contains(id) || _sent >= _perLaunch) return;
       _sentIds.add(id);
       _sent += 1;
@@ -119,10 +123,7 @@ class ErrorReporter {
   @visibleForTesting
   static String scrub(String text) {
     return text
-        .replaceAll(
-          RegExp(r'eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}'),
-          '[token]',
-        )
+        .replaceAll(RegExp(r'eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}'), '[token]')
         .replaceAll(
           RegExp(r'Bearer\s+[\w.~+/=-]+', caseSensitive: false),
           'Bearer [hidden]',

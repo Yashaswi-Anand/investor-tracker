@@ -25,6 +25,7 @@ import '../providers/ipo_providers.dart';
 import '../widgets/ipo_application_sections.dart';
 import '../widgets/ipo_charts.dart';
 import '../widgets/ipo_detail_hero.dart';
+import '../widgets/ipo_kpi_section.dart';
 import '../widgets/ipo_ui.dart';
 
 /// Everything about one IPO.
@@ -143,48 +144,59 @@ class IpoDetailPage extends ConsumerWidget {
                   EntranceFade(index: 3, child: _Timetable(ipo: ipo)),
                   const SizedBox(height: 12),
                   EntranceFade(index: 4, child: _IssueDetails(ipo: ipo)),
-                  ApplicationSizesCard(ipo: ipo),
+                  // Below the fold, each section rises in as it is scrolled
+                  // to (EntranceFade waits until it is on screen).
+                  EntranceFade(child: ApplicationSizesCard(ipo: ipo)),
                   const SizedBox(height: 12),
                   // Not built while hidden, so its history is not fetched.
                   if (!hideGmp) ...[
-                    EntranceFade(index: 5, child: _GmpHistory(ipo: ipo)),
+                    EntranceFade(child: _GmpHistory(ipo: ipo)),
                     const SizedBox(height: 12),
                   ],
-                  EntranceFade(index: 6, child: _Subscription(ipo: ipo)),
-                  AllotmentChanceCard(ipo: ipo),
+                  EntranceFade(child: _Subscription(ipo: ipo)),
+                  EntranceFade(child: AllotmentChanceCard(ipo: ipo)),
                   if (ipo.details.financials case final financials?) ...[
                     const SizedBox(height: 12),
-                    SectionCard(
-                      title: l10n.sectionFinancials,
-                      child: FinancialsView(financials: financials),
+                    EntranceFade(
+                      child: SectionCard(
+                        title: l10n.sectionFinancials,
+                        child: FinancialsView(financials: financials),
+                      ),
                     ),
                   ],
+                  EntranceFade(child: KeyIndicatorsCard(ipo: ipo)),
                   if (ipo.details.about != null) ...[
                     const SizedBox(height: 12),
-                    _About(ipo: ipo),
+                    EntranceFade(child: _About(ipo: ipo)),
                   ],
                   if (ipo.details.strengths.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    SectionCard(
-                      title: l10n.sectionStrengths,
-                      child: _Bullets(items: ipo.details.strengths),
+                    EntranceFade(
+                      child: SectionCard(
+                        title: l10n.sectionStrengths,
+                        child: _Bullets(items: ipo.details.strengths),
+                      ),
                     ),
                   ],
                   if (ipo.details.risks.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    SectionCard(
-                      title: l10n.sectionRisks,
-                      child: _Bullets(items: ipo.details.risks),
+                    EntranceFade(
+                      child: SectionCard(
+                        title: l10n.sectionRisks,
+                        child: _Bullets(items: ipo.details.risks),
+                      ),
                     ),
                   ],
                   if (ipo.leadManagers.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    SectionCard(
-                      title: l10n.sectionLeadManagers,
-                      child: _Bullets(items: ipo.leadManagers),
+                    EntranceFade(
+                      child: SectionCard(
+                        title: l10n.sectionLeadManagers,
+                        child: _Bullets(items: ipo.leadManagers),
+                      ),
                     ),
                   ],
-                  OfferDocumentsCard(ipo: ipo),
+                  EntranceFade(child: OfferDocumentsCard(ipo: ipo)),
                   IpoNewsSection(ipo: ipo),
                 ],
               ),

@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../config/env.dart';
 import '../../../core/providers/core_providers.dart';
@@ -48,6 +52,11 @@ class SettingsPage extends StatelessWidget {
                     Icons.notifications_active_outlined,
                     l10n.settingsNotifications,
                     const NotificationSettingsSection(),
+                  ),
+                  (
+                    Icons.support_agent_rounded,
+                    l10n.settingsHelpTitle,
+                    const _HelpCard(),
                   ),
                   (
                     Icons.shield_outlined,
@@ -316,6 +325,112 @@ class _MiniScreen extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Rate and share the app, the FAQs and the way to reach us. The FAQ and
+/// contact pages are the website's, opened in the in-app browser like the
+/// privacy policy, so there is one copy of each to keep right.
+class _HelpCard extends ConsumerWidget {
+  const _HelpCard();
+
+  /// The Play listing of the released app, whichever flavour is running:
+  /// a dev or staging build has its own package id that the store lacks.
+  static Uri playListing(String packageName) {
+    final released = packageName.replaceFirst(RegExp(r'\.(dev|staging)$'), '');
+    return Uri.https('play.google.com', '/store/apps/details', {
+      'id': released,
+    });
+  }
+
+  static Future<void> _rate(Uri listing) async {
+    // The Play Store app first; the web listing if it is not installed.
+    final market = Uri.parse(
+      'market://details?id=${listing.queryParameters['id']}',
+    );
+    try {
+      if (await launchUrl(market, mode: LaunchMode.externalApplication)) {
+        return;
+      }
+    } on Object catch (error) {
+      debugPrint('Play Store app unavailable: $error');
+    }
+    try {
+      await launchUrl(listing, mode: LaunchMode.externalApplication);
+    } on Object catch (error) {
+      debugPrint('Could not open the listing: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final listing = playListing(ref.watch(packageInfoProvider).packageName);
+
+    Widget tile(
+      String key,
+      IconData icon,
+      String title,
+      String subtitle,
+      VoidCallback onTap, {
+      IconData trailing = Icons.chevron_right_rounded,
+    }) => ListTile(
+      key: ValueKey(key),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Icon(icon, color: scheme.primary),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text(subtitle),
+      trailing: Icon(trailing, size: 20),
+      onTap: onTap,
+    );
+    const divider = Divider(height: 1, indent: 16, endIndent: 16);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          tile(
+            'settings-rate',
+            Icons.star_rate_rounded,
+            l10n.settingsRateApp,
+            l10n.settingsRateAppSubtitle,
+            () => unawaited(_rate(listing)),
+            trailing: Icons.open_in_new_rounded,
+          ),
+          divider,
+          tile(
+            'settings-share',
+            Icons.ios_share_rounded,
+            l10n.settingsShareApp,
+            l10n.settingsShareAppSubtitle,
+            () => unawaited(
+              SharePlus.instance.share(
+                ShareParams(text: l10n.settingsShareMessage('$listing')),
+              ),
+            ),
+          ),
+          divider,
+          tile(
+            'settings-faq',
+            Icons.quiz_outlined,
+            l10n.settingsFaq,
+            l10n.settingsFaqSubtitle,
+            () => DeepLinkHandler.open(context, '/faq'),
+            trailing: Icons.open_in_new_rounded,
+          ),
+          divider,
+          tile(
+            'settings-support',
+            Icons.mail_outline_rounded,
+            l10n.settingsSupport,
+            l10n.settingsSupportSubtitle,
+            () => DeepLinkHandler.open(context, '/contact'),
+            trailing: Icons.open_in_new_rounded,
+          ),
+        ],
       ),
     );
   }

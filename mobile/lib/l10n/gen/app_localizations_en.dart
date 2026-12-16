@@ -1009,4 +1009,143 @@ class AppLocalizationsEn extends AppLocalizations {
   String lotsFrom(String count) {
     return '$count+ lots';
   }
+
+  @override
+  String get sortPrice => 'Price (high → low)';
+
+  @override
+  String get sortOpenDate => 'Open date (latest first)';
+
+  @override
+  String get sortCloseDate => 'Close date (latest first)';
+
+  @override
+  String get sortAllotmentDate => 'Allotment date (latest first)';
+
+  @override
+  String get sortListingDate => 'Listing date (latest first)';
+
+  @override
+  String get applicationsTitle => 'Applications';
+
+  @override
+  String applicationsUpTo(String count) {
+    return '≤ $count';
+  }
+
+  @override
+  String get applicationsReported => 'As reported by NSE';
+
+  @override
+  String applicationsMinimum(String lots) {
+    return 'Smallest application: $lots';
+  }
+
+  @override
+  String get applicationsFoot =>
+      '≤ is the most there could be: the shares bid divided by the smallest application in that category. Anyone who bid more makes the real count lower.';
+
+  @override
+  String get sectionKeyIndicators => 'Key indicators';
+
+  @override
+  String get kpiRoe => 'ROE';
+
+  @override
+  String get kpiRoce => 'ROCE';
+
+  @override
+  String get kpiRonw => 'RoNW';
+
+  @override
+  String get kpiDebtEquity => 'Debt / Equity';
+
+  @override
+  String get kpiPatMargin => 'PAT margin';
+
+  @override
+  String get kpiEbitdaMargin => 'EBITDA margin';
+
+  @override
+  String get kpiPriceToBook => 'Price to book';
+
+  @override
+  String get kpiNegative => 'Negative';
+
+  @override
+  String get valuationTitle => 'Valuation';
+
+  @override
+  String get valuationPre => 'Pre-issue';
+
+  @override
+  String get valuationPost => 'Post-issue';
+
+  @override
+  String get valuationEps => 'EPS';
+
+  @override
+  String get valuationPe => 'P/E';
+
+  @override
+  String get valuationPromoter => 'Promoter holding';
+
+  @override
+  String get valuationMarketCap => 'Market cap';
+
+  @override
+  String get peersTitle => 'Listed peers, from the RHP';
+
+  @override
+  String get peersPe => 'P/E';
+
+  @override
+  String get peersRonw => 'RoNW';
+
+  @override
+  String get peersEps => 'EPS';
+
+  @override
+  String get peersThisIpo => 'This IPO';
+
+  @override
+  String get peersNoPe => 'No P/E for the issuer in the RHP';
+
+  @override
+  String get kpiFoot =>
+      'As the company states them in its offer document. These are the issuer\'s own figures, not a rating.';
+
+  @override
+  String get settingsHelpTitle => 'Help & feedback';
+
+  @override
+  String get settingsRateApp => 'Rate the app';
+
+  @override
+  String get settingsRateAppSubtitle =>
+      'A review on Google Play helps others find us';
+
+  @override
+  String get settingsShareApp => 'Share the app';
+
+  @override
+  String get settingsShareAppSubtitle => 'Send IPO Investor to a friend';
+
+  @override
+  String settingsShareMessage(String url) {
+    return 'Track IPO GMP, subscription, allotment odds and listing dates in one app: $url';
+  }
+
+  @override
+  String get settingsFaq => 'FAQs';
+
+  @override
+  String get settingsFaqSubtitle =>
+      'GMP, subscription, allotment and more, explained';
+
+  @override
+  String get settingsSupport => 'Help & support';
+
+  @override
+  String get settingsSupportSubtitle => 'Report a wrong figure or a problem';
 }

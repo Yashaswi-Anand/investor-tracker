@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/brand_colors.dart';
@@ -48,16 +49,30 @@ class _GmpLineChartState extends State<GmpLineChart>
     duration: const Duration(milliseconds: 1800),
   );
   bool _started = false;
+  ValueListenable<bool>? _seen;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_started) return;
-    _started = true;
     if (Motion.reduced(context)) {
+      _started = true;
       _draw.value = 1;
       return;
     }
+    // Drawn when its card scrolls into view, not when the page is built.
+    final seen = RevealOnScroll.of(context);
+    if (!identical(seen, _seen)) {
+      _seen?.removeListener(_maybeStart);
+      _seen = seen..addListener(_maybeStart);
+    }
+    _maybeStart();
+  }
+
+  void _maybeStart() {
+    if (_started || !mounted || !(_seen?.value ?? true)) return;
+    _started = true;
+    _seen?.removeListener(_maybeStart);
     unawaited(
       _draw.forward().then((_) {
         if (mounted && widget.pulse) unawaited(_pulse.repeat());
@@ -80,6 +95,7 @@ class _GmpLineChartState extends State<GmpLineChart>
 
   @override
   void dispose() {
+    _seen?.removeListener(_maybeStart);
     _draw.dispose();
     _pulse.dispose();
     super.dispose();
@@ -368,15 +384,7 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Motion.reduced(context)) return _row(context, 1);
-    final delay = 120.0 * index;
-    const run = 1000.0;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: (delay + run).round()),
-      curve: Interval(delay / (delay + run), 1, curve: Curves.easeOutCubic),
-      builder: (context, t, _) => _row(context, t),
-    );
+    return GrowIn(delay: 120.0 * index, run: 1000, builder: _row);
   }
 
   Widget _row(BuildContext context, double t) {
@@ -523,78 +531,83 @@ class _FinancialsViewState extends State<FinancialsView> {
           onSelect: (key) => setState(() => _active = key),
         ),
         const SizedBox(height: 16),
-        SizedBox(
-          height: 170,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (var i = 0; i < periods.length; i++)
-                Expanded(
-                  child: MergeSemantics(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            values[i] == null
-                                ? Fmt.dash
-                                : Fmt.number(values[i]),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+        ValueListenableBuilder<bool>(
+          valueListenable: RevealOnScroll.of(context),
+          builder: (context, seen, _) => SizedBox(
+            height: 170,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < periods.length; i++)
+                  Expanded(
+                    child: MergeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              values[i] == null
+                                  ? Fmt.dash
+                                  : Fmt.number(values[i]),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          // Grows to its new height when the metric changes.
-                          AnimatedContainer(
-                            duration: Motion.reduced(context)
-                                ? Duration.zero
-                                : Duration(milliseconds: 450 + 70 * i),
-                            curve: Curves.easeOutCubic,
-                            height: values[i] == null
-                                ? 0
-                                : 110 * values[i]!.abs() / peak,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: (values[i] ?? 0) < 0
-                                    ? [
-                                        market.down,
-                                        market.down.withValues(alpha: 0.7),
-                                      ]
-                                    : [
-                                        theme.colorScheme.primary,
-                                        Color.lerp(
+                            const SizedBox(height: 4),
+                            // Rises from the baseline when the card comes
+                            // into view, and to its new height when the
+                            // metric changes.
+                            AnimatedContainer(
+                              duration: Motion.reduced(context)
+                                  ? Duration.zero
+                                  : Duration(milliseconds: 650 + 90 * i),
+                              curve: Curves.easeOutCubic,
+                              height: values[i] == null || !seen
+                                  ? 0
+                                  : 110 * values[i]!.abs() / peak,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: (values[i] ?? 0) < 0
+                                      ? [
+                                          market.down,
+                                          market.down.withValues(alpha: 0.7),
+                                        ]
+                                      : [
                                           theme.colorScheme.primary,
-                                          const Color(0xFF52B2D5),
-                                          0.6,
-                                        )!,
-                                      ],
-                              ),
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(8),
+                                          Color.lerp(
+                                            theme.colorScheme.primary,
+                                            const Color(0xFF52B2D5),
+                                            0.6,
+                                          )!,
+                                        ],
+                                ),
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(8),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _shortPeriod(periods[i]),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            const SizedBox(height: 6),
+                            Text(
+                              _shortPeriod(periods[i]),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),

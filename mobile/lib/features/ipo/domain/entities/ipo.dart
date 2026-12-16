@@ -74,6 +74,8 @@ final class IpoDetails {
     this.documents = const [],
     this.registrarContact,
     this.registrarAddress,
+    this.kpis,
+    this.peers = const [],
   });
 
   final String? about;
@@ -96,7 +98,88 @@ final class IpoDetails {
   final String? registrarContact;
   final String? registrarAddress;
 
+  /// The issuer's KPIs and valuation, as its offer document states them.
+  final Kpis? kpis;
+
+  /// Listed peers from the RHP, the issuer itself among them as subject.
+  final List<Peer> peers;
+
   static const IpoDetails empty = IpoDetails();
+}
+
+/// A KPI figure: a number, or [negative] where the source says only that
+/// it is below zero (a post-issue EPS on a loss, say).
+final class KpiValue {
+  const KpiValue(this.value) : negative = false;
+  const KpiValue.negative() : value = null, negative = true;
+
+  final double? value;
+  final bool negative;
+
+  bool get isBelowZero => negative || (value != null && value! < 0);
+}
+
+enum KpiUnit { percent, times }
+
+final class KpiRow {
+  const KpiRow({required this.key, required this.unit, required this.values});
+
+  /// roe, roce, ronw, debt_equity, pat_margin, ebitda_margin, price_to_book.
+  final String key;
+  final KpiUnit unit;
+
+  /// One per period, null where the issuer left it blank.
+  final List<KpiValue?> values;
+}
+
+final class Kpis {
+  const Kpis({
+    this.periods = const [],
+    this.rows = const [],
+    this.eps,
+    this.pe,
+    this.promoterHolding,
+    this.marketCapCrore,
+  });
+
+  final List<String> periods;
+  final List<KpiRow> rows;
+
+  /// Pre-issue and post-issue, in that order; either may be null.
+  final (KpiValue?, KpiValue?)? eps;
+  final (KpiValue?, KpiValue?)? pe;
+  final (KpiValue?, KpiValue?)? promoterHolding;
+  final double? marketCapCrore;
+
+  bool get hasValuation =>
+      eps != null ||
+      pe != null ||
+      promoterHolding != null ||
+      marketCapCrore != null;
+}
+
+final class Peer {
+  const Peer({
+    required this.name,
+    this.subject = false,
+    this.basis,
+    this.epsBasic,
+    this.nav,
+    this.pe,
+    this.ronw,
+  });
+
+  final String name;
+
+  /// True for the company that is issuing.
+  final bool subject;
+
+  /// Consolidated, Standalone or Restated.
+  final String? basis;
+  final double? epsBasic;
+  final double? nav;
+  final double? pe;
+  final double? ronw;
 }
 
 /// One investor category's bids, from NSE (scraper/sources/nse.py

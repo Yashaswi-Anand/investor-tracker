@@ -78,7 +78,11 @@ void main() {
 
     expect(find.byType(DemandDonut), findsOneWidget);
     expect(find.text('Where the money is'), findsOneWidget);
-    expect(find.byType(DemandBars), findsOneWidget);
+    // Demand, then applications: estimated, so marked ≤, QIBs left out.
+    expect(find.byType(DemandBars), findsNWidgets(2));
+    expect(find.text('Applications'), findsOneWidget);
+    expect(find.text('≤ 51,68,323'), findsOneWidget); // retail, 1 lot each
+    expect(find.textContaining('the most there could be'), findsOneWidget);
     expect(find.text('₹1,495 Cr'), findsOneWidget); // QIB demand
     expect(find.text('₹7,745 Cr'), findsOneWidget); // retail demand
 
@@ -111,6 +115,10 @@ void main() {
     expect(find.byType(LotZoneScale), findsOneWidget);
     expect(find.text('Individual (min)'), findsOneWidget);
     expect(find.byType(ChanceGauge), findsNothing);
-    expect(find.byType(DemandBars), findsOneWidget);
+    // NSE's own application counts: shown as they are, no ≤ and no note.
+    expect(find.byType(DemandBars), findsNWidgets(2));
+    expect(find.text('73'), findsOneWidget);
+    expect(find.textContaining('≤'), findsNothing);
+    expect(find.text('As reported by NSE'), findsNWidgets(2));
   });
 }

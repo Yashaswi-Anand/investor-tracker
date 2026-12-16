@@ -310,6 +310,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('GMP history'), 300);
     expect(find.bySemanticsLabel(RegExp('GMP chart, 3 days')), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Subscription'), 300);
+    // The bars count up once scrolled into view; let them finish.
+    await tester.pumpAndSettle();
     expect(find.text('2.10x'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Chance of allotment'), 300);
     expect(find.text('1 : 2'), findsOneWidget); // retail 1.5x on the gauge

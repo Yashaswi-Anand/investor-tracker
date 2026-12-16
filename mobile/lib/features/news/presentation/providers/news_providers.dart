@@ -79,8 +79,7 @@ final shownNewsProvider = Provider<List<NewsArticle>?>((ref) {
   if (hidden.isEmpty) return articles;
   return [
     for (final article in articles)
-      if (article.ipoSlug == null || !hidden.contains(article.ipoSlug))
-        article,
+      if (article.ipoSlug == null || !hidden.contains(article.ipoSlug)) article,
   ];
 });
 

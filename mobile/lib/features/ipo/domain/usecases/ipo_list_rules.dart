@@ -190,6 +190,11 @@ enum IpoSort {
   closingSoon,
   issueSize,
   minInvestment,
+  price,
+  openDate,
+  closeDate,
+  allotmentDate,
+  listingDate,
   name;
 
   /// Orders by the grey market premium, which the site owner can hide.
@@ -412,6 +417,12 @@ final class FilterIpos {
       },
       IpoSort.issueSize => ipo.issueSizeCrore?.value,
       IpoSort.minInvestment => ipo.minInvestment,
+      IpoSort.price => ipo.priceBandHigh,
+      // Latest first, as on the website: a date is its day count.
+      IpoSort.openDate => _day(ipo.openDate),
+      IpoSort.closeDate => _day(ipo.closeDate),
+      IpoSort.allotmentDate => _day(ipo.allotmentDate),
+      IpoSort.listingDate => _day(ipo.listingDate),
       IpoSort.live || IpoSort.name => null,
     };
     final indexed = ipos.indexed.toList()
@@ -426,4 +437,9 @@ final class FilterIpos {
       });
     return [for (final (_, ipo) in indexed) ipo];
   }
+
+  static double? _day(CalendarDate? date) => date == null
+      ? null
+      : DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch /
+            Duration.millisecondsPerDay;
 }

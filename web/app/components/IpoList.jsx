@@ -71,6 +71,11 @@ const SORTS = [
   { key: "close", label: "Soonest first (countdown)" },
   { key: "issue", label: "Issue size (large → small)" },
   { key: "min", label: "Min investment (low → high)" },
+  { key: "price", label: "Price (high → low)" },
+  { key: "open_date", label: "Open date (latest first)" },
+  { key: "close_date", label: "Close date (latest first)" },
+  { key: "allotment_date", label: "Allotment date (latest first)" },
+  { key: "listing_date", label: "Listing date (latest first)" },
   { key: "name", label: "Company (A → Z)" },
 ];
 
@@ -92,6 +97,10 @@ const FIRST_DIR = {
   min: "asc",
   close: "asc",
   subs: "desc",
+  open_date: "desc",
+  close_date: "desc",
+  allotment_date: "desc",
+  listing_date: "desc",
 };
 
 /** Lifecycle order, so sorting by Status walks the timeline. */
@@ -295,6 +304,12 @@ function sortValue(ipo, key, today) {
       return timelineDays(ipo, today);
     case "subs":
       return ipo.subscription_total;
+    // ISO dates (YYYY-MM-DD) sort correctly as text; a missing date sinks.
+    case "open_date":
+    case "close_date":
+    case "allotment_date":
+    case "listing_date":
+      return ipo[key] ? String(ipo[key]).slice(0, 10) : null;
     default:
       return null;
   }

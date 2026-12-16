@@ -520,5 +520,69 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sortPrice": "Price (high → low)",
+  "sortOpenDate": "Open date (latest first)",
+  "sortCloseDate": "Close date (latest first)",
+  "sortAllotmentDate": "Allotment date (latest first)",
+  "sortListingDate": "Listing date (latest first)",
+  "applicationsTitle": "Applications",
+  "applicationsUpTo": "≤ {count}",
+  "@applicationsUpTo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationsReported": "As reported by NSE",
+  "applicationsMinimum": "Smallest application: {lots}",
+  "@applicationsMinimum": {
+    "placeholders": {
+      "lots": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationsFoot": "≤ is the most there could be: the shares bid divided by the smallest application in that category. Anyone who bid more makes the real count lower.",
+  "sectionKeyIndicators": "Key indicators",
+  "kpiRoe": "ROE",
+  "kpiRoce": "ROCE",
+  "kpiRonw": "RoNW",
+  "kpiDebtEquity": "Debt / Equity",
+  "kpiPatMargin": "PAT margin",
+  "kpiEbitdaMargin": "EBITDA margin",
+  "kpiPriceToBook": "Price to book",
+  "kpiNegative": "Negative",
+  "valuationTitle": "Valuation",
+  "valuationPre": "Pre-issue",
+  "valuationPost": "Post-issue",
+  "valuationEps": "EPS",
+  "valuationPe": "P/E",
+  "valuationPromoter": "Promoter holding",
+  "valuationMarketCap": "Market cap",
+  "peersTitle": "Listed peers, from the RHP",
+  "peersPe": "P/E",
+  "peersRonw": "RoNW",
+  "peersEps": "EPS",
+  "peersThisIpo": "This IPO",
+  "peersNoPe": "No P/E for the issuer in the RHP",
+  "kpiFoot": "As the company states them in its offer document. These are the issuer's own figures, not a rating.",
+  "settingsHelpTitle": "Help & feedback",
+  "settingsRateApp": "Rate the app",
+  "settingsRateAppSubtitle": "A review on Google Play helps others find us",
+  "settingsShareApp": "Share the app",
+  "settingsShareAppSubtitle": "Send IPO Investor to a friend",
+  "settingsShareMessage": "Track IPO GMP, subscription, allotment odds and listing dates in one app: {url}",
+  "@settingsShareMessage": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsFaq": "FAQs",
+  "settingsFaqSubtitle": "GMP, subscription, allotment and more, explained",
+  "settingsSupport": "Help & support",
+  "settingsSupportSubtitle": "Report a wrong figure or a problem"
 }

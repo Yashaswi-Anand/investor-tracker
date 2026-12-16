@@ -77,7 +77,8 @@ void main() {
           {
             'title': 'Photo story',
             'url': 'https://x.com/news/a',
-            'image': 'https://db.supabase.co/storage/v1/object/public/news-images/a.jpg',
+            'image':
+                'https://db.supabase.co/storage/v1/object/public/news-images/a.jpg',
             'card': 'https://x.com/news/a/opengraph-image',
             'aiImage': true,
           },
@@ -90,7 +91,10 @@ void main() {
         ],
       });
       expect(articles(article, 'Photo story').aiImage, isTrue);
-      expect(articles(article, 'Photo story').card, endsWith('/opengraph-image'));
+      expect(
+        articles(article, 'Photo story').card,
+        endsWith('/opengraph-image'),
+      );
       // Only a real `true` counts: anything else shows as a plain card.
       expect(articles(article, 'Card story').aiImage, isFalse);
       expect(articles(article, 'Card story').card, isNull);

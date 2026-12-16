@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../entities/ipo.dart';
 
 /// What an application costs in each investor category, and the odds of a
@@ -125,4 +127,38 @@ double? demandCrore(Ipo ipo, CategoryRow row) {
   final price = ipo.priceBandHigh;
   if (bid == null || price == null) return null;
   return bid * price / 1e7;
+}
+
+/// Applications in a category: NSE's own count when it publishes one,
+/// otherwise the MOST there could be — the shares bid divided by the
+/// smallest application the category accepts. Null for QIBs and when there
+/// is nothing to divide.
+///
+/// The estimate is a ceiling, not a guess at the real number: everyone who
+/// bid more than the minimum makes the true count smaller.
+({int count, bool estimated})? applicationCount(Ipo ipo, CategoryRow row) {
+  if (row.key == 'qib') return null;
+  if (row.applications case final n? when n > 0) {
+    return (count: n, estimated: false);
+  }
+  final lot = ipo.lotSize;
+  final bid = row.bid;
+  if (lot == null || lot <= 0 || bid == null || bid <= 0) return null;
+  final sme = ipo.board == IpoBoard.sme;
+  final price = ipo.priceBandHigh;
+  final perLot = price == null || price <= 0 ? null : lot * price;
+  final retailMax = perLot == null ? null : (retailCap / perLot).floor();
+  final shniMax = perLot == null ? null : (shniCap / perLot).floor();
+  final smeMin = ipo.minLots;
+  final minLots = switch (row.key) {
+    'retail' || 'employee' || 'shareholder' => sme ? smeMin : 1,
+    'nii' || 'nii_small' =>
+      sme ? smeMin + 1 : (retailMax == null ? null : retailMax + 1),
+    'nii_big' =>
+      shniMax == null ? null : math.max(shniMax + 1, sme ? smeMin + 1 : 1),
+    _ => null,
+  };
+  if (minLots == null || minLots <= 0) return null;
+  final count = bid ~/ (minLots * lot);
+  return count > 0 ? (count: count, estimated: true) : null;
 }

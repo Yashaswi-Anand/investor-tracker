@@ -51,7 +51,7 @@ export default async function sitemap() {
           },
         ]
       : []),
-    ...["/news", "/about", "/editorial", "/contact"].map((path) => ({
+    ...["/news", "/about", "/faq", "/editorial", "/contact"].map((path) => ({
       url: `${SITE.url}${path}`,
       lastModified: newest,
       changeFrequency: "daily",

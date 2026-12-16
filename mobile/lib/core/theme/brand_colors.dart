@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 abstract final class BrandColors {
   static const Color primary = Color(0xFF0F5D7A);
   static const Color primaryOnDark = Color(0xFF52B2D5);
+  static const Color secondary = Color(0xFF2E728B);
 
   static const Color backgroundLight = Color(0xFFF2F6F7);
   static const Color surfaceLight = Color(0xFFFBFDFE);
@@ -14,6 +15,14 @@ abstract final class BrandColors {
   static const Color backgroundDark = Color(0xFF0F1C22);
   static const Color surfaceDark = Color(0xFF1E2B31);
   static const Color borderDark = Color(0xFF2F3C42);
+
+  /// The deep teal ground behind headline cards (the IPO hero, the
+  /// featured slide), under white text.
+  static const List<Color> heroGround = [
+    Color(0xFF0B3F53),
+    Color(0xFF0F5D7A),
+    Color(0xFF2E728B),
+  ];
 
   static const String fontFamily = 'Plus Jakarta Sans';
 

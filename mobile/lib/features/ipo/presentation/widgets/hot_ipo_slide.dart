@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -10,7 +11,7 @@ import '../../domain/entities/ipo.dart';
 import 'ipo_ui.dart';
 
 /// The deep teal of the logo tile, top-left to bottom-right.
-const _ground = [Color(0xFF0B3F53), Color(0xFF0F5D7A), Color(0xFF2E728B)];
+const _ground = BrandColors.heroGround;
 const _sky = Color(0xFF52B2D5);
 
 /// A gain on the teal ground: brighter than the list's green, which is

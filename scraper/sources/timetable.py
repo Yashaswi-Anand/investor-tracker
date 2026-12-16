@@ -85,15 +85,38 @@ def _missing_columns(existing_row):
     }
 
 
-def _needs_company(existing_row):
-    """True when we have no description for this company yet.
+def _needs_company(existing_row, today=None):
+    """True when we have no description, or no KPIs yet, for this company.
 
     Without this the detail page is fetched only while a DATE is missing, so
     an IPO whose timetable arrived complete from the list payload would never
     have its page opened and would never get a description.
+
+    KPIs and the peer table usually appear only once the RHP is out, after
+    the description. A page that had none is looked at again at most once a
+    day, and never after listing — by then the issue's KPIs are history.
     """
-    details = (existing_row or {}).get("details") or {}
-    return not details.get("about")
+    existing_row = existing_row or {}
+    details = existing_row.get("details") or {}
+    if not details.get("about"):
+        return True
+    if details.get("kpis") or existing_row.get("listing_price"):
+        return False
+    today = today or datetime.date.today()
+    return details.get("kpi_checked") != today.isoformat()
+
+
+def ipo_page_path(path):
+    """The IPO's own page for a path from the GMP list.
+
+    The list points at the GMP page (/gmp/<name>/<id>/). The IPO page at
+    /ipo/<name>/<id>/ carries the same timetable, registrar and company text
+    plus the KPI table and the RHP's peer comparison, so reading it instead
+    costs no extra request.
+    """
+    if path and path.startswith("/gmp/"):
+        return "/ipo/" + path[len("/gmp/"):]
+    return path
 
 
 def flight_payload(html):
@@ -214,7 +237,7 @@ def _fetch_detail(source, path):
     if not path or not path.startswith("/") or path.startswith("//") or "://" in path:
         return {}
 
-    url = source["base_url"] + path
+    url = source["base_url"] + ipo_page_path(path)
     if not robots_allows(url, config.SCRAPER_USER_AGENT):
         print(f"  timetable: robots.txt disallows {path}")
         return {}
@@ -276,6 +299,16 @@ def _company_blob(page, flight):
     highlights = company.parse_highlights(page)
     if highlights:
         blob.update(highlights)
+
+    kpis = company.parse_kpis(page)
+    if kpis:
+        blob["kpis"] = kpis
+    peers = company.parse_peers(page)
+    if peers:
+        blob["peers"] = peers
+    # Remembered so a page without KPIs yet is not re-read on every run.
+    if blob:
+        blob["kpi_checked"] = datetime.date.today().isoformat()
 
     return blob
 

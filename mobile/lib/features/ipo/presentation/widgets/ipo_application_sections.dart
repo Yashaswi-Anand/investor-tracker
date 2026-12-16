@@ -286,8 +286,6 @@ class CategoryBookTable extends StatelessWidget {
                   caption: [
                     l10n.shareCount(Fmt.number(r.bid)),
                     if (r.times != null) Fmt.times(r.times),
-                    if (r.applications != null)
-                      l10n.applicationsCount(Fmt.number(r.applications)),
                   ].join(' · '),
                 ),
             ],
@@ -298,9 +296,53 @@ class CategoryBookTable extends StatelessWidget {
               book.allExchanges ? l10n.bookFootAll(at) : l10n.bookFootNse(at),
             ),
           ],
+          ..._applications(context, rows, label),
         ],
       ),
     );
+  }
+}
+
+extension on CategoryBookTable {
+  /// Applications per category as bars: NSE's count where it gives one,
+  /// otherwise the most there could be, marked ≤ and explained beneath.
+  List<Widget> _applications(
+    BuildContext context,
+    List<CategoryRow> rows,
+    String Function(String key) label,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final counted = [
+      for (final r in rows)
+        if (applicationCount(ipo, r) case final c?) (row: r, count: c),
+    ];
+    if (counted.isEmpty) return const [];
+    final anyEstimated = counted.any((e) => e.count.estimated);
+    return [
+      const SizedBox(height: 18),
+      Text(l10n.applicationsTitle, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 6),
+      DemandBars(
+        rows: [
+          for (final e in counted)
+            (
+              label: label(e.row.key),
+              value: e.count.count.toDouble(),
+              figure: e.count.estimated
+                  ? l10n.applicationsUpTo(Fmt.number(e.count.count))
+                  : Fmt.number(e.count.count),
+              nested: e.row.nested,
+              color: categoryColor(e.row.key),
+              caption: e.count.estimated ? null : l10n.applicationsReported,
+            ),
+        ],
+      ),
+      if (anyEstimated) ...[
+        const SizedBox(height: 8),
+        _Foot(l10n.applicationsFoot),
+      ],
+    ];
   }
 }
 
