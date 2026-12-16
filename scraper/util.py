@@ -93,10 +93,11 @@ def parse_lot_size(text):
     return to_int(match.group(1)) if match else None
 
 
-# Bidding ends at 5pm IST on the final day and the UPI mandate cut-off is
-# 5pm too, so by 6pm nobody can still apply. Before that hour the issue is
-# genuinely still open on its closing date.
-CLOSE_HOUR_IST = 18
+# Bidding ends at about 4:50pm IST on the final day and the UPI mandate
+# cut-off is 5pm, so from 5pm nobody can still apply. Before that hour the
+# issue is genuinely still open on its closing date. close_today.py writes
+# the change at 5pm rather than waiting for the next scrape.
+CLOSE_HOUR_IST = 17
 
 # Trading in a new issue opens at 10am IST on its listing day. Before that the
 # shares may already be in the demat account, but they cannot be sold — so an

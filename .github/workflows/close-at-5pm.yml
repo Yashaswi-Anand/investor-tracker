@@ -1,0 +1,66 @@
+# ===========================================================================
+# Close today's IPOs at 5pm IST.
+#
+# Bidding ends at about 4:50pm on the closing day and the UPI mandate cut-off
+# is 5pm, but the scraper only writes a new status when it runs — about
+# every two hours, whenever GitHub gets round to it. Until then the website
+# and the app showed the issue as Open to people who could no longer apply.
+#
+# This job does no scraping: it reads the issues still marked 'open' whose
+# closing date has come and moves them on (scraper/close_today.py). It takes
+# seconds.
+#
+# Three times, because GitHub's scheduler can start a run late or drop it:
+# 17:02, 17:17 and 17:37 IST (11:32, 11:47 and 12:07 UTC). The later ones
+# normally find nothing to do — a closed row is no longer 'open' — so extra
+# runs are harmless. Minutes off the quarter hours, which are the most
+# contended slots and the first dropped. The next scrape run applies the same
+# 5pm rule as a further backstop.
+# ===========================================================================
+
+name: close-at-5pm
+
+on:
+  schedule:
+    - cron: "32 11 * * *"
+    - cron: "47 11 * * *"
+    - cron: "7 12 * * *"
+  workflow_dispatch: {}        # manual run button
+
+concurrency:
+  group: close-at-5pm
+  cancel-in-progress: false
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Close today's IPOs
+        working-directory: scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python close_today.py
+
+      # Any step above failed: record it in the admin error log
+      # (/configuration?tab=errors on the website) with a link to this run.
+      - name: Report failure
+        if: ${{ failure() }}
+        working-directory: scraper
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install -q -r requirements.txt || true
+          python error_log.py action-failed

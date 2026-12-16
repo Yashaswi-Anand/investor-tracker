@@ -1471,13 +1471,13 @@ def test_mainboard_minimum_stays_one_lot():
 # --------------------------------------------------------------------------
 # Status ladder: upcoming -> open -> closed -> allotment -> listed
 # --------------------------------------------------------------------------
-def test_status_closes_at_six_pm_on_the_closing_day():
-    # Bidding and the UPI mandate both end at 5pm IST, so by 6pm nobody can
-    # still apply — but before that the issue really is still open.
+def test_status_closes_at_five_pm_on_the_closing_day():
+    # Bidding ends at about 4:50pm IST and the UPI mandate at 5pm, so from
+    # 5pm nobody can still apply — but before that the issue is still open.
     args = ("2026-08-24", "2026-08-27", None)
     assert util.derive_status(*args, today="2026-08-27", hour=9) == "open"
-    assert util.derive_status(*args, today="2026-08-27", hour=17) == "open"
-    assert util.derive_status(*args, today="2026-08-27", hour=18) == "closed"
+    assert util.derive_status(*args, today="2026-08-27", hour=16) == "open"
+    assert util.derive_status(*args, today="2026-08-27", hour=17) == "closed"
     assert util.derive_status(*args, today="2026-08-27", hour=23) == "closed"
 
 
