@@ -600,7 +600,9 @@ def test_carried_row_still_reaches_listed():
     """The whole point: promotion works for an IPO NSE no longer returns."""
     carried = {"slug": "tempsens", "name": "Tempsens", "status": "closed"}
     existing = {"locked": [], "listing_date": "2026-08-28"}
-    pipeline.apply_status(carried, existing, today="2026-08-28")
+    # The day after listing: on listing day itself the 10am bell decides,
+    # and the hour would come from the clock running the test.
+    pipeline.apply_status(carried, existing, today="2026-08-29")
     assert carried["status"] == "listed"
 
 

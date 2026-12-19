@@ -250,3 +250,89 @@ def test_plan_mode_sends_nothing(monkeypatch, capsys):
     monkeypatch.setitem(an.LOOKUPS, "bigshare", lambda *a: (_ for _ in ()).throw(AssertionError("sent")))
     an.run(plan_only=True)
     assert "would ask bigshare about a for AAAAA****A" in capsys.readouterr().out
+
+
+# -- MAS and Purva ------------------------------------------------------------
+
+
+class _Page:
+    def __init__(self, text, status=200):
+        self.text = text
+        self.status_code = status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise an.requests.HTTPError(str(self.status_code))
+
+
+class _PageSession:
+    def __init__(self, pages):
+        self.pages = pages
+
+    def get(self, url, **_):
+        return _Page(self.pages[url])
+
+
+MAS_OPT = """
+<FONT><b><U>IPO - SHREE SIDDHIVINAYAK GREENTECH INDUSTRIES LIMITED ALLOTMENT STATUS</U></b></FONT>
+<form name="form2"><a href="asearch.asp">Search on PAN No </a></form>
+<FONT><b><U>IPO - SHREE BALAJEE TAPES AND PACKAGING LIMITED ALLOTMENT STATUS</U></b></FONT>
+<form name="form2"><a href="ipo_asearch.asp">Search on PAN No </a></form>
+<!-- <FONT><U>IPO - OLD COMPANY LIMITED ALLOTMENT STATUS</U></FONT>
+<a href="old_asearch.asp">Search on PAN No</a> -->
+"""
+
+
+def test_registrar_key_knows_mas_and_purva_only_by_name_or_site():
+    assert an.registrar_key({"registrar": "Mas Services Limited"}) == "mas"
+    assert an.registrar_key({"registrar_url": "https://www.masserv.com/opt.asp"}) == "mas"
+    assert an.registrar_key({"registrar": "Purva Sharegistry (India) Pvt Ltd"}) == "purva"
+    # Integrated and Cameo ask for a CAPTCHA: not asked.
+    assert an.registrar_key({"registrar": "Integrated Registry Management Services"}) is None
+    assert an.registrar_key({"registrar": "Cameo Corporate Services Limited"}) is None
+
+
+def test_mas_directory_lists_open_issues_and_skips_commented_ones():
+    session = _PageSession({an.MAS_DIRECTORY: MAS_OPT})
+    assert an.mas_directory(session) == [
+        {"client_id": "asearch.asp", "name": "SHREE SIDDHIVINAYAK GREENTECH INDUSTRIES LIMITED"},
+        {"client_id": "ipo_asearch.asp", "name": "SHREE BALAJEE TAPES AND PACKAGING LIMITED"},
+    ]
+
+
+def test_mas_unknown_pan_is_not_applied():
+    page = '<td>"PAN NO. ENTERED BY YOU IS NOT CORRECT. PLEASE CHECK THE PAN NO."</td>'
+    assert an.parse_mas(page) == {"state": "none", "rows": [], "via": "MAS"}
+
+
+def test_mas_counts_when_both_are_named():
+    page = "<tr><td>Shares Applied</td><td>4,000</td></tr><tr><td>Shares Allotted</td><td>2000</td></tr>"
+    got = an.parse_mas(page)
+    assert got["state"] == "allotted"
+    assert got["rows"][0]["applied"] == 4000 and got["rows"][0]["allotted"] == 2000
+
+
+def test_mas_applied_but_not_allotted():
+    page = "<td>Shares Applied</td><td>2000</td><td>Shares Allotted</td><td>0</td>"
+    assert an.parse_mas(page)["state"] == "applied"
+
+
+def test_mas_page_it_cannot_read_saves_nothing():
+    # MAS's own footer talks about allotment dates: never a count.
+    page = "STATUS OF VARIOUS ACTIVITIES 1. Despatch of Allotment Advice : 19/11/2007"
+    assert an.parse_mas(page) is None
+
+
+def test_purva_directory_reads_the_company_list():
+    page = ('<select name="company_id" id="company_id" required>'
+            '<option value="" selected disabled>Choose a company...</option>'
+            '<option value="95" > Mother Agri Food Ltd </option></select>')
+    session = _PageSession({an.PURVA_PAGE: page})
+    assert an.purva_directory(session) == [{"client_id": "95", "name": "Mother Agri Food Ltd"}]
+
+
+def test_purva_no_record_is_not_applied_and_odd_pages_save_nothing():
+    assert an.parse_purva("<div>No record found. Please re-check your PAN.</div>")["state"] == "none"
+    assert an.parse_purva("<h2>IPO Allotment Query</h2>") is None
+    got = an.parse_purva("<td>Applied</td><td>300</td><td>Allotted</td><td>0</td>")
+    assert got["state"] == "applied"

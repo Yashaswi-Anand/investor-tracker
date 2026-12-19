@@ -17,9 +17,17 @@ with no CAPTCHA and nothing built to stop a script:
                server and says so (Status RATELIMIT/WARMING, HTTP 429/503);
                we stop asking it for the night when it does.
     Maashitla  GET .../prod/check/{company}?pan=... (404 = no application).
+    MAS        POST the PAN form of the issue's own page on masserv.com
+               (one page per open issue, listed on opt.asp).
+    Purva      POST /investor-service/ipo-query with the page's own CSRF
+               token and the issue's company_id.
+For MAS and Purva only two replies are trusted: "no record" (not applied),
+and a page that names both the shares applied and the shares allotted. Any
+other reply is logged and nothing is saved, so a changed page can never
+write a wrong answer.
 Not here, on purpose: MUFG Intime (its lookup needs a token made by
 obfuscated code in its page — rebuilding that would be getting round a
-protection), Cameo and NSE (CAPTCHA), KFin (it now refuses scripts the list
+protection), Cameo, Integrated and NSE (CAPTCHA), KFin (it now refuses scripts the list
 of issue ids its lookup needs). Those keep the reader's "Copy PAN & open".
 
 HOW POLITE. One request at a time, a few seconds apart per registrar, a cap
@@ -40,7 +48,9 @@ Run:  python allotment_nightly.py            (check and save)
 
 import argparse
 import datetime
+import html as html_lib
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -69,6 +79,9 @@ BIGSHARE_PAGE = "https://ipo.bigshareonline.com/IPO_Status.html"
 BIGSHARE_LOOKUP = "https://ipo.bigshareonline.com/Data.aspx/FetchIpodetails"
 MAASHITLA_DIRECTORY = "https://api.maashitla.com/api/company-directory"
 MAASHITLA_LOOKUP = "https://z1dpqsxxrj.execute-api.ap-south-1.amazonaws.com/prod/check/"
+MAS_BASE = "https://www.masserv.com/"
+MAS_DIRECTORY = MAS_BASE + "opt.asp"
+PURVA_PAGE = "https://www.purvashare.com/investor-service/ipo-query"
 
 
 class Limited(Exception):
@@ -90,6 +103,10 @@ def registrar_key(row):
         return "bigshare"
     if "maashitla" in blob:
         return "maashitla"
+    if "masserv" in blob or blob.strip().startswith("mas services"):
+        return "mas"
+    if "purva" in blob:
+        return "purva"
     return None
 
 
@@ -258,7 +275,147 @@ def lookup_maashitla(session, company_slug, pan):
     return parse_maashitla(response.status_code, payload)
 
 
-LOOKUPS = {"bigshare": lookup_bigshare, "maashitla": lookup_maashitla}
+# -- MAS and Purva (HTML pages) ---------------------------------------------
+
+
+def _text(html):
+    """Visible words of a page, one space between them; comments, scripts
+    and styles dropped (MAS keeps old issues inside HTML comments)."""
+    html = re.sub(r"<!--.*?-->", " ", html or "", flags=re.S)
+    html = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S | re.I)
+    html = re.sub(r"<[^>]+>", " ", html)
+    html = html_lib.unescape(html)
+    return re.sub(r"\s+", " ", html).strip()
+
+
+_APPLIED = re.compile(r"\bapplied\b[^0-9]{0,40}?([0-9][0-9,]*)", re.I)
+_ALLOTTED = re.compile(r"\ballott?ed\b[^0-9]{0,40}?([0-9][0-9,]*)", re.I)
+
+
+def _counts(text, via):
+    """A result only when the page names both counts; None otherwise."""
+    applied = _APPLIED.search(text)
+    allotted = _ALLOTTED.search(text)
+    if not (applied and allotted):
+        return None
+    return summarise(
+        [{"applied": _number(applied.group(1)), "allotted": _number(allotted.group(1))}],
+        via,
+    )
+
+
+def _get(session, url, **kwargs):
+    response = session.get(
+        url,
+        headers={"User-Agent": config.SCRAPER_USER_AGENT, **kwargs.pop("headers", {})},
+        timeout=config.REQUEST_TIMEOUT_SECONDS,
+        **kwargs,
+    )
+    if response.status_code in (429, 503):
+        raise Limited(str(response.status_code))
+    response.raise_for_status()
+    return response
+
+
+def mas_directory(session):
+    """[{client_id: the issue's PAN-search page, name}] from opt.asp, which
+    lists each open issue as "IPO - NAME ALLOTMENT STATUS" with its own
+    "Search on PAN No" link."""
+    html = re.sub(r"<!--.*?-->", " ", _get(session, MAS_DIRECTORY).text, flags=re.S)
+    out = []
+    pattern = re.compile(
+        r"IPO\s*-\s*(.+?)\s+ALLOTMENT STATUS.*?href=\"?([^\"\s>]+)\"?[^>]*>\s*Search on PAN",
+        re.S | re.I,
+    )
+    for m in pattern.finditer(html):
+        name = _text(m.group(1))
+        page = m.group(2).strip()
+        if name and re.fullmatch(r"[A-Za-z0-9_\-]+\.asp", page):
+            out.append({"client_id": page, "name": name})
+    return out
+
+
+def parse_mas(html):
+    text = _text(html)
+    if "PAN NO. ENTERED BY YOU IS NOT CORRECT" in text.upper():
+        return summarise([], "MAS")
+    return _counts(text, "MAS")
+
+
+def lookup_mas(session, page, pan):
+    """The issue's PAN page names its own form (action and field); read it
+    each time rather than assume, then post the PAN to it."""
+    form_page = _get(session, MAS_BASE + page).text
+    action = re.search(r"<form[^>]*action=\"?([A-Za-z0-9_\-]+\.asp)", form_page, re.I)
+    field = re.search(r"<input[^>]*name=\"?([A-Za-z0-9_]+)\"?[^>]*maxLength=\"?10", form_page, re.I) or \
+        re.search(r"<input[^>]*maxLength=\"?10\"?[^>]*name=\"?([A-Za-z0-9_]+)", form_page, re.I)
+    button = re.search(r"<input[^>]*type=\"?submit\"?[^>]*name=\"?([A-Za-z0-9_]+)", form_page, re.I)
+    if not (action and field):
+        return None
+    data = {field.group(1): pan}
+    if button:
+        data[button.group(1)] = "Search"
+    response = session.post(
+        MAS_BASE + action.group(1),
+        data=data,
+        headers={"User-Agent": config.SCRAPER_USER_AGENT, "Referer": MAS_BASE + page},
+        timeout=config.REQUEST_TIMEOUT_SECONDS,
+    )
+    if response.status_code in (429, 503):
+        raise Limited(str(response.status_code))
+    response.raise_for_status()
+    return parse_mas(response.text)
+
+
+def purva_directory(session):
+    """[{client_id: company_id, name}] from the query page's company list."""
+    html = _get(session, PURVA_PAGE).text
+    select = re.search(r"<select[^>]*name=\"company_id\".*?</select>", html, re.S | re.I)
+    if not select:
+        return []
+    return [
+        {"client_id": value, "name": _text(name)}
+        for value, name in re.findall(r"<option value=\"(\d+)\"[^>]*>(.*?)</option>", select.group(0), re.S)
+    ]
+
+
+def parse_purva(html):
+    text = _text(html)
+    if "no record found" in text.lower():
+        return summarise([], "Purva")
+    return _counts(text, "Purva")
+
+
+def lookup_purva(session, company_id, pan):
+    """The page's own CSRF token (a cookie and a form field, as for any
+    visitor), then the query."""
+    page = _get(session, PURVA_PAGE).text
+    token = re.search(r"name=\"csrfmiddlewaretoken\" value=\"([^\"]+)\"", page)
+    if not token:
+        return None
+    response = session.post(
+        PURVA_PAGE,
+        data={
+            "csrfmiddlewaretoken": token.group(1),
+            "company_id": str(company_id),
+            "applicationNumber": "",
+            "panNumber": pan,
+        },
+        headers={"User-Agent": config.SCRAPER_USER_AGENT, "Referer": PURVA_PAGE},
+        timeout=config.REQUEST_TIMEOUT_SECONDS,
+    )
+    if response.status_code in (429, 503):
+        raise Limited(str(response.status_code))
+    response.raise_for_status()
+    return parse_purva(response.text)
+
+
+LOOKUPS = {
+    "bigshare": lookup_bigshare,
+    "maashitla": lookup_maashitla,
+    "mas": lookup_mas,
+    "purva": lookup_purva,
+}
 
 
 # -- Firestore --------------------------------------------------------------
@@ -400,21 +557,22 @@ def company_ids(issues, session):
     """{slug: the registrar's own id for the issue}, or no entry when it
     cannot be told for certain — a wrong id would answer for another IPO."""
     out = {}
-    directory = None
+    directories = {}
+    readers = {"maashitla": maashitla_directory, "mas": mas_directory, "purva": purva_directory}
     for issue in issues:
         key = issue["registrar_key"]
         if key == "bigshare":
             handoff = (issue.get("details") or {}).get("handoff") or {}
             if handoff.get("registrar") == "bigshare" and handoff.get("id"):
                 out[issue["slug"]] = handoff["id"]
-        elif key == "maashitla":
-            if directory is None:
+        elif key in readers:
+            if key not in directories:
                 try:
-                    directory = maashitla_directory(session)
-                except (requests.RequestException, ValueError) as error:
-                    print(f"  maashitla: company list unavailable ({error})")
-                    directory = []
-            hit = match_name(issue, directory)
+                    directories[key] = readers[key](session)
+                except (requests.RequestException, ValueError, Limited) as error:
+                    print(f"  {key}: company list unavailable ({type(error).__name__})")
+                    directories[key] = []
+            hit = match_name(issue, directories[key])
             if hit:
                 out[issue["slug"]] = hit["client_id"]
     return out
