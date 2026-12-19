@@ -251,7 +251,8 @@ export default function PrivacyPage() {
             <strong>What happens.</strong> Between 1 and 5 AM IST, for IPOs
             whose allotment came out in the past week, our server sends the PAN
             to that IPO&apos;s registrar&apos;s public allotment lookup — today
-            Bigshare Services and Maashitla Securities — the same lookup you
+            Bigshare Services, Maashitla Securities, MAS Services and Purva
+            Sharegistry — the same lookup you
             would use on their site, under their privacy policies.
           </li>
           <li>
