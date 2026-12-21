@@ -94,15 +94,6 @@ export default function EditorialPage() {
             </dd>
           </div>
           <div>
-            <dt>Grey market premium</dt>
-            <dd>
-              As reported by InvestorGain, IPO Watch and IPO Central. See the
-              limits below — this is
-              the one number on the site that cannot be verified against a
-              primary source.
-            </dd>
-          </div>
-          <div>
             <dt>News</dt>
             <dd>
               Written by {NEWS.author}. Each article is drafted with the help
@@ -135,22 +126,6 @@ export default function EditorialPage() {
             worse than a gap on a page people act on.
           </li>
         </ul>
-
-        <h2>The grey market premium, specifically</h2>
-        <p>
-          GMP is <strong>unofficial and unregulated</strong>. No exchange, no
-          regulator and no issuer publishes one. Every figure here is as reported
-          by InvestorGain, IPO Watch and IPO Central — what dealers are said
-          to be quoting:
-          it cannot be audited, it moves through the day, it is frequently
-          wrong, and a strong premium has repeatedly preceded a weak listing.
-        </p>
-        <p>
-          It is published because readers ask for it, not because it predicts
-          anything. {SITE.owner} does not trade in the grey market, deal in
-          &ldquo;subject to&rdquo; applications or Kostak rates, and has no
-          relationship with anyone who does.
-        </p>
 
         <h2>What this site does not do</h2>
         <ul className="policy-list">
@@ -191,7 +166,7 @@ export default function EditorialPage() {
         <h2 id="corrections">Corrections</h2>
         <p>
           Data collected automatically goes wrong — a band published late, a
-          premium a source got wrong, a date that moved. If a figure here does
+          figure a source got wrong, a date that moved. If a figure here does
           not match the exchange or the prospectus,{" "}
           <Link href="/contact">tell us</Link> and it will be fixed.
         </p>

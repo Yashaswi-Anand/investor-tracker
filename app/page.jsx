@@ -16,9 +16,9 @@ import TopGmp from "./components/TopGmp";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Live IPO Tracker — GMP, Subscription, Price Band, Allotment & Listing Dates",
+  title: "Live IPO Tracker — Subscription, Price Band, Allotment & Listing Dates",
   description:
-    "Track every Mainboard and SME IPO in India in one place: live GMP with daily history, subscription status (QIB/NII/Retail), price band, lot size, minimum investment, allotment and listing dates.",
+    "Track every Mainboard and SME IPO in India in one place: live subscription status (QIB/NII/Retail), price band, lot size, minimum investment, allotment and listing dates.",
   alternates: { canonical: "/" },
 };
 
@@ -70,7 +70,7 @@ export default async function HomePage() {
         "@type": "CollectionPage",
         "@id": `${SITE.url}/#webpage`,
         url: SITE.url,
-        name: "Live IPO Tracker — GMP, Subscription and Allotment",
+        name: "Live IPO Tracker — Subscription and Allotment",
         isPartOf: { "@id": `${SITE.url}/#website` },
         about: { "@id": `${SITE.url}/#organization` },
         // The reason anyone loads this page is that it is current. Saying so
