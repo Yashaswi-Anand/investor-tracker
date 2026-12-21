@@ -12,7 +12,6 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/news_article.dart';
-import '../../domain/highlight.dart';
 import '../providers/news_providers.dart';
 import '../widgets/news_tile.dart';
 
@@ -188,24 +187,8 @@ class _ArticleBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final paragraph in paragraphs) ...[
-                  // Its key figures and dates stand out (domain/highlight).
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        for (final part in splitHighlights(paragraph))
-                          TextSpan(
-                            text: part.text,
-                            style: part.key
-                                ? TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.colorScheme.onSurface,
-                                    backgroundColor: theme.colorScheme.primary
-                                        .withValues(alpha: 0.16),
-                                  )
-                                : null,
-                          ),
-                      ],
-                    ),
+                  Text(
+                    paragraph,
                     style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
                   ),
                   const SizedBox(height: 14),
@@ -229,10 +212,6 @@ class _ArticleBody extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
-                Text(
-                  l10n.newsArticleDisclaimer,
-                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                ),
               ],
             ),
           ),

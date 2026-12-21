@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../domain/notification_settings.dart';
@@ -131,19 +132,37 @@ class _Body extends ConsumerWidget {
                 else if (!active &&
                     state.permission == PushPermission.notDetermined)
                   _Note(text: l10n.notifAsks),
-                const Divider(height: 24),
-                for (final (type, label, hint) in types)
-                  SwitchListTile(
-                    title: Text(
-                      label,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(hint),
-                    value: state.settings.prefs[type] ?? true,
-                    onChanged: !active || state.busy
-                        ? null
-                        : (on) => unawaited(controller.setType(type, on)),
-                  ),
+                // The per-type switches fold away while IPO alerts are off,
+                // and unfold when they are turned on.
+                AnimatedSize(
+                  duration: Motion.medium,
+                  curve: Motion.enter,
+                  alignment: Alignment.topCenter,
+                  child: !active
+                      ? const SizedBox(width: double.infinity)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Divider(height: 24),
+                            for (final (type, label, hint) in types)
+                              SwitchListTile(
+                                title: Text(
+                                  label,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                subtitle: Text(hint),
+                                value: state.settings.prefs[type] ?? true,
+                                onChanged: state.busy
+                                    ? null
+                                    : (on) => unawaited(
+                                        controller.setType(type, on),
+                                      ),
+                              ),
+                          ],
+                        ),
+                ),
               ],
             ),
           ),

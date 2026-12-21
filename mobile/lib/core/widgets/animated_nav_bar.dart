@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -43,74 +45,73 @@ class AnimatedNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: isDark ? BrandColors.borderDark : BrandColors.borderLight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: (isDark ? Colors.black : scheme.primary).withValues(
-                alpha: isDark ? 0.45 : 0.14,
+      // Frosted glass: whatever scrolls behind the bar shows through,
+      // blurred, under a translucent tint and a light rim.
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: isDark ? 0.55 : 0.6),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.85),
               ),
-              blurRadius: 28,
-              offset: const Offset(0, 10),
             ),
-          ],
-        ),
-        child: SizedBox(
-          height: _height,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final slot = constraints.maxWidth / items.length;
-              return Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration: reduced ? Duration.zero : Motion.slow,
-                    curve: Motion.spring,
-                    left: slot * selectedIndex + _inset,
-                    width: slot - _inset * 2,
-                    top: _inset,
-                    bottom: _inset,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: BrandColors.gradient(scheme),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: scheme.primary.withValues(alpha: 0.35),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
+            child: SizedBox(
+              height: _height,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final slot = constraints.maxWidth / items.length;
+                  return Stack(
+                    children: [
+                      AnimatedPositioned(
+                        duration: reduced ? Duration.zero : Motion.slow,
+                        curve: Motion.spring,
+                        left: slot * selectedIndex + _inset,
+                        width: slot - _inset * 2,
+                        top: _inset,
+                        bottom: _inset,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(22),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: BrandColors.gradient(scheme),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: scheme.primary.withValues(alpha: 0.35),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          for (final (index, item) in items.indexed)
+                            Expanded(
+                              child: _NavButton(
+                                item: item,
+                                selected: index == selectedIndex,
+                                reduced: reduced,
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  onSelected(index);
+                                },
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      for (final (index, item) in items.indexed)
-                        Expanded(
-                          child: _NavButton(
-                            item: item,
-                            selected: index == selectedIndex,
-                            reduced: reduced,
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              onSelected(index);
-                            },
-                          ),
-                        ),
                     ],
-                  ),
-                ],
-              );
-            },
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),

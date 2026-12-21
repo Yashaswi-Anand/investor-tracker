@@ -321,7 +321,8 @@ void main() {
           matching: find.byType(SwitchListTile),
         ),
       );
-      expect(tile('Closes today').onChanged, isNull);
+      // Off: the per-type switches are folded away, not just greyed out.
+      expect(find.text('Closes today'), findsNothing);
 
       await tester.tap(find.text('IPO alerts'));
       await tester.pumpAndSettle();

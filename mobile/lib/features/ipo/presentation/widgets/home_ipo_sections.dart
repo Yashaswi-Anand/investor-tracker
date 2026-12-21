@@ -13,6 +13,7 @@ import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
+import '../../domain/usecases/ipo_list_rules.dart';
 import '../providers/ipo_providers.dart';
 import 'ipo_card.dart';
 import 'ipo_ui.dart';
@@ -167,8 +168,8 @@ class _CountTile extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                tint.withValues(alpha: isDark ? 0.24 : 0.13),
-                theme.colorScheme.surface,
+                tint.withValues(alpha: isDark ? 0.24 : 0.16),
+                theme.colorScheme.surface.withValues(alpha: 0.2),
               ],
             ),
           ),
@@ -344,13 +345,24 @@ class _RankBadge extends StatelessWidget {
 }
 
 /// The first few live and upcoming issues, with a way to the full list.
-class LiveIposSection extends ConsumerWidget {
+class LiveIposSection extends ConsumerStatefulWidget {
   const LiveIposSection({super.key, this.limit = 10});
 
   final int limit;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LiveIposSection> createState() => _LiveIposSectionState();
+}
+
+/// The boards the section's toggle offers; null is every board.
+const _homeBoards = <IpoBoard?>[null, IpoBoard.mainboard, IpoBoard.sme];
+
+class _LiveIposSectionState extends ConsumerState<LiveIposSection> {
+  IpoBoard? _board;
+
+  @override
+  Widget build(BuildContext context) {
+    final limit = widget.limit;
     final l10n = AppLocalizations.of(context);
     final list = ref.watch(ipoListProvider);
     if (!list.hasValue) {
@@ -399,8 +411,12 @@ class LiveIposSection extends ConsumerWidget {
     }
     // Live first, as the list sorts; when nothing is live, the most recent
     // allotments and listings, which is what people check next.
-    final ipos = ref.watch(sortedIposProvider).take(limit).toList();
-    if (ipos.isEmpty) return const SizedBox.shrink();
+    final sorted = ref.watch(sortedIposProvider);
+    if (sorted.isEmpty) return const SizedBox.shrink();
+    final ipos = sorted
+        .where((ipo) => _board == null || ipo.board == _board)
+        .take(limit)
+        .toList();
     final hideGmp = ref.watch(hideGmpHomeProvider);
 
     return Padding(
@@ -423,15 +439,41 @@ class LiveIposSection extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: () {
-                  ref.read(ipoFilterProvider.notifier).reset();
+                  ref.read(ipoFilterProvider.notifier)
+                    ..reset()
+                    ..applySheet(IpoFilter(boards: {?_board}));
                   context.go(RoutePaths.ipos);
                 },
                 child: Text(l10n.seeAll),
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          ToggleTabs(
+            key: const ValueKey('home-board-toggle'),
+            labels: [
+              l10n.filterAll,
+              for (final board in _homeBoards.skip(1)) boardLabel(l10n, board!),
+            ],
+            selected: _homeBoards.indexOf(_board),
+            onSelected: (index) => setState(() => _board = _homeBoards[index]),
+          ),
+          const SizedBox(height: 14),
+          if (ipos.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                l10n.noMatches,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           for (final (index, ipo) in ipos.indexed) ...[
             EntranceFade(
+              // Keyed by IPO, so switching board replays the entrance.
+              key: ValueKey(ipo.slug),
               index: index,
               child: IpoCard(ipo: ipo, hideGmp: hideGmp),
             ),

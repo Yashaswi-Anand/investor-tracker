@@ -92,7 +92,8 @@ void main() {
     await tester.tap(find.textContaining('Alpha Tech IPO subscribed'));
     await tester.pumpAndSettle();
     expect(find.textContaining('three times over'), findsOneWidget);
-    expect(find.textContaining('not investment advice'), findsOneWidget);
+    // No GMP disclaimer under the story: the owner asked for it gone.
+    expect(find.textContaining('grey-market indicator'), findsNothing);
 
     await tester.tap(find.text('View IPO details'));
     await tester.pumpAndSettle();

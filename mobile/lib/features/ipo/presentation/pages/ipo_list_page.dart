@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,6 +157,44 @@ class _ListBodyState extends ConsumerState<_ListBody> {
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
+        if (fromCache)
+          SliverToBoxAdapter(
+            child: ContentWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                child: _Notice(text: l10n.offlineList(Fmt.stamp(savedAt))),
+              ),
+            ),
+          ),
+        // The search stays pinned at the top while the list scrolls under it.
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _PinnedSearch(
+            child: ContentWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: SearchBar(
+                  controller: search,
+                  hintText: l10n.searchHint,
+                  leading: const Icon(Icons.search_rounded),
+                  elevation: const WidgetStatePropertyAll(0),
+                  trailing: [
+                    if (filter.query.isNotEmpty)
+                      IconButton(
+                        tooltip: l10n.clearFilters,
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          search.clear();
+                          controller.setQuery('');
+                        },
+                      ),
+                  ],
+                  onChanged: controller.setQuery,
+                ),
+              ),
+            ),
+          ),
+        ),
         SliverToBoxAdapter(
           child: ContentWidth(
             child: Padding(
@@ -163,28 +202,7 @@ class _ListBodyState extends ConsumerState<_ListBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (fromCache) ...[
-                    _Notice(text: l10n.offlineList(Fmt.stamp(savedAt))),
-                    const SizedBox(height: 10),
-                  ],
-                  SearchBar(
-                    controller: search,
-                    hintText: l10n.searchHint,
-                    leading: const Icon(Icons.search_rounded),
-                    elevation: const WidgetStatePropertyAll(0),
-                    trailing: [
-                      if (filter.query.isNotEmpty)
-                        IconButton(
-                          tooltip: l10n.clearFilters,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            search.clear();
-                            controller.setQuery('');
-                          },
-                        ),
-                    ],
-                    onChanged: controller.setQuery,
-                  ),
+                  _StatusToggle(filter: filter),
                   const SizedBox(height: 12),
                   _Toolbar(filter: filter),
                   if (filter.activeCount > 0) ...[
@@ -257,6 +275,80 @@ class _ListBodyState extends ConsumerState<_ListBody> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Holds the search bar at the top of the list once it scrolls up, on the
+/// page's own background so cards pass cleanly underneath.
+class _PinnedSearch extends SliverPersistentHeaderDelegate {
+  const _PinnedSearch({required this.child});
+
+  final Widget child;
+
+  // SearchBar's 56 plus the padding around it.
+  static const double _height = 68;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
+      // Frosted once cards slide under it; clear while nothing does.
+      ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: overlaps ? 18 : 0,
+            sigmaY: overlaps ? 18 : 0,
+          ),
+          child: ColoredBox(
+            color: overlaps
+                ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.35)
+                : Colors.transparent,
+            child: child,
+          ),
+        ),
+      );
+
+  @override
+  bool shouldRebuild(_PinnedSearch old) => old.child != child;
+}
+
+/// The statuses the quick toggle offers; null is every status.
+const _toggleStatuses = <IpoStatus?>[
+  null,
+  IpoStatus.open,
+  IpoStatus.upcoming,
+  IpoStatus.listed,
+];
+
+/// "All | Open | Upcoming | Listed" under the search: one tap to the
+/// status people switch between most. It sets the same status filter the
+/// sheet does; when the sheet has some other mix on, no tab is lit.
+class _StatusToggle extends ConsumerWidget {
+  const _StatusToggle({required this.filter});
+
+  final IpoFilter filter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final statuses = filter.statuses;
+    final selected = switch (statuses.length) {
+      0 => 0,
+      1 => _toggleStatuses.indexOf(statuses.single),
+      _ => -1,
+    };
+    return ToggleTabs(
+      key: const ValueKey('ipo-status-toggle'),
+      labels: [for (final s in _toggleStatuses) statusLabel(l10n, s)],
+      selected: selected,
+      onSelected: (index) => ref
+          .read(ipoFilterProvider.notifier)
+          .setStatus(_toggleStatuses[index]),
     );
   }
 }
@@ -346,7 +438,7 @@ class _PillButton extends StatelessWidget {
       child: Material(
         color: highlighted
             ? scheme.primary.withValues(alpha: 0.12)
-            : scheme.surfaceContainerHigh,
+            : scheme.surface.withValues(alpha: 0.5),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(

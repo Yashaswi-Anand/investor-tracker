@@ -76,10 +76,18 @@ abstract final class AppTheme {
         : BrandColors.backgroundLight;
     final border = isDark ? BrandColors.borderDark : BrandColors.borderLight;
 
+    // Glass: screens are see-through to the liquid background behind the
+    // app (core/widgets/liquid_background.dart), and cards are frosted
+    // translucent panes with a bright hairline edge.
+    final glass = scheme.surface.withValues(alpha: isDark ? 0.42 : 0.5);
+    final glassEdge = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : Colors.white.withValues(alpha: 0.85);
+
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: Colors.transparent,
     );
 
     final textTheme = _textTheme(
@@ -98,24 +106,31 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 1,
-        backgroundColor: background,
+        scrolledUnderElevation: 0,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: scheme.onSurface,
       ),
-      // Cards float a little on light grounds (a soft blue-grey shadow)
-      // and are edged on dark ones, where a shadow does not show.
+      // Frosted glass panes: translucent, edged with a soft light rim.
       cardTheme: CardThemeData(
-        elevation: isDark ? 0 : 1.5,
-        shadowColor: const Color(0xFF0B3F53).withValues(alpha: 0.12),
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
-        color: scheme.surface,
+        color: glass,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: isDark ? border : border.withValues(alpha: 0.7),
-          ),
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: glassEdge),
         ),
+      ),
+      // Sheets and dialogs stay nearly opaque, so their text reads cleanly.
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: background.withValues(alpha: 0.96),
+        surfaceTintColor: Colors.transparent,
+      ),
+      searchBarTheme: SearchBarThemeData(
+        backgroundColor: WidgetStatePropertyAll(glass),
+        side: WidgetStatePropertyAll(BorderSide(color: glassEdge)),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       dividerTheme: DividerThemeData(color: border, space: 1),
       filledButtonTheme: FilledButtonThemeData(
@@ -136,15 +151,20 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
       ),
       dialogTheme: DialogThemeData(
+        backgroundColor: background.withValues(alpha: 0.96),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),
       // New screens slide in from the side while the old one fades back.
+      // Transparent ground, so pushed screens (settings, details, articles)
+      // show the liquid background through their glass too.
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: Colors.transparent,
+          ),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),

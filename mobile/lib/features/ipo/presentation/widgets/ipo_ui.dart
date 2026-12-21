@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/calendar_date.dart';
@@ -114,6 +115,9 @@ class StatusPill extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final market = MarketColors.of(context);
     final l10n = AppLocalizations.of(context);
+    if (status == IpoStatus.open) {
+      return _OpenPill(label: statusLabel(l10n, status), color: market.up);
+    }
     final (Color? bg, Color? fg) = switch (status) {
       IpoStatus.open => (market.up.withValues(alpha: 0.14), market.up),
       IpoStatus.upcoming => (
@@ -127,6 +131,137 @@ class StatusPill extends StatelessWidget {
       label: statusLabel(l10n, status),
       background: bg,
       foreground: fg,
+    );
+  }
+}
+
+/// "● OPEN" on solid green, with a breathing dot, so an issue taking bids
+/// stands out from everything else in the list at a glance. The dot only
+/// moves where decorative motion is allowed (see [Motion.ambient]).
+class _OpenPill extends ConsumerWidget {
+  const _OpenPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // The dark theme's green is light, so it takes dark text.
+    final onColor = isDark ? const Color(0xFF00281A) : Colors.white;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.35),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 4, 11, 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PulseDot(
+              color: onColor,
+              moving: Motion.ambient(context, ref),
+              size: 12,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label.toUpperCase(),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w900,
+                color: onColor,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A row of equal-width tabs in one rounded track, the chosen one filled:
+/// "All | Mainboard | SME". [selected] is an index into [labels], or -1
+/// when none of them matches what is on screen.
+class ToggleTabs extends StatelessWidget {
+  const ToggleTabs({
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: Colors.white.withValues(
+            alpha: theme.brightness == Brightness.dark ? 0.10 : 0.85,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          for (final (index, label) in labels.indexed)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: index == selected,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSelected(index),
+                  child: AnimatedContainer(
+                    duration: Motion.quick,
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: index == selected ? scheme.primary : null,
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: index == selected
+                          ? [
+                              BoxShadow(
+                                color: scheme.primary.withValues(alpha: 0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: index == selected
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

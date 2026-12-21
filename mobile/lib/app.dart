@@ -6,6 +6,7 @@ import 'config/env.dart';
 import 'core/providers/core_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/liquid_background.dart';
 import 'features/app_config/presentation/providers/app_config_providers.dart';
 import 'features/app_config/presentation/widgets/app_gate.dart';
 import 'features/notifications/presentation/push_messages.dart';
@@ -38,8 +39,11 @@ class InvestorApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: language == null ? null : Locale(language),
       builder: (context, child) {
-        final gated = PushMessages(
-          child: AppGate(child: child ?? const SizedBox.shrink()),
+        // Every screen floats over the drifting liquid-bubble ground.
+        final gated = LiquidBackground(
+          child: PushMessages(
+            child: AppGate(child: child ?? const SizedBox.shrink()),
+          ),
         );
         if (Env.isProduction) return gated;
         // Dev and staging builds say so in the corner, so a screenshot of
