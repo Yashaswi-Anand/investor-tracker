@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "IPO News — Latest Indian IPO News and Updates",
   description:
-    "Indian IPO news explained simply: new issues, subscription, GMP, allotment and listings, with price band, lot and dates for every IPO. Updated through the day.",
+    "Indian IPO news explained simply: new issues, subscription, allotment and listings, with price band, lot and dates for every IPO. Updated through the day.",
   alternates: { canonical: "/news" },
 };
 

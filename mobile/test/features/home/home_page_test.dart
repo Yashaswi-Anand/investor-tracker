@@ -148,7 +148,7 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('2 / 2'), findsOneWidget);
-    expect(find.text('GMP and subscription'), findsOneWidget);
+    expect(find.text('Live subscription'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     // Allotment is not built yet, so it is not introduced.
     expect(find.text('Allotment in one tap'), findsNothing);

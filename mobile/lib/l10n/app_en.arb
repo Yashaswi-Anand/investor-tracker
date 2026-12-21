@@ -32,7 +32,7 @@
   "homeGreeting": "IPOs today",
   "quickLinksTitle": "Explore",
   "quickLinkIpos": "All IPOs",
-  "quickLinkIposHint": "GMP, subscription and dates",
+  "quickLinkIposHint": "Subscription, price band and dates",
   "quickLinkAllotment": "Allotment",
   "quickLinkAllotmentHint": "Check your PAN's status",
   "quickLinkNews": "News",
@@ -43,8 +43,8 @@
   "errorGeneric": "Something went wrong. Try again.",
   "onboardingTitle1": "Every IPO, one place",
   "onboardingBody1": "Mainboard and SME issues with dates, price bands and lot sizes.",
-  "onboardingTitle2": "GMP and subscription",
-  "onboardingBody2": "Grey market premium and live subscription, updated through the day.",
+  "onboardingTitle2": "Live subscription",
+  "onboardingBody2": "Live subscription by investor category, updated through the day.",
   "onboardingTitle3": "Allotment in one tap",
   "onboardingBody3": "Save your PANs once and check every allotment from the app.",
   "bannerLabel": "{title}. Banner {index} of {count}.",
@@ -323,7 +323,7 @@
   "newsKicker": "Updated through the day",
   "newsLede": "What is happening in Indian IPOs today, explained simply.",
   "newsUnavailable": "No news yet. Check back soon.",
-  "newsDisclaimer": "Articles are written by IPO Investor from reported facts and our own IPO data. GMP is an unofficial grey-market indicator. Nothing here is investment advice.",
+  "newsDisclaimer": "Articles are written by IPO Investor from reported facts and our own IPO data. Nothing here is investment advice.",
   "newsReadStory": "Read more",
   "newsJustNow": "Just now",
   "newsMinutesAgo": "{count} min ago",
@@ -404,9 +404,9 @@
   "settingsThemeHint": "System follows your phone's light or dark mode.",
   "settingsAbout": "About",
   "settingsVersion": "App version",
-  "splashTagline": "IPO dates, GMP and subscription in one place",
+  "splashTagline": "IPO dates, price band and subscription in one place",
   "splashChipDates": "IPO dates",
-  "splashChipGmp": "Live GMP",
+  "splashChipGmp": "Price band",
   "splashChipSubscription": "Subscription",
   "notifToday": "Today",
   "notifYesterday": "Yesterday",
@@ -418,7 +418,7 @@
   "@playUpdateRestart": {
     "description": "Snack bar action that restarts the app to install the downloaded update."
   },
-  "newsArticleDisclaimer": "GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.",
+  "newsArticleDisclaimer": "This article is for information only and is not investment advice.",
   "newsViewIpo": "View IPO details",
   "newsArticleMissing": "This article isn't available right now.",
   "sectionApplicationSizes": "Application sizes",
@@ -573,7 +573,7 @@
   "settingsRateAppSubtitle": "A review on Google Play helps others find us",
   "settingsShareApp": "Share the app",
   "settingsShareAppSubtitle": "Send IPO Investor to a friend",
-  "settingsShareMessage": "Track IPO GMP, subscription, allotment odds and listing dates in one app: {url}",
+  "settingsShareMessage": "Track IPO subscription, allotment odds and listing dates in one app: {url}",
   "@settingsShareMessage": {
     "placeholders": {
       "url": {
@@ -582,7 +582,7 @@
     }
   },
   "settingsFaq": "FAQs",
-  "settingsFaqSubtitle": "GMP, subscription, allotment and more, explained",
+  "settingsFaqSubtitle": "Subscription, allotment and more, explained",
   "settingsSupport": "Help & support",
   "settingsSupportSubtitle": "Report a wrong figure or a problem",
   "liveTitle": "Watch live",

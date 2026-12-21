@@ -5005,3 +5005,118 @@ a.ipo-pager-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 .peer-table tr[data-subject] td { background: var(--primary-soft); font-weight: 600; }
 .peer-table .peer-tag { margin-left: 8px; color: var(--primary); }
 .peer-table .peer-basis { display: block; font-weight: 400; }
+
+/* ==========================================================================
+   Glass — frosted surfaces in both themes.
+
+   Glass needs something behind it to blur, so the page carries a faint,
+   fixed wash of the brand teal; the cards and controls that sit on it are
+   translucent with a bright top edge. The tokens flip per theme like
+   everything else. Text keeps its contrast: the panes stay at least 62%
+   opaque over a background that is itself near --bg.
+
+   Left opaque on purpose: the sticky header (a backdrop-filter there would
+   become the containing block for its fixed drop-down menus) and pinned
+   table cells (they must hide the columns scrolling under them).
+   ========================================================================== */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 1px 2px rgba(15, 28, 34, 0.05), 0 10px 30px -14px rgba(15, 93, 122, 0.28);
+  --glass-blur: blur(16px) saturate(170%);
+  --page-wash:
+    radial-gradient(900px 520px at 8% 12%, rgba(46, 114, 139, 0.16), transparent 60%),
+    radial-gradient(760px 480px at 95% 40%, rgba(82, 178, 213, 0.18), transparent 62%),
+    radial-gradient(820px 520px at 30% 100%, rgba(15, 93, 122, 0.12), transparent 60%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-bg: rgba(30, 43, 49, 0.58);
+    --glass-bg-strong: rgba(30, 43, 49, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+    --page-wash:
+      radial-gradient(900px 520px at 8% 12%, rgba(46, 114, 139, 0.22), transparent 60%),
+      radial-gradient(760px 480px at 95% 40%, rgba(82, 178, 213, 0.1), transparent 62%),
+      radial-gradient(820px 520px at 30% 100%, rgba(15, 93, 122, 0.18), transparent 60%);
+  }
+}
+:root[data-theme="dark"] {
+  --glass-bg: rgba(30, 43, 49, 0.58);
+  --glass-bg-strong: rgba(30, 43, 49, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  --page-wash:
+    radial-gradient(900px 520px at 8% 12%, rgba(46, 114, 139, 0.22), transparent 60%),
+    radial-gradient(760px 480px at 95% 40%, rgba(82, 178, 213, 0.1), transparent 62%),
+    radial-gradient(820px 520px at 30% 100%, rgba(15, 93, 122, 0.18), transparent 60%);
+}
+
+body {
+  background-color: var(--bg);
+  background-image: var(--page-wash);
+  background-attachment: fixed;
+}
+
+/* Panes: cards, lists, toolbars. */
+.ipo-card,
+.card,
+.detail-head,
+.news-link,
+.news-toolbar,
+.account-tile,
+.empty,
+.disclaimer,
+.table-wrap {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Controls: lighter touch, so they still read as things to press. */
+.tab,
+.chip,
+.search-input,
+.filter-trigger,
+.sort-select,
+.ghost-btn,
+.share-btn,
+.ipo-pager-btn,
+.scroll-jump {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+/* Floating layers sit over busy content, so they get the denser glass. */
+.menu-pop,
+.share-pop,
+.sheet-panel,
+.modal-panel,
+.news-filter-list {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+
+/* Readers who asked the OS for less transparency get the solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  body { background-image: none; }
+  .ipo-card, .card, .detail-head, .news-link, .news-toolbar, .account-tile,
+  .empty, .disclaimer, .table-wrap, .tab, .chip, .search-input,
+  .filter-trigger, .sort-select, .ghost-btn, .share-btn, .ipo-pager-btn,
+  .scroll-jump, .menu-pop, .share-pop, .sheet-panel, .modal-panel,
+  .news-filter-list {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -243,7 +243,7 @@ abstract class AppLocalizations {
   /// No description provided for @quickLinkIposHint.
   ///
   /// In en, this message translates to:
-  /// **'GMP, subscription and dates'**
+  /// **'Subscription, price band and dates'**
   String get quickLinkIposHint;
 
   /// No description provided for @quickLinkAllotment.
@@ -309,13 +309,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle2.
   ///
   /// In en, this message translates to:
-  /// **'GMP and subscription'**
+  /// **'Live subscription'**
   String get onboardingTitle2;
 
   /// No description provided for @onboardingBody2.
   ///
   /// In en, this message translates to:
-  /// **'Grey market premium and live subscription, updated through the day.'**
+  /// **'Live subscription by investor category, updated through the day.'**
   String get onboardingBody2;
 
   /// No description provided for @onboardingTitle3.
@@ -1209,7 +1209,7 @@ abstract class AppLocalizations {
   /// No description provided for @newsDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Articles are written by IPO Investor from reported facts and our own IPO data. GMP is an unofficial grey-market indicator. Nothing here is investment advice.'**
+  /// **'Articles are written by IPO Investor from reported facts and our own IPO data. Nothing here is investment advice.'**
   String get newsDisclaimer;
 
   /// No description provided for @newsReadStory.
@@ -1527,7 +1527,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashTagline.
   ///
   /// In en, this message translates to:
-  /// **'IPO dates, GMP and subscription in one place'**
+  /// **'IPO dates, price band and subscription in one place'**
   String get splashTagline;
 
   /// No description provided for @splashChipDates.
@@ -1539,7 +1539,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashChipGmp.
   ///
   /// In en, this message translates to:
-  /// **'Live GMP'**
+  /// **'Price band'**
   String get splashChipGmp;
 
   /// No description provided for @splashChipSubscription.
@@ -1575,7 +1575,7 @@ abstract class AppLocalizations {
   /// No description provided for @newsArticleDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.'**
+  /// **'This article is for information only and is not investment advice.'**
   String get newsArticleDisclaimer;
 
   /// No description provided for @newsViewIpo.
@@ -2109,7 +2109,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShareMessage.
   ///
   /// In en, this message translates to:
-  /// **'Track IPO GMP, subscription, allotment odds and listing dates in one app: {url}'**
+  /// **'Track IPO subscription, allotment odds and listing dates in one app: {url}'**
   String settingsShareMessage(String url);
 
   /// No description provided for @settingsFaq.
@@ -2121,7 +2121,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFaqSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'GMP, subscription, allotment and more, explained'**
+  /// **'Subscription, allotment and more, explained'**
   String get settingsFaqSubtitle;
 
   /// No description provided for @settingsSupport.

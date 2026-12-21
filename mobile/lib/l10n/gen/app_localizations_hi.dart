@@ -76,7 +76,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quickLinkIpos => 'सभी IPO';
 
   @override
-  String get quickLinkIposHint => 'GMP, सब्सक्रिप्शन और तारीखें';
+  String get quickLinkIposHint => 'सब्सक्रिप्शन, प्राइस बैंड और तारीखें';
 
   @override
   String get quickLinkAllotment => 'अलॉटमेंट';
@@ -112,11 +112,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'मेनबोर्ड और SME इश्यू — तारीखें, प्राइस बैंड और लॉट साइज़ के साथ।';
 
   @override
-  String get onboardingTitle2 => 'GMP और सब्सक्रिप्शन';
+  String get onboardingTitle2 => 'लाइव सब्सक्रिप्शन';
 
   @override
-  String get onboardingBody2 =>
-      'ग्रे मार्केट प्रीमियम और लाइव सब्सक्रिप्शन, दिन भर अपडेट।';
+  String get onboardingBody2 => 'लाइव सब्सक्रिप्शन, दिन भर अपडेट।';
 
   @override
   String get onboardingTitle3 => 'एक टैप में अलॉटमेंट';
@@ -628,7 +627,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newsDisclaimer =>
-      'ये लेख IPO Investor ने रिपोर्ट किए गए तथ्यों और हमारे अपने IPO डेटा से लिखे हैं। GMP एक अनौपचारिक ग्रे-मार्केट संकेत है। यहाँ कुछ भी निवेश सलाह नहीं है।';
+      'ये लेख IPO Investor ने रिपोर्ट किए गए तथ्यों और हमारे अपने IPO डेटा से लिखे हैं। यहाँ कुछ भी निवेश सलाह नहीं है।';
 
   @override
   String get newsReadStory => 'आगे पढ़ें';
@@ -811,13 +810,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsVersion => 'ऐप वर्ज़न';
 
   @override
-  String get splashTagline => 'IPO तारीख़ें, GMP और सब्सक्रिप्शन एक जगह';
+  String get splashTagline =>
+      'IPO तारीख़ें, प्राइस बैंड और सब्सक्रिप्शन एक जगह';
 
   @override
   String get splashChipDates => 'IPO तारीख़ें';
 
   @override
-  String get splashChipGmp => 'लाइव GMP';
+  String get splashChipGmp => 'प्राइस बैंड';
 
   @override
   String get splashChipSubscription => 'सब्सक्रिप्शन';
@@ -836,7 +836,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newsArticleDisclaimer =>
-      'GMP एक अनौपचारिक ग्रे-मार्केट संकेत है और जल्दी बदल सकता है। यह लेख सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।';
+      'यह लेख सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।';
 
   @override
   String get newsViewIpo => 'IPO की पूरी जानकारी देखें';
@@ -1128,7 +1128,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String settingsShareMessage(String url) {
-    return 'IPO का GMP, सब्सक्रिप्शन, अलॉटमेंट के चांस और लिस्टिंग की तारीख़ें एक ऐप में: $url';
+    return 'IPO का सब्सक्रिप्शन, अलॉटमेंट के चांस और लिस्टिंग की तारीख़ें एक ऐप में: $url';
   }
 
   @override
@@ -1136,7 +1136,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsFaqSubtitle =>
-      'GMP, सब्सक्रिप्शन, अलॉटमेंट और बहुत कुछ, आसान भाषा में';
+      'सब्सक्रिप्शन, अलॉटमेंट और बहुत कुछ, आसान भाषा में';
 
   @override
   String get settingsSupport => 'मदद और सपोर्ट';

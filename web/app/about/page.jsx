@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CREDITS, FEATURES, NEWS, SITE } from "../../lib/config";
+import { FEATURES, NEWS, SITE } from "../../lib/config";
 
 // Who runs this and where the numbers come from. Written for two readers:
 // someone deciding whether to trust a GMP figure, and a reviewer deciding
@@ -37,17 +37,17 @@ export default function AboutPage() {
         <h2>What this is</h2>
         <p>
           A live tracker for Indian IPOs — every Mainboard and SME issue in one
-          list, with the figures people actually check before applying: grey
-          market premium and its day-by-day history, subscription across QIB,
+          list, with the figures people actually check before applying:
+          subscription across QIB,
           NII and retail, price band, lot size, the minimum application, and
           the dates for opening, closing, allotment and listing.
         </p>
         <p>
           It exists because that information is scattered. The exchange has the
-          mechanics, the registrar has the allotment, the grey market has the
-          premium, and the news has the context — and an applicant deciding on
+          mechanics, the registrar has the allotment, and the news has the
+          context — and an applicant deciding on
           the last day of a bidding window has neither the time nor the
-          patience to visit four places for one answer.
+          patience to visit three places for one answer.
         </p>
 
         <h2>Where the numbers come from</h2>
@@ -84,21 +84,6 @@ export default function AboutPage() {
             </dd>
           </div>
           <div>
-            <dt>Grey market premium</dt>
-            <dd>
-              As reported by{" "}
-              {CREDITS.gmp.map((s, i) => (
-                <span key={s.name}>
-                  {i > 0 ? (i === CREDITS.gmp.length - 1 ? " and " : ", ") : ""}
-                  <a href={s.url} target="_blank" rel="noopener noreferrer nofollow">
-                    {s.name}
-                  </a>
-                </span>
-              ))}
-              . Read the caution below before relying on it.
-            </dd>
-          </div>
-          <div>
             <dt>News</dt>
             <dd>
               Written by {NEWS.author}. Each article is drafted with the help
@@ -123,22 +108,6 @@ export default function AboutPage() {
           rather than your browser, and refreshed every half minute while the
           market trades. The time beside it is NSE&apos;s own stamp for that
           price.
-        </p>
-
-        <h2>About that grey market premium</h2>
-        <p>
-          The grey market is <strong>unofficial and unregulated</strong>. No
-          exchange, regulator or issuer publishes a GMP. Every figure here is
-          collected from third-party sites that report what dealers are said to
-          be quoting — it cannot be audited, it moves through the day, it is
-          frequently wrong, and a strong premium has repeatedly preceded a weak
-          listing.
-        </p>
-        <p>
-          We publish it because readers ask for it, not because it predicts
-          anything. We do not trade in the grey market, deal in
-          &ldquo;subject to&rdquo; applications or Kostak rates, and have no
-          connection to anyone who does.
         </p>
 
         <h2>What this deliberately does not do</h2>
@@ -175,7 +144,7 @@ export default function AboutPage() {
         <h2>Corrections</h2>
         <p>
           Data collected automatically goes wrong sometimes — a band NSE
-          published late, a premium a source got wrong, a date that changed. If
+          published late, a figure a source got wrong, a date that changed. If
           you find a figure that does not match the exchange or the
           prospectus, <Link href="/contact">tell us</Link> and it will be
           fixed. Until then, the prospectus and the exchange are right and this

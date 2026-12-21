@@ -233,7 +233,7 @@ const QUICK = [
   ...(FEATURES.allotmentCheck
     ? [{ href: "/allotment", icon: "check", title: "Check allotment", sub: "Your PANs, every issue" }]
     : []),
-  { href: "/", icon: "chart", title: "Live dashboard", sub: "GMP and subscription" },
+  { href: "/", icon: "chart", title: "Live dashboard", sub: "Subscription and dates" },
   { href: "/ipo", icon: "list", title: "All IPOs", sub: "Mainboard and SME" },
   { href: "/news", icon: "news", title: "IPO news", sub: "Latest headlines" },
 ];

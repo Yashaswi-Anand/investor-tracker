@@ -76,7 +76,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quickLinkIpos => 'அனைத்து IPO';
 
   @override
-  String get quickLinkIposHint => 'GMP, சந்தா, தேதிகள்';
+  String get quickLinkIposHint => 'சந்தா, விலை வரம்பு, தேதிகள்';
 
   @override
   String get quickLinkAllotment => 'அலாட்மென்ட்';
@@ -112,11 +112,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'மெயின்போர்டு மற்றும் SME வெளியீடுகள், தேதிகள், விலை வரம்பு, லாட் அளவுடன்.';
 
   @override
-  String get onboardingTitle2 => 'GMP மற்றும் சந்தா';
+  String get onboardingTitle2 => 'நேரடி சந்தா';
 
   @override
-  String get onboardingBody2 =>
-      'கிரே மார்க்கெட் பிரீமியம் மற்றும் நேரடி சந்தா, நாள் முழுவதும் புதுப்பிப்பு.';
+  String get onboardingBody2 => 'நேரடி சந்தா, நாள் முழுவதும் புதுப்பிப்பு.';
 
   @override
   String get onboardingTitle3 => 'ஒரே தட்டலில் அலாட்மென்ட்';
@@ -628,7 +627,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get newsDisclaimer =>
-      'கட்டுரைகளை IPO Investor, செய்தி உண்மைகள் மற்றும் எங்கள் IPO தரவிலிருந்து எழுதுகிறது. GMP அதிகாரப்பூர்வமற்ற கிரே-மார்க்கெட் குறியீடு. இங்கு எதுவும் முதலீட்டு ஆலோசனை அல்ல.';
+      'கட்டுரைகளை IPO Investor, செய்தி உண்மைகள் மற்றும் எங்கள் IPO தரவிலிருந்து எழுதுகிறது. இங்கு எதுவும் முதலீட்டு ஆலோசனை அல்ல.';
 
   @override
   String get newsReadStory => 'மேலும் படிக்க';
@@ -814,13 +813,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settingsVersion => 'ஆப் வெர்ஷன்';
 
   @override
-  String get splashTagline => 'IPO தேதிகள், GMP, சந்தா ஓரிடத்தில்';
+  String get splashTagline => 'IPO தேதிகள், விலை வரம்பு, சந்தா ஓரிடத்தில்';
 
   @override
   String get splashChipDates => 'IPO தேதிகள்';
 
   @override
-  String get splashChipGmp => 'நேரடி GMP';
+  String get splashChipGmp => 'விலை வரம்பு';
 
   @override
   String get splashChipSubscription => 'சந்தா';
@@ -839,7 +838,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get newsArticleDisclaimer =>
-      'GMP அதிகாரப்பூர்வமற்ற கிரே-மார்க்கெட் குறியீடு, விரைவாக மாறலாம். இந்தக் கட்டுரை தகவலுக்கு மட்டுமே, முதலீட்டு ஆலோசனை அல்ல.';
+      'இந்தக் கட்டுரை தகவலுக்கு மட்டுமே, முதலீட்டு ஆலோசனை அல்ல.';
 
   @override
   String get newsViewIpo => 'IPO விவரங்களைப் பார்';
@@ -1133,15 +1132,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String settingsShareMessage(String url) {
-    return 'IPO GMP, சந்தா, அலாட்மென்ட் வாய்ப்பு, பட்டியல் தேதிகளை ஒரே ஆப்பில் பாருங்கள்: $url';
+    return 'IPO சந்தா, அலாட்மென்ட் வாய்ப்பு, பட்டியல் தேதிகளை ஒரே ஆப்பில் பாருங்கள்: $url';
   }
 
   @override
   String get settingsFaq => 'அடிக்கடி கேட்கப்படும் கேள்விகள்';
 
   @override
-  String get settingsFaqSubtitle =>
-      'GMP, சந்தா, அலாட்மென்ட் மற்றும் பல, எளிமையாக';
+  String get settingsFaqSubtitle => 'சந்தா, அலாட்மென்ட் மற்றும் பல, எளிமையாக';
 
   @override
   String get settingsSupport => 'உதவி & ஆதரவு';

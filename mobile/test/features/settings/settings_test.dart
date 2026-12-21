@@ -123,13 +123,13 @@ void main() {
     expect(find.byType(SplashView), findsOneWidget);
     // What the app does, as chips; allotment is not offered yet.
     expect(find.text('IPO dates'), findsOneWidget);
-    expect(find.text('Live GMP'), findsOneWidget);
+    expect(find.text('Price band'), findsOneWidget);
     expect(find.text('Subscription'), findsOneWidget);
     expect(find.textContaining('allotment'), findsNothing);
     await tester.pump(const Duration(milliseconds: 1000));
     // Once faded in, a screen reader hears the tagline, not three chips.
     expect(
-      find.bySemanticsLabel(RegExp('IPO dates, GMP and subscription')),
+      find.bySemanticsLabel(RegExp('IPO dates, price band and subscription')),
       findsOneWidget,
     );
     expect(find.byType(SplashView), findsOneWidget);

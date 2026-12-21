@@ -7,7 +7,7 @@ export const revalidate = 600;
 
 export const metadata = {
   title: "FAQs",
-  description: `Answers to common questions about IPOs and ${SITE.name}: GMP, subscription, allotment odds, application sizes, KPIs and how the figures are sourced.`,
+  description: `Answers to common questions about IPOs and ${SITE.name}: subscription, allotment odds, application sizes, KPIs and how the figures are sourced.`,
   alternates: { canonical: "/faq" },
   robots: { index: true, follow: true },
 };
@@ -38,12 +38,8 @@ const GROUPS = [
     ],
   },
   {
-    title: "GMP and subscription",
+    title: "Subscription",
     items: [
-      {
-        q: "What is GMP?",
-        a: "The grey market premium: what unofficial traders say a share might list above its issue price. It is not regulated, it changes daily, and it is often wrong — treat it as a mood, not a forecast.",
-      },
       {
         q: "What does '58x subscribed' mean?",
         a: "Investors in that category bid for 58 times the shares set aside for them. Figures come from the exchanges during the bidding days and are shown per category, in shares and in ₹ crore.",
@@ -93,7 +89,7 @@ const GROUPS = [
       },
       {
         q: "How often is the data updated?",
-        a: "GMP and subscription refresh many times a day while issues are open. Each section shows when its figures were last updated.",
+        a: "Subscription figures refresh many times a day while issues are open. Each section shows when its figures were last updated.",
       },
       {
         q: "Something looks wrong. How do I tell you?",

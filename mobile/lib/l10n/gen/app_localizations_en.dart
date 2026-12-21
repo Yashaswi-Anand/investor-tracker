@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickLinkIpos => 'All IPOs';
 
   @override
-  String get quickLinkIposHint => 'GMP, subscription and dates';
+  String get quickLinkIposHint => 'Subscription, price band and dates';
 
   @override
   String get quickLinkAllotment => 'Allotment';
@@ -112,11 +112,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mainboard and SME issues with dates, price bands and lot sizes.';
 
   @override
-  String get onboardingTitle2 => 'GMP and subscription';
+  String get onboardingTitle2 => 'Live subscription';
 
   @override
   String get onboardingBody2 =>
-      'Grey market premium and live subscription, updated through the day.';
+      'Live subscription by investor category, updated through the day.';
 
   @override
   String get onboardingTitle3 => 'Allotment in one tap';
@@ -629,7 +629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsDisclaimer =>
-      'Articles are written by IPO Investor from reported facts and our own IPO data. GMP is an unofficial grey-market indicator. Nothing here is investment advice.';
+      'Articles are written by IPO Investor from reported facts and our own IPO data. Nothing here is investment advice.';
 
   @override
   String get newsReadStory => 'Read more';
@@ -816,13 +816,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersion => 'App version';
 
   @override
-  String get splashTagline => 'IPO dates, GMP and subscription in one place';
+  String get splashTagline =>
+      'IPO dates, price band and subscription in one place';
 
   @override
   String get splashChipDates => 'IPO dates';
 
   @override
-  String get splashChipGmp => 'Live GMP';
+  String get splashChipGmp => 'Price band';
 
   @override
   String get splashChipSubscription => 'Subscription';
@@ -841,7 +842,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newsArticleDisclaimer =>
-      'GMP is an unofficial grey-market indicator and can change quickly. This article is for information only and is not investment advice.';
+      'This article is for information only and is not investment advice.';
 
   @override
   String get newsViewIpo => 'View IPO details';
@@ -1133,7 +1134,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsShareMessage(String url) {
-    return 'Track IPO GMP, subscription, allotment odds and listing dates in one app: $url';
+    return 'Track IPO subscription, allotment odds and listing dates in one app: $url';
   }
 
   @override
@@ -1141,7 +1142,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFaqSubtitle =>
-      'GMP, subscription, allotment and more, explained';
+      'Subscription, allotment and more, explained';
 
   @override
   String get settingsSupport => 'Help & support';

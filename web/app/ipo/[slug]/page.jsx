@@ -81,21 +81,20 @@ export async function generateMetadata({ params }) {
   // to anyone searching its name — answering a question nobody was asking
   // and matching none of the queries it could still win.
   const titles = {
-    upcoming: `${label} IPO — Date, Price Band, GMP`,
-    open: `${label} IPO — GMP Today, Subscription Status`,
-    closed: `${label} IPO — Subscription, Allotment Date, GMP`,
+    upcoming: `${label} IPO — Date, Price Band, Lot Size`,
+    open: `${label} IPO — Subscription Status Today`,
+    closed: `${label} IPO — Subscription, Allotment Date`,
     allotment: `${label} IPO Allotment Status — Date & Listing`,
     listed: `${label} IPO — Listing Price, Share Price & Gain`,
   };
   const title = titles[ipo.status] || titles.upcoming;
 
-  const gmp = ipo.gmp != null ? `₹${ipo.gmp}` : "TBA";
   const descriptions = {
-    upcoming: `${label} IPO opens ${fmtDate(ipo.open_date, true)}. Price band ${band}, lot ${ipo.lot_size ?? "TBA"}, GMP ${gmp}. Dates, minimum investment and how to apply.`,
-    open: `${label} IPO GMP ${gmp} today. Price band ${band}, lot ${ipo.lot_size ?? "TBA"}. Live subscription by QIB, NII and retail. Closes ${fmtDate(ipo.close_date, true)}.`,
-    closed: `${label} IPO closed ${fmtDate(ipo.close_date, true)} — final subscription by category, GMP ${gmp}, allotment ${fmtDate(ipo.allotment_date, true)} and listing date.`,
-    allotment: `${label} IPO allotment ${fmtDate(ipo.allotment_date, true)}. Check status with the registrar, plus final subscription, GMP ${gmp} and listing on ${fmtDate(ipo.listing_date, true)}.`,
-    listed: `${label} IPO listed ${fmtDate(ipo.listing_date, true)} at ${ipo.listing_price != null ? `₹${ipo.listing_price}` : "TBA"}. Live share price, listing gain, and the full subscription and GMP record.`,
+    upcoming: `${label} IPO opens ${fmtDate(ipo.open_date, true)}. Price band ${band}, lot ${ipo.lot_size ?? "TBA"}. Dates, minimum investment and how to apply.`,
+    open: `${label} IPO is open today. Price band ${band}, lot ${ipo.lot_size ?? "TBA"}. Live subscription by QIB, NII and retail. Closes ${fmtDate(ipo.close_date, true)}.`,
+    closed: `${label} IPO closed ${fmtDate(ipo.close_date, true)} — final subscription by category, allotment ${fmtDate(ipo.allotment_date, true)} and listing date.`,
+    allotment: `${label} IPO allotment ${fmtDate(ipo.allotment_date, true)}. Check status with the registrar, plus final subscription and listing on ${fmtDate(ipo.listing_date, true)}.`,
+    listed: `${label} IPO listed ${fmtDate(ipo.listing_date, true)} at ${ipo.listing_price != null ? `₹${ipo.listing_price}` : "TBA"}. Live share price, listing gain, and the full subscription record.`,
   };
   const description = descriptions[ipo.status] || descriptions.upcoming;
 

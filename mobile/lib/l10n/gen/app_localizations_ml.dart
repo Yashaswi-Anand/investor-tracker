@@ -76,7 +76,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get quickLinkIpos => 'എല്ലാ IPO';
 
   @override
-  String get quickLinkIposHint => 'GMP, സബ്സ്ക്രിപ്ഷൻ, തീയതികൾ';
+  String get quickLinkIposHint => 'സബ്സ്ക്രിപ്ഷൻ, പ്രൈസ് ബാൻഡ്, തീയതികൾ';
 
   @override
   String get quickLinkAllotment => 'അലോട്ട്മെന്റ്';
@@ -113,11 +113,10 @@ class AppLocalizationsMl extends AppLocalizations {
       'മെയിൻബോർഡ്, SME ഇഷ്യൂകൾ — തീയതികൾ, പ്രൈസ് ബാൻഡ്, ലോട്ട് സൈസ് സഹിതം.';
 
   @override
-  String get onboardingTitle2 => 'GMP-യും സബ്സ്ക്രിപ്ഷനും';
+  String get onboardingTitle2 => 'ലൈവ് സബ്സ്ക്രിപ്ഷൻ';
 
   @override
-  String get onboardingBody2 =>
-      'ഗ്രേ മാർക്കറ്റ് പ്രീമിയവും ലൈവ് സബ്സ്ക്രിപ്ഷനും, ദിവസം മുഴുവൻ അപ്ഡേറ്റ്.';
+  String get onboardingBody2 => 'ലൈവ് സബ്സ്ക്രിപ്ഷൻ, ദിവസം മുഴുവൻ അപ്ഡേറ്റ്.';
 
   @override
   String get onboardingTitle3 => 'ഒറ്റ ടാപ്പിൽ അലോട്ട്മെന്റ്';
@@ -631,7 +630,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get newsDisclaimer =>
-      'ലേഖനങ്ങൾ IPO Investor റിപ്പോർട്ട് ചെയ്ത വസ്തുതകളും ഞങ്ങളുടെ സ്വന്തം IPO ഡാറ്റയും ഉപയോഗിച്ച് എഴുതിയതാണ്. GMP ഒരു അനൗദ്യോഗിക ഗ്രേ മാർക്കറ്റ് സൂചനയാണ്. ഇവിടെയുള്ളതൊന്നും നിക്ഷേപ ഉപദേശമല്ല.';
+      'ലേഖനങ്ങൾ IPO Investor റിപ്പോർട്ട് ചെയ്ത വസ്തുതകളും ഞങ്ങളുടെ സ്വന്തം IPO ഡാറ്റയും ഉപയോഗിച്ച് എഴുതിയതാണ്. ഇവിടെയുള്ളതൊന്നും നിക്ഷേപ ഉപദേശമല്ല.';
 
   @override
   String get newsReadStory => 'കൂടുതൽ വായിക്കുക';
@@ -817,13 +816,14 @@ class AppLocalizationsMl extends AppLocalizations {
   String get settingsVersion => 'ആപ്പ് വേർഷൻ';
 
   @override
-  String get splashTagline => 'IPO തീയതികൾ, GMP, സബ്സ്ക്രിപ്ഷൻ ഒരിടത്ത്';
+  String get splashTagline =>
+      'IPO തീയതികൾ, പ്രൈസ് ബാൻഡ്, സബ്സ്ക്രിപ്ഷൻ ഒരിടത്ത്';
 
   @override
   String get splashChipDates => 'IPO തീയതികൾ';
 
   @override
-  String get splashChipGmp => 'ലൈവ് GMP';
+  String get splashChipGmp => 'പ്രൈസ് ബാൻഡ്';
 
   @override
   String get splashChipSubscription => 'സബ്സ്ക്രിപ്ഷൻ';
@@ -842,7 +842,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get newsArticleDisclaimer =>
-      'GMP ഒരു അനൗദ്യോഗിക ഗ്രേ മാർക്കറ്റ് സൂചനയാണ്, പെട്ടെന്ന് മാറാം. ഈ ലേഖനം വിവരത്തിന് മാത്രമാണ്, നിക്ഷേപ ഉപദേശമല്ല.';
+      'ഈ ലേഖനം വിവരത്തിന് മാത്രമാണ്, നിക്ഷേപ ഉപദേശമല്ല.';
 
   @override
   String get newsViewIpo => 'IPO വിവരങ്ങൾ കാണുക';
@@ -1135,7 +1135,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String settingsShareMessage(String url) {
-    return 'IPO GMP, സബ്സ്ക്രിപ്ഷൻ, അലോട്ട്മെന്റ് സാധ്യത, ലിസ്റ്റിങ് തീയതികൾ ഒരു ആപ്പിൽ: $url';
+    return 'IPO സബ്സ്ക്രിപ്ഷൻ, അലോട്ട്മെന്റ് സാധ്യത, ലിസ്റ്റിങ് തീയതികൾ ഒരു ആപ്പിൽ: $url';
   }
 
   @override
@@ -1143,7 +1143,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get settingsFaqSubtitle =>
-      'GMP, സബ്സ്ക്രിപ്ഷൻ, അലോട്ട്മെന്റ് തുടങ്ങിയവ, ലളിതമായി';
+      'സബ്സ്ക്രിപ്ഷൻ, അലോട്ട്മെന്റ് തുടങ്ങിയവ, ലളിതമായി';
 
   @override
   String get settingsSupport => 'സഹായവും സപ്പോർട്ടും';

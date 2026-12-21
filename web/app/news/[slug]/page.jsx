@@ -144,7 +144,7 @@ export default async function NewsArticlePage({ params }) {
           <aside className="article-ipo">
             <div>
               <strong>{ipo.short_name || ipo.name} IPO</strong>
-              <span>{ipoLine(ipo) || "Details, GMP and subscription"}</span>
+              <span>{ipoLine(ipo) || "Details, dates and subscription"}</span>
             </div>
             <Link className="link-btn" href={`/ipo/${ipo.slug}`}>
               View IPO details
@@ -161,7 +161,6 @@ export default async function NewsArticlePage({ params }) {
         )}
 
         <p className="disclaimer news-disclaimer">
-          GMP is an unofficial grey-market indicator and can change quickly.
           This article is for information only and is not investment advice.
         </p>
 

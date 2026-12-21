@@ -12,7 +12,7 @@ export const SITE = {
   owner: "Socialriser",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://investor.socialriser.com").replace(/\/$/, ""),
   description:
-    "Live IPO tracker for India — every Mainboard and SME IPO with GMP and daily GMP history, subscription status, price band, lot size, allotment and listing dates.",
+    "Live IPO tracker for India — every Mainboard and SME IPO with live subscription status, price band, lot size, allotment and listing dates.",
   // The only two colours outside globals.css, and they have to be: the web
   // manifest is JSON and the theme-color meta tag is served in the HTML, so
   // neither can read a CSS variable at build time. They mirror --theme-bar

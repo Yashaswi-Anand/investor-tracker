@@ -15,14 +15,13 @@ import "./globals.css";
 export const metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} — Live IPO Tracker: GMP, Subscription, Allotment & Listing`,
+    default: `${SITE.name} — Live IPO Tracker: Subscription, Allotment & Listing`,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [
     "IPO tracker",
-    "IPO GMP today",
     "IPO subscription status",
     "upcoming IPO",
     "SME IPO",

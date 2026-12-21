@@ -76,7 +76,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get quickLinkIpos => 'ಎಲ್ಲಾ IPO ಗಳು';
 
   @override
-  String get quickLinkIposHint => 'GMP, ಚಂದಾದಾರಿಕೆ ಮತ್ತು ದಿನಾಂಕಗಳು';
+  String get quickLinkIposHint => 'ಚಂದಾದಾರಿಕೆ, ಬೆಲೆ ಶ್ರೇಣಿ ಮತ್ತು ದಿನಾಂಕಗಳು';
 
   @override
   String get quickLinkAllotment => 'ಅಲಾಟ್‌ಮೆಂಟ್';
@@ -113,11 +113,10 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಮೇನ್‌ಬೋರ್ಡ್ ಮತ್ತು SME ಇಶ್ಯೂಗಳು, ದಿನಾಂಕ, ಬೆಲೆ ಪಟ್ಟಿ ಮತ್ತು ಲಾಟ್ ಗಾತ್ರದೊಂದಿಗೆ.';
 
   @override
-  String get onboardingTitle2 => 'GMP ಮತ್ತು ಚಂದಾದಾರಿಕೆ';
+  String get onboardingTitle2 => 'ಲೈವ್ ಚಂದಾದಾರಿಕೆ';
 
   @override
-  String get onboardingBody2 =>
-      'ಗ್ರೇ ಮಾರ್ಕೆಟ್ ಪ್ರೀಮಿಯಂ ಮತ್ತು ಲೈವ್ ಚಂದಾದಾರಿಕೆ, ದಿನವಿಡೀ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.';
+  String get onboardingBody2 => 'ಲೈವ್ ಚಂದಾದಾರಿಕೆ, ದಿನವಿಡೀ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.';
 
   @override
   String get onboardingTitle3 => 'ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಅಲಾಟ್‌ಮೆಂಟ್';
@@ -630,7 +629,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get newsDisclaimer =>
-      'ಲೇಖನಗಳನ್ನು IPO Investor ವರದಿಯಾದ ಸಂಗತಿಗಳು ಮತ್ತು ನಮ್ಮ ಸ್ವಂತ IPO ಡೇಟಾದಿಂದ ಬರೆಯುತ್ತದೆ. GMP ಅಧಿಕೃತವಲ್ಲದ ಗ್ರೇ ಮಾರ್ಕೆಟ್ ಸೂಚಕ. ಇಲ್ಲಿರುವುದು ಯಾವುದೂ ಹೂಡಿಕೆ ಸಲಹೆಯಲ್ಲ.';
+      'ಲೇಖನಗಳನ್ನು IPO Investor ವರದಿಯಾದ ಸಂಗತಿಗಳು ಮತ್ತು ನಮ್ಮ ಸ್ವಂತ IPO ಡೇಟಾದಿಂದ ಬರೆಯುತ್ತದೆ. ಇಲ್ಲಿರುವುದು ಯಾವುದೂ ಹೂಡಿಕೆ ಸಲಹೆಯಲ್ಲ.';
 
   @override
   String get newsReadStory => 'ಇನ್ನಷ್ಟು ಓದಿ';
@@ -815,13 +814,14 @@ class AppLocalizationsKn extends AppLocalizations {
   String get settingsVersion => 'ಆ್ಯಪ್ ಆವೃತ್ತಿ';
 
   @override
-  String get splashTagline => 'IPO ದಿನಾಂಕ, GMP ಮತ್ತು ಚಂದಾದಾರಿಕೆ ಒಂದೇ ಕಡೆ';
+  String get splashTagline =>
+      'IPO ದಿನಾಂಕ, ಬೆಲೆ ಶ್ರೇಣಿ ಮತ್ತು ಚಂದಾದಾರಿಕೆ ಒಂದೇ ಕಡೆ';
 
   @override
   String get splashChipDates => 'IPO ದಿನಾಂಕಗಳು';
 
   @override
-  String get splashChipGmp => 'ಲೈವ್ GMP';
+  String get splashChipGmp => 'ಬೆಲೆ ಶ್ರೇಣಿ';
 
   @override
   String get splashChipSubscription => 'ಚಂದಾದಾರಿಕೆ';
@@ -840,7 +840,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get newsArticleDisclaimer =>
-      'GMP ಅಧಿಕೃತವಲ್ಲದ ಗ್ರೇ ಮಾರ್ಕೆಟ್ ಸೂಚಕ, ಬೇಗ ಬದಲಾಗಬಹುದು. ಈ ಲೇಖನ ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ, ಹೂಡಿಕೆ ಸಲಹೆಯಲ್ಲ.';
+      'ಈ ಲೇಖನ ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ, ಹೂಡಿಕೆ ಸಲಹೆಯಲ್ಲ.';
 
   @override
   String get newsViewIpo => 'IPO ವಿವರ ನೋಡಿ';
@@ -1133,7 +1133,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String settingsShareMessage(String url) {
-    return 'IPO GMP, ಚಂದಾದಾರಿಕೆ, ಅಲಾಟ್‌ಮೆಂಟ್ ಸಾಧ್ಯತೆ ಮತ್ತು ಲಿಸ್ಟಿಂಗ್ ದಿನಾಂಕಗಳನ್ನು ಒಂದೇ ಆ್ಯಪ್‌ನಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ: $url';
+    return 'IPO ಚಂದಾದಾರಿಕೆ, ಅಲಾಟ್‌ಮೆಂಟ್ ಸಾಧ್ಯತೆ ಮತ್ತು ಲಿಸ್ಟಿಂಗ್ ದಿನಾಂಕಗಳನ್ನು ಒಂದೇ ಆ್ಯಪ್‌ನಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ: $url';
   }
 
   @override
@@ -1141,7 +1141,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get settingsFaqSubtitle =>
-      'GMP, ಚಂದಾದಾರಿಕೆ, ಅಲಾಟ್‌ಮೆಂಟ್ ಮತ್ತು ಇನ್ನಷ್ಟು, ಸರಳವಾಗಿ';
+      'ಚಂದಾದಾರಿಕೆ, ಅಲಾಟ್‌ಮೆಂಟ್ ಮತ್ತು ಇನ್ನಷ್ಟು, ಸರಳವಾಗಿ';
 
   @override
   String get settingsSupport => 'ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ';

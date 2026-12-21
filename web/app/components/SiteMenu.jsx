@@ -25,7 +25,7 @@ const ALL_ITEMS = [
   {
     href: "/",
     label: "All IPOs",
-    note: "GMP, subscription and dates",
+    note: "Subscription, price band and dates",
     icon: (
       <path
         d="M4 6h16M4 12h16M4 18h10"
