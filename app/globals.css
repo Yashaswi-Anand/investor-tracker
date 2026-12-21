@@ -5120,3 +5120,30 @@ body {
     backdrop-filter: none;
   }
 }
+
+/* Header glass. The blur lives on a ::before layer, not on the header
+   itself: a backdrop-filter on .site-header would make it the backdrop root
+   for .menu-pop and .share-pop, so their own frosting would only ever see
+   the header, not the page. The tint stays dark teal in both themes because
+   the header text is --on-brand (light). */
+.site-header {
+  background: transparent;
+  isolation: isolate;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 28px -14px rgba(15, 93, 122, 0.55);
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(120deg, rgba(46, 114, 139, 0.8) 0%, rgba(15, 93, 122, 0.84) 48%, rgba(11, 63, 83, 0.88) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  pointer-events: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header::before { background: var(--brand-grad); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
