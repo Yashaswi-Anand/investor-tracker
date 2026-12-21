@@ -7,6 +7,7 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/calendar_date.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/failure_text.dart';
+import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/message_view.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -132,6 +133,19 @@ class _SummaryCard extends StatelessWidget {
     final ink = scheme.onPrimary;
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      // Glass over the brand colour: light across the top edge, a bright rim.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.center,
+          colors: [
+            Colors.white.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ),
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
@@ -288,8 +302,8 @@ class _AlertCard extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Pressable(
-      child: Card(
-        clipBehavior: Clip.antiAlias,
+      child: GlassCard(
+        tint: look.color,
         child: InkWell(
           onTap: () => openPushLink(ref.read(routerProvider), alert.url),
           child: Padding(

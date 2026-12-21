@@ -8,10 +8,12 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/remote_image.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/news_article.dart';
 import '../providers/news_providers.dart';
+import 'news_cover.dart';
 
 /// "12 min ago", "3 hours ago", "1 day ago" — then the date, because past a
 /// couple of days "5 days ago" stops meaning anything. As on the website.
@@ -68,14 +70,18 @@ class NewsTile extends ConsumerWidget {
     );
     final muted = theme.colorScheme.onSurfaceVariant;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    // Every story has a picture: its photo, or the cover the app draws.
+    final pictured = showImage;
+
+    return GlassCard(
+      // The corner light would wash out the photo, so it is fainter there.
+      sheen: pictured ? 0.35 : 1,
       child: InkWell(
         onTap: () => openArticle(context, article),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (showImage && article.image != null)
+            if (pictured)
               AspectRatio(
                 aspectRatio: 1200 / 630,
                 child: NewsPicture(article: article),
@@ -146,8 +152,11 @@ class NewsTile extends ConsumerWidget {
   }
 }
 
-/// An article's picture: its AI photo, or its branded card. If the photo
-/// fails to load, the card takes its place.
+/// An article's picture: its AI photo, or a cover drawn in the app. The
+/// cover also stands in if the photo fails to load.
+///
+/// The website's branded card is no longer downloaded: the cover says the
+/// same, reads sharper, and is there offline.
 class NewsPicture extends StatelessWidget {
   const NewsPicture({required this.article, super.key});
 
@@ -155,11 +164,8 @@ class NewsPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!article.aiImage) return RemoteImage(url: article.image);
-    final card = article.card;
-    return RemoteImage(
-      url: article.image,
-      errorFallback: card == null ? null : RemoteImage(url: card),
-    );
+    final cover = NewsCover(article: article);
+    if (!article.aiImage) return cover;
+    return RemoteImage(url: article.image, errorFallback: cover);
   }
 }

@@ -117,7 +117,8 @@ void main() {
     await go(tester, '/news');
     // Alpha Tech and Beta Foods are live and in the news; Sebi's story is
     // about no company.
-    await tester.tap(find.text('Alpha Tech'));
+    // The chip comes first; the story's cover names the company too.
+    await tester.tap(find.text('Alpha Tech').first);
     await tester.pumpAndSettle();
     expect(find.byType(NewsTile), findsOneWidget);
     expect(find.textContaining('Alpha Tech IPO subscribed'), findsOneWidget);

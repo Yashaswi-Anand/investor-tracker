@@ -371,6 +371,18 @@ class AppLocalizationsKn extends AppLocalizations {
   String get lastDay => 'ಕೊನೆಯ ದಿನ';
 
   @override
+  String get ringToOpen => 'ತೆರೆಯಲು';
+
+  @override
+  String get ringToList => 'ಲಿಸ್ಟಿಂಗ್‌ಗೆ';
+
+  @override
+  String get splitFresh => 'ಫ್ರೆಶ್';
+
+  @override
+  String get splitOfs => 'OFS';
+
+  @override
   String daysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

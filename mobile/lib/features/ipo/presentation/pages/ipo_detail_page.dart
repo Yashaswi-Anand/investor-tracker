@@ -149,6 +149,16 @@ class IpoDetailPage extends ConsumerWidget {
                   EntranceFade(index: 3, child: _Timetable(ipo: ipo)),
                   const SizedBox(height: 12),
                   EntranceFade(index: 4, child: _IssueDetails(ipo: ipo)),
+                  // The company's numbers straight after the issue's own.
+                  if (ipo.details.financials case final financials?) ...[
+                    const SizedBox(height: 12),
+                    EntranceFade(
+                      child: SectionCard(
+                        title: l10n.sectionFinancials,
+                        child: FinancialsView(financials: financials),
+                      ),
+                    ),
+                  ],
                   // Below the fold, each section rises in as it is scrolled
                   // to (EntranceFade waits until it is on screen).
                   EntranceFade(child: ApplicationSizesCard(ipo: ipo)),
@@ -160,15 +170,6 @@ class IpoDetailPage extends ConsumerWidget {
                   ],
                   EntranceFade(child: _Subscription(ipo: ipo)),
                   EntranceFade(child: AllotmentChanceCard(ipo: ipo)),
-                  if (ipo.details.financials case final financials?) ...[
-                    const SizedBox(height: 12),
-                    EntranceFade(
-                      child: SectionCard(
-                        title: l10n.sectionFinancials,
-                        child: FinancialsView(financials: financials),
-                      ),
-                    ),
-                  ],
                   EntranceFade(child: KeyIndicatorsCard(ipo: ipo)),
                   if (ipo.details.about != null) ...[
                     const SizedBox(height: 12),

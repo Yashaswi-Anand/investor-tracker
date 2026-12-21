@@ -756,6 +756,30 @@ abstract class AppLocalizations {
   /// **'Last day'**
   String get lastDay;
 
+  /// No description provided for @ringToOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'to open'**
+  String get ringToOpen;
+
+  /// No description provided for @ringToList.
+  ///
+  /// In en, this message translates to:
+  /// **'to listing'**
+  String get ringToList;
+
+  /// No description provided for @splitFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh'**
+  String get splitFresh;
+
+  /// No description provided for @splitOfs.
+  ///
+  /// In en, this message translates to:
+  /// **'OFS'**
+  String get splitOfs;
+
   /// No description provided for @daysLeft.
   ///
   /// In en, this message translates to:

@@ -370,6 +370,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get lastDay => 'கடைசி நாள்';
 
   @override
+  String get ringToOpen => 'திறக்க';
+
+  @override
+  String get ringToList => 'பட்டியலிட';
+
+  @override
+  String get splitFresh => 'புதிய';
+
+  @override
+  String get splitOfs => 'OFS';
+
+  @override
   String daysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

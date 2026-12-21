@@ -20,6 +20,7 @@ import '../../features/settings/presentation/settings_page.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/animated_nav_bar.dart';
 import '../widgets/motion.dart';
+import '../widgets/nav_glyphs.dart';
 import 'route_paths.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -139,17 +140,35 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class _TabScaffold extends StatelessWidget {
+class _TabScaffold extends StatefulWidget {
   const _TabScaffold({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
+  State<_TabScaffold> createState() => _TabScaffoldState();
+}
+
+class _TabScaffoldState extends State<_TabScaffold> {
+  final _autoHide = GlobalKey<NavBarAutoHideState>();
+
+  @override
+  void didUpdateWidget(_TabScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new tab starts with the bar in view, whatever the last one did.
+    if (oldWidget.shell.currentIndex != widget.shell.currentIndex) {
+      _autoHide.currentState?.show();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: AnimatedNavBar(
+    final shell = widget.shell;
+    return NavBarAutoHide(
+      key: _autoHide,
+      builder: (context, visibility) => AnimatedNavBar(
+        visibility: visibility,
         selectedIndex: shell.currentIndex,
         // Tapping the tab you are on returns it to its first screen.
         onSelected: (index) =>
@@ -158,20 +177,24 @@ class _TabScaffold extends StatelessWidget {
           NavItem(
             icon: Icons.home_outlined,
             selectedIcon: Icons.home_rounded,
+            glyph: NavGlyph.home,
             label: l10n.navHome,
           ),
           NavItem(
             icon: Icons.view_list_outlined,
             selectedIcon: Icons.view_list_rounded,
+            glyph: NavGlyph.ipos,
             label: l10n.navIpos,
           ),
           NavItem(
             icon: Icons.newspaper_outlined,
             selectedIcon: Icons.newspaper_rounded,
+            glyph: NavGlyph.news,
             label: l10n.navNews,
           ),
         ],
       ),
+      child: shell,
     );
   }
 }

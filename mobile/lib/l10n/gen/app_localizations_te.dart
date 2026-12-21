@@ -371,6 +371,18 @@ class AppLocalizationsTe extends AppLocalizations {
   String get lastDay => 'చివరి రోజు';
 
   @override
+  String get ringToOpen => 'తెరవడానికి';
+
+  @override
+  String get ringToList => 'లిస్టింగ్‌కు';
+
+  @override
+  String get splitFresh => 'ఫ్రెష్';
+
+  @override
+  String get splitOfs => 'OFS';
+
+  @override
   String daysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

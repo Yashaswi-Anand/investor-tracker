@@ -107,18 +107,29 @@ class IpoDetailHero extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                    // Board and symbol on the left; the status in the
+                    // top-right corner, as on the IPO cards.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              _GlassTag(label: boardLabel(l10n, ipo.board)),
+                              if (ipo.symbol != null)
+                                _GlassTag(label: ipo.symbol!),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
                         _GlassTag(
                           label: statusLabel(l10n, ipo.status),
                           leading: ipo.status == IpoStatus.open
                               ? PulseDot(color: _mint, moving: moving)
                               : null,
                         ),
-                        _GlassTag(label: boardLabel(l10n, ipo.board)),
-                        if (ipo.symbol != null) _GlassTag(label: ipo.symbol!),
                       ],
                     ),
                     const SizedBox(height: 14),

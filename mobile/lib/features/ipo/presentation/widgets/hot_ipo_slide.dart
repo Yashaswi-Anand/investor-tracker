@@ -71,8 +71,10 @@ class HotIpoCard extends StatelessWidget {
         : '${Fmt.date(ipo.openDate)} – ${Fmt.date(ipo.closeDate)}';
 
     // The slide has a fixed height; very large text would spill out of it.
+    // On small phones (under 360dp) the slide is shorter still, so there
+    // the text keeps its normal size.
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.15,
+      maxScaleFactor: MediaQuery.sizeOf(context).width < 360 ? 1.0 : 1.15,
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

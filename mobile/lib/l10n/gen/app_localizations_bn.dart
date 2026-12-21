@@ -369,6 +369,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get lastDay => 'শেষ দিন';
 
   @override
+  String get ringToOpen => 'খুলতে বাকি';
+
+  @override
+  String get ringToList => 'লিস্টিং-এ বাকি';
+
+  @override
+  String get splitFresh => 'ফ্রেশ';
+
+  @override
+  String get splitOfs => 'OFS';
+
+  @override
   String daysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

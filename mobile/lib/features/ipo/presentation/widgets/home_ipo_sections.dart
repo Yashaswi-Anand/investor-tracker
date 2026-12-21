@@ -344,26 +344,56 @@ class _RankBadge extends StatelessWidget {
   }
 }
 
+/// The boards the home toggle offers; null is every board.
+const _homeBoards = <IpoBoard?>[null, IpoBoard.mainboard, IpoBoard.sme];
+
+/// The board the home screen's live list is showing; null is every board.
+/// Shared, so the toggle in the list and its pinned copy at the top of the
+/// screen are always the same switch.
+final homeBoardProvider = NotifierProvider<HomeBoard, IpoBoard?>(HomeBoard.new);
+
+final class HomeBoard extends Notifier<IpoBoard?> {
+  @override
+  IpoBoard? build() => null;
+
+  void select(IpoBoard? board) => state = board;
+}
+
+/// All / Mainboard / SME, for the home screen's live list.
+class HomeBoardToggle extends ConsumerWidget {
+  const HomeBoardToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final board = ref.watch(homeBoardProvider);
+    return ToggleTabs(
+      itemPadding: 13,
+      labels: [
+        l10n.filterAll,
+        for (final board in _homeBoards.skip(1)) boardLabel(l10n, board!),
+      ],
+      selected: _homeBoards.indexOf(board),
+      onSelected: (index) =>
+          ref.read(homeBoardProvider.notifier).select(_homeBoards[index]),
+    );
+  }
+}
+
 /// The first few live and upcoming issues, with a way to the full list.
-class LiveIposSection extends ConsumerStatefulWidget {
-  const LiveIposSection({super.key, this.limit = 10});
+class LiveIposSection extends ConsumerWidget {
+  const LiveIposSection({super.key, this.limit = 10, this.toggleKey});
 
   final int limit;
 
-  @override
-  ConsumerState<LiveIposSection> createState() => _LiveIposSectionState();
-}
-
-/// The boards the section's toggle offers; null is every board.
-const _homeBoards = <IpoBoard?>[null, IpoBoard.mainboard, IpoBoard.sme];
-
-class _LiveIposSectionState extends ConsumerState<LiveIposSection> {
-  IpoBoard? _board;
+  /// Lets the home screen find the toggle, to pin a copy of it at the top
+  /// once it scrolls away.
+  final Key? toggleKey;
 
   @override
-  Widget build(BuildContext context) {
-    final limit = widget.limit;
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final board = ref.watch(homeBoardProvider);
     final list = ref.watch(ipoListProvider);
     if (!list.hasValue) {
       if (list.isLoading) {
@@ -414,7 +444,7 @@ class _LiveIposSectionState extends ConsumerState<LiveIposSection> {
     final sorted = ref.watch(sortedIposProvider);
     if (sorted.isEmpty) return const SizedBox.shrink();
     final ipos = sorted
-        .where((ipo) => _board == null || ipo.board == _board)
+        .where((ipo) => board == null || ipo.board == board)
         .take(limit)
         .toList();
     final hideGmp = ref.watch(hideGmpHomeProvider);
@@ -441,7 +471,7 @@ class _LiveIposSectionState extends ConsumerState<LiveIposSection> {
                 onPressed: () {
                   ref.read(ipoFilterProvider.notifier)
                     ..reset()
-                    ..applySheet(IpoFilter(boards: {?_board}));
+                    ..applySheet(IpoFilter(boards: {?board}));
                   context.go(RoutePaths.ipos);
                 },
                 child: Text(l10n.seeAll),
@@ -449,14 +479,9 @@ class _LiveIposSectionState extends ConsumerState<LiveIposSection> {
             ],
           ),
           const SizedBox(height: 4),
-          ToggleTabs(
-            key: const ValueKey('home-board-toggle'),
-            labels: [
-              l10n.filterAll,
-              for (final board in _homeBoards.skip(1)) boardLabel(l10n, board!),
-            ],
-            selected: _homeBoards.indexOf(_board),
-            onSelected: (index) => setState(() => _board = _homeBoards[index]),
+          KeyedSubtree(
+            key: toggleKey,
+            child: const HomeBoardToggle(key: ValueKey('home-board-toggle')),
           ),
           const SizedBox(height: 14),
           if (ipos.isEmpty)

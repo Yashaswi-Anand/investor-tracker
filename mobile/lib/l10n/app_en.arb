@@ -176,6 +176,10 @@
     }
   },
   "lastDay": "Last day",
+  "ringToOpen": "to open",
+  "ringToList": "to listing",
+  "splitFresh": "Fresh",
+  "splitOfs": "OFS",
   "daysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
   "@daysLeft": {
     "placeholders": {

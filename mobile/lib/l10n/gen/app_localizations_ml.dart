@@ -372,6 +372,18 @@ class AppLocalizationsMl extends AppLocalizations {
   String get lastDay => 'അവസാന ദിവസം';
 
   @override
+  String get ringToOpen => 'തുറക്കാൻ';
+
+  @override
+  String get ringToList => 'ലിസ്റ്റിംഗിന്';
+
+  @override
+  String get splitFresh => 'ഫ്രഷ്';
+
+  @override
+  String get splitOfs => 'OFS';
+
+  @override
   String daysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

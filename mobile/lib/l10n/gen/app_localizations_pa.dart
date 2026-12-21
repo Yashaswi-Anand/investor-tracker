@@ -371,6 +371,18 @@ class AppLocalizationsPa extends AppLocalizations {
   String get lastDay => 'ਆਖ਼ਰੀ ਦਿਨ';
 
   @override
+  String get ringToOpen => 'ਖੁੱਲ੍ਹਣ ਵਿੱਚ';
+
+  @override
+  String get ringToList => 'ਲਿਸਟਿੰਗ ਵਿੱਚ';
+
+  @override
+  String get splitFresh => 'ਫਰੈਸ਼';
+
+  @override
+  String get splitOfs => 'OFS';
+
+  @override
   String daysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

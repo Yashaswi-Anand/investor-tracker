@@ -20,13 +20,29 @@ class IpoRemoteDataSource {
       'face_value,gmp,gmp_updated_at,open_date,close_date,allotment_date,'
       'refund_date,demat_date,listing_date,registrar,registrar_url,'
       'subscription_qib,subscription_nii,subscription_retail,subscription_emp,'
-      'subscription_total,listing_price,listing_gain_pct,locked,updated_at';
+      'subscription_total,listing_price,listing_gain_pct,locked,updated_at,'
+      // Only the fresh/OFS split out of `details`: a few numbers, so each
+      // card can show the issue size as fresh issue + offer for sale.
+      'issue_split:details->issue_split';
 
-  Future<List<Map<String, dynamic>>> fetchIpos() => _rows('/rest/v1/ipos', {
-    'select': listColumns,
-    'order': 'open_date.desc.nullslast',
-    'limit': '500',
-  });
+  Future<List<Map<String, dynamic>>> fetchIpos() async {
+    final rows = await _rows('/rest/v1/ipos', {
+      'select': listColumns,
+      'order': 'open_date.desc.nullslast',
+      'limit': '500',
+    });
+    // Back under `details`, where the mapper reads it for the detail page.
+    return [
+      for (final row in rows)
+        if (row.remove('issue_split') case final split?)
+          {
+            ...row,
+            'details': {'issue_split': split},
+          }
+        else
+          row,
+    ];
+  }
 
   Future<Map<String, dynamic>?> fetchIpo(String slug) async {
     final rows = await _rows('/rest/v1/ipos', {

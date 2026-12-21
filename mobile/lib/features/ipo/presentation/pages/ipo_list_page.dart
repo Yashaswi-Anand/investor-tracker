@@ -166,30 +166,38 @@ class _ListBodyState extends ConsumerState<_ListBody> {
               ),
             ),
           ),
-        // The search stays pinned at the top while the list scrolls under it.
-        SliverPersistentHeader(
-          pinned: true,
-          delegate: _PinnedSearch(
+        // The search and the status toggle stay pinned at the top while the
+        // list scrolls under them. Sized by its content, so a larger font
+        // setting grows it rather than clipping the toggle.
+        PinnedHeaderSliver(
+          child: _FrostWhenScrolled(
             child: ContentWidth(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: SearchBar(
-                  controller: search,
-                  hintText: l10n.searchHint,
-                  leading: const Icon(Icons.search_rounded),
-                  elevation: const WidgetStatePropertyAll(0),
-                  trailing: [
-                    if (filter.query.isNotEmpty)
-                      IconButton(
-                        tooltip: l10n.clearFilters,
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          search.clear();
-                          controller.setQuery('');
-                        },
-                      ),
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SearchBar(
+                      controller: search,
+                      hintText: l10n.searchHint,
+                      leading: const Icon(Icons.search_rounded),
+                      elevation: const WidgetStatePropertyAll(0),
+                      trailing: [
+                        if (filter.query.isNotEmpty)
+                          IconButton(
+                            tooltip: l10n.clearFilters,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              search.clear();
+                              controller.setQuery('');
+                            },
+                          ),
+                      ],
+                      onChanged: controller.setQuery,
+                    ),
+                    const SizedBox(height: 8),
+                    _StatusToggle(filter: filter),
                   ],
-                  onChanged: controller.setQuery,
                 ),
               ),
             ),
@@ -202,8 +210,6 @@ class _ListBodyState extends ConsumerState<_ListBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _StatusToggle(filter: filter),
-                  const SizedBox(height: 12),
                   _Toolbar(filter: filter),
                   if (filter.activeCount > 0) ...[
                     const SizedBox(height: 10),
@@ -279,42 +285,59 @@ class _ListBodyState extends ConsumerState<_ListBody> {
   }
 }
 
-/// Holds the search bar at the top of the list once it scrolls up, on the
-/// page's own background so cards pass cleanly underneath.
-class _PinnedSearch extends SliverPersistentHeaderDelegate {
-  const _PinnedSearch({required this.child});
+/// The pinned search and toggle's ground: clear at the top of the list,
+/// frosted glass once cards start sliding under it.
+class _FrostWhenScrolled extends StatefulWidget {
+  const _FrostWhenScrolled({required this.child});
 
   final Widget child;
 
-  // SearchBar's 56 plus the padding around it.
-  static const double _height = 68;
+  @override
+  State<_FrostWhenScrolled> createState() => _FrostWhenScrolledState();
+}
+
+class _FrostWhenScrolledState extends State<_FrostWhenScrolled> {
+  ScrollPosition? _position;
+  bool _frosted = false;
 
   @override
-  double get minExtent => _height;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position == _position) return;
+    _position?.removeListener(_update);
+    _position = position?..addListener(_update);
+    _update();
+  }
+
+  void _update() {
+    final position = _position;
+    final frosted =
+        position != null && position.hasPixels && position.pixels > 2;
+    if (frosted != _frosted && mounted) setState(() => _frosted = frosted);
+  }
 
   @override
-  double get maxExtent => _height;
+  void dispose() {
+    _position?.removeListener(_update);
+    super.dispose();
+  }
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      // Frosted once cards slide under it; clear while nothing does.
-      ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: overlaps ? 18 : 0,
-            sigmaY: overlaps ? 18 : 0,
-          ),
-          child: ColoredBox(
-            color: overlaps
-                ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.35)
-                : Colors.transparent,
-            child: child,
-          ),
-        ),
-      );
-
-  @override
-  bool shouldRebuild(_PinnedSearch old) => old.child != child;
+  Widget build(BuildContext context) => ClipRect(
+    child: BackdropFilter(
+      filter: ImageFilter.blur(
+        sigmaX: _frosted ? 18 : 0,
+        sigmaY: _frosted ? 18 : 0,
+      ),
+      child: ColoredBox(
+        color: _frosted
+            ? Theme.of(context).colorScheme.surface.withValues(alpha: 0.35)
+            : Colors.transparent,
+        child: widget.child,
+      ),
+    ),
+  );
 }
 
 /// The statuses the quick toggle offers; null is every status.
@@ -344,6 +367,7 @@ class _StatusToggle extends ConsumerWidget {
     };
     return ToggleTabs(
       key: const ValueKey('ipo-status-toggle'),
+      itemPadding: 13,
       labels: [for (final s in _toggleStatuses) statusLabel(l10n, s)],
       selected: selected,
       onSelected: (index) => ref

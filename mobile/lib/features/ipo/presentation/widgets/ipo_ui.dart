@@ -106,9 +106,13 @@ class Pill extends StatelessWidget {
 }
 
 class StatusPill extends StatelessWidget {
-  const StatusPill({required this.status, super.key});
+  const StatusPill({required this.status, super.key, this.openColor});
 
   final IpoStatus status;
+
+  /// The open pill's colour in place of the market green, for a surface
+  /// that wears the theme colour instead.
+  final Color? openColor;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +120,10 @@ class StatusPill extends StatelessWidget {
     final market = MarketColors.of(context);
     final l10n = AppLocalizations.of(context);
     if (status == IpoStatus.open) {
-      return _OpenPill(label: statusLabel(l10n, status), color: market.up);
+      return _OpenPill(
+        label: statusLabel(l10n, status),
+        color: openColor ?? market.up,
+      );
     }
     final (Color? bg, Color? fg) = switch (status) {
       IpoStatus.open => (market.up.withValues(alpha: 0.14), market.up),
@@ -146,9 +153,11 @@ class _OpenPill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    // The dark theme's green is light, so it takes dark text.
-    final onColor = isDark ? const Color(0xFF00281A) : Colors.white;
+    // A light colour (the dark theme's green or blue) takes dark text.
+    final onColor =
+        ThemeData.estimateBrightnessForColor(color) == Brightness.light
+        ? const Color(0xFF00281A)
+        : Colors.white;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color,
@@ -196,11 +205,15 @@ class ToggleTabs extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     super.key,
+    this.itemPadding = 8,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelected;
+
+  /// Space above and below each label; larger makes a taller track.
+  final double itemPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +243,7 @@ class ToggleTabs extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: Motion.quick,
                     curve: Curves.easeOut,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: EdgeInsets.symmetric(vertical: itemPadding),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: index == selected ? scheme.primary : null,
