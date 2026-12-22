@@ -124,12 +124,11 @@ class IpoDetailHero extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        _GlassTag(
-                          label: statusLabel(l10n, ipo.status),
-                          leading: ipo.status == IpoStatus.open
-                              ? PulseDot(color: _mint, moving: moving)
-                              : null,
-                        ),
+                        // Open: the same solid green pill as the IPO cards.
+                        if (ipo.status == IpoStatus.open)
+                          StatusPill(status: ipo.status)
+                        else
+                          _GlassTag(label: statusLabel(l10n, ipo.status)),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -277,10 +276,9 @@ class _GlassPanel extends StatelessWidget {
 }
 
 class _GlassTag extends StatelessWidget {
-  const _GlassTag({required this.label, this.leading});
+  const _GlassTag({required this.label});
 
   final String label;
-  final Widget? leading;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -293,7 +291,6 @@ class _GlassTag extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (leading != null) ...[leading!, const SizedBox(width: 6)],
         Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(

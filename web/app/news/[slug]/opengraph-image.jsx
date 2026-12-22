@@ -17,9 +17,15 @@ import { getNewsPost } from "../../../lib/news";
  * and the news list asks for one per article, so rendering on every request
  * would cost a render per thumbnail per visitor.
  *
- * "Rs" rather than the rupee sign: the card renders in the built-in font,
- * which has no glyph for it, and a box where the currency should be is worse
- * than two letters.
+ * The rupee sign needs a font that has it: the built-in one does not. So
+ * the card fetches Noto Sans from Google Fonts, cut down to the characters
+ * this card uses, once per render (and the card is cached for a day). If
+ * that fetch fails the card falls back to the built-in font and writes
+ * "Rs", because a box where the currency should be is worse than two
+ * letters.
+ *
+ * No GMP: the grey market premium is not shown on cards (see the GMP
+ * visibility setting); the figures are our own issue data.
  */
 
 export const revalidate = 86400;
@@ -49,10 +55,31 @@ async function logo() {
   return logoCache;
 }
 
-const rs = (n) => `Rs ${Number(n).toLocaleString("en-IN")}`;
+/**
+ * Noto Sans at `weight`, holding only the characters in `text`, as a TTF
+ * for the image renderer. Null if Google Fonts cannot be reached.
+ */
+async function notoSans(weight, text) {
+  try {
+    const css = await (
+      await fetch(
+        `https://fonts.googleapis.com/css2?family=Noto+Sans:wght@${weight}&text=${encodeURIComponent(text)}`,
+        { signal: AbortSignal.timeout(4000) }
+      )
+    ).text();
+    const url = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/)?.[1];
+    if (!url) return null;
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}
+
+const money = (sign) => (n) => `${sign}${Number(n).toLocaleString("en-IN")}`;
 
 /** Up to four figures for the bottom row, from our own IPO data. */
-function stats(ipo) {
+function stats(ipo, rs) {
   if (!ipo) return [];
   const out = [];
   if (ipo.price_band_low != null && ipo.price_band_high != null) {
@@ -71,9 +98,6 @@ function stats(ipo) {
       value: `${g > 0 ? "+" : ""}${g.toFixed(1)}%`,
       tone: g >= 0 ? C.gain : C.loss,
     });
-  } else if (ipo.gmp != null) {
-    const g = Number(ipo.gmp);
-    out.push({ label: "GMP", value: rs(g), tone: g > 0 ? C.gain : g < 0 ? C.loss : undefined });
   }
   if (ipo.subscription_total != null && Number(ipo.subscription_total) > 0) {
     out.push({ label: "Subscribed", value: `${Number(ipo.subscription_total).toFixed(2)}x` });
@@ -95,9 +119,26 @@ export default async function Image({ params }) {
   const title = post?.title || "IPO news";
   const company = ipo?.short_name || ipo?.name || post?.company || null;
   const board = ipo?.board ? `${ipo.board} IPO` : "IPO News";
-  const figures = stats(ipo);
   const when = post?.published ? fmtDate(post.published.slice(0, 10), true) : null;
   const titleSize = title.length > 80 ? 50 : title.length > 55 ? 56 : 62;
+
+  // Every character the card can draw, so the font cut has them all.
+  const draft = stats(ipo, money("₹"));
+  const typed = [
+    title, company, board, when, SITE.name, "investor.socialriser.com",
+    ...draft.flatMap((f) => [f.label, f.value]), "0123456789,.-–+%x·₹ ",
+  ].filter(Boolean).join("");
+  // Labels, the company and the board are drawn in capitals.
+  const glyphs = `${typed}${typed.toUpperCase()}`;
+  const [regular, bold] = await Promise.all([notoSans(400, glyphs), notoSans(800, glyphs)]);
+  const fonts = regular && bold
+    ? [
+        { name: "Noto Sans", data: regular, weight: 400, style: "normal" },
+        { name: "Noto Sans", data: bold, weight: 700, style: "normal" },
+        { name: "Noto Sans", data: bold, weight: 800, style: "normal" },
+      ]
+    : null;
+  const figures = fonts ? draft : stats(ipo, money("Rs "));
 
   return new ImageResponse(
     (
@@ -112,7 +153,7 @@ export default async function Image({ params }) {
           color: C.mist,
           backgroundColor: C.ink,
           backgroundImage: `linear-gradient(125deg, ${C.mid} 0%, ${C.deep} 45%, ${C.ink} 100%)`,
-          fontFamily: "sans-serif",
+          fontFamily: fonts ? "Noto Sans" : "sans-serif",
         }}
       >
         {/* Brand row */}
@@ -205,6 +246,6 @@ export default async function Image({ params }) {
         )}
       </div>
     ),
-    size
+    fonts ? { ...size, fonts } : size
   );
 }
