@@ -234,6 +234,24 @@ String? coverSubject(NewsArticle article, Ipo? ipo) {
   final words = head.split(RegExp(r'\s+'));
   // One word ("India", "Sebi") is a topic, not a company.
   if (words.length < 2 || words.length > 5) return null;
+  // A company is named in capitals; a lower-case word ("Sebi tightens")
+  // means the headline is already into what happened.
+  if (words.any((word) => !RegExp(r'^[A-Z0-9&(]').hasMatch(word))) return null;
+  // Stories led by a regulator or the market are not about one company.
+  const topics = {
+    'sebi',
+    'india',
+    'indian',
+    'nse',
+    'bse',
+    'rbi',
+    'ipo',
+    'market',
+    'markets',
+    'primary',
+    'sme',
+  };
+  if (topics.contains(words.first.toLowerCase())) return null;
   return head;
 }
 
