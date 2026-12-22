@@ -152,6 +152,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get statusOpen => 'തുറന്നത്';
 
   @override
+  String get statusLive => 'ലൈവ്';
+
+  @override
   String get statusUpcoming => 'വരാനിരിക്കുന്നത്';
 
   @override
@@ -592,6 +595,9 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get seeAll => 'എല്ലാം കാണുക';
+
+  @override
+  String get seeMore => 'കൂടുതൽ കാണുക';
 
   @override
   String get homeOpenNow => 'ഇപ്പോൾ തുറന്നത്';

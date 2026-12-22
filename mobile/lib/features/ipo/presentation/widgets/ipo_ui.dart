@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class StatusPill extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     if (status == IpoStatus.open) {
       return _OpenPill(
-        label: statusLabel(l10n, status),
+        label: l10n.statusLive,
         color: openColor ?? market.up,
       );
     }
@@ -142,54 +143,92 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// "● OPEN" on solid green, with a breathing dot, so an issue taking bids
-/// stands out from everything else in the list at a glance. The dot only
-/// moves where decorative motion is allowed (see [Motion.ambient]).
-class _OpenPill extends ConsumerWidget {
+/// "● LIVE" on solid green, blinking, so an issue taking bids stands out
+/// from everything else in the list at a glance. It blinks only where
+/// decorative motion is allowed (see [Motion.ambient]).
+class _OpenPill extends ConsumerStatefulWidget {
   const _OpenPill({required this.label, required this.color});
 
   final String label;
   final Color color;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_OpenPill> createState() => _OpenPillState();
+}
+
+class _OpenPillState extends ConsumerState<_OpenPill>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _blink = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  /// Full strength down to a third and back, eased so it reads as a blink
+  /// rather than a slow fade.
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 1,
+    end: 0.3,
+  ).animate(CurvedAnimation(parent: _blink, curve: Curves.easeInOutCubic));
+
+  @override
+  void dispose() {
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final moving = Motion.ambient(context, ref);
+    if (moving && !_blink.isAnimating) {
+      unawaited(_blink.repeat(reverse: true));
+    } else if (!moving && _blink.isAnimating) {
+      _blink
+        ..stop()
+        ..value = 0;
+    }
+    final color = widget.color;
     // A light colour (the dark theme's green or blue) takes dark text.
     final onColor =
         ThemeData.estimateBrightnessForColor(color) == Brightness.light
         ? const Color(0xFF00281A)
         : Colors.white;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.35),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 4, 11, 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PulseDot(
-              color: onColor,
-              moving: Motion.ambient(context, ref),
-              size: 12,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label.toUpperCase(),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w900,
-                color: onColor,
-                letterSpacing: 0.8,
-              ),
+    return FadeTransition(
+      opacity: _opacity,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(9, 4, 11, 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: onColor,
+                  shape: BoxShape.circle,
+                ),
+                child: const SizedBox.square(dimension: 8),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                widget.label.toUpperCase(),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: onColor,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

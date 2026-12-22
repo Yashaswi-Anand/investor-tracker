@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../config/env.dart';
-import '../../../../core/constants/features.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/router/deep_link_handler.dart';
 import '../../../../core/router/route_paths.dart';
@@ -21,6 +20,7 @@ import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../../news/presentation/widgets/news_sections.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/gmp_series.dart';
+import '../../domain/usecases/registrar_portal.dart';
 import '../providers/ipo_providers.dart';
 import '../widgets/ipo_application_sections.dart';
 import '../widgets/ipo_charts.dart';
@@ -250,18 +250,22 @@ class IpoDetailPage extends ConsumerWidget {
 }
 
 /// The facts under the hero as one panel, then the allotment action.
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({required this.ipo});
 
   final Ipo ipo;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final allotmentOut =
-        ipo.status == IpoStatus.allotment ||
-        ipo.status == IpoStatus.listed ||
-        ipo.status == IpoStatus.closed;
+    // From allotment day on, the registrar's own lookup page; never before,
+    // when it would only say the basis of allotment is not out yet.
+    final allotmentDate = ipo.allotmentDate;
+    final today = ref.watch(istTodayProvider);
+    final registrarPage =
+        allotmentDate != null && !today.isBefore(allotmentDate)
+        ? registrarAllotmentPage(ipo)
+        : null;
 
     final stats = <_Fact>[
       _Fact(Icons.sell_rounded, l10n.labelPriceBand, priceBand(ipo)),
@@ -279,17 +283,16 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         EntranceFade(index: 1, offset: 18, child: _FactPanel(facts: stats)),
-        // The registrar link was removed at the owner's request; allotment
-        // is checked from our own page.
-        if (allotmentOut && Features.allotmentCheck) ...[
+        if (registrarPage != null) ...[
           const SizedBox(height: 12),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.icon(
-              icon: const Icon(Icons.verified_rounded),
-              label: Text(l10n.actionCheckAllotment),
-              onPressed: () =>
-                  unawaited(DeepLinkHandler.open(context, '/allotment')),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.verified_rounded),
+            label: Text(l10n.actionCheckAllotment),
+            onPressed: () => unawaited(
+              DeepLinkHandler.open(context, registrarPage.toString()),
             ),
           ),
         ],

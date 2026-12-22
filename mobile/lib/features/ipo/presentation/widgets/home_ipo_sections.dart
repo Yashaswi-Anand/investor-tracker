@@ -9,6 +9,7 @@ import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/see_more_button.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
@@ -449,6 +450,13 @@ class LiveIposSection extends ConsumerWidget {
         .toList();
     final hideGmp = ref.watch(hideGmpHomeProvider);
 
+    void openAll() {
+      ref.read(ipoFilterProvider.notifier)
+        ..reset()
+        ..applySheet(IpoFilter(boards: {?board}));
+      context.go(RoutePaths.ipos);
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -467,15 +475,7 @@ class LiveIposSection extends ConsumerWidget {
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  ref.read(ipoFilterProvider.notifier)
-                    ..reset()
-                    ..applySheet(IpoFilter(boards: {?board}));
-                  context.go(RoutePaths.ipos);
-                },
-                child: Text(l10n.seeAll),
-              ),
+              TextButton(onPressed: openAll, child: Text(l10n.seeAll)),
             ],
           ),
           const SizedBox(height: 4),
@@ -503,6 +503,10 @@ class LiveIposSection extends ConsumerWidget {
               child: IpoCard(ipo: ipo, hideGmp: hideGmp),
             ),
             const SizedBox(height: 12),
+          ],
+          if (ipos.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            SeeMoreButton(onPressed: openAll),
           ],
         ],
       ),

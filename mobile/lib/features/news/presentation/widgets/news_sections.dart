@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/widgets/see_more_button.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../ipo/domain/entities/ipo.dart';
 import '../../../ipo/presentation/widgets/ipo_ui.dart';
@@ -10,10 +11,11 @@ import '../../domain/usecases/news_matching.dart';
 import '../providers/news_providers.dart';
 import 'news_tile.dart';
 
-/// The newest few headlines on the home screen. Draws nothing until the
-/// feed answers, and nothing if it fails: news there is extra, not the page.
+/// The newest headlines on the home screen, each with its picture. Draws
+/// nothing until the feed answers, and nothing if it fails: news there is
+/// extra, not the page.
 class HomeNewsSection extends ConsumerWidget {
-  const HomeNewsSection({super.key, this.limit = 3});
+  const HomeNewsSection({super.key, this.limit = 5});
 
   final int limit;
 
@@ -22,6 +24,11 @@ class HomeNewsSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final articles = ref.watch(shownNewsProvider);
     if (articles == null || articles.isEmpty) return const SizedBox.shrink();
+
+    void openAll() {
+      ref.read(newsCompanyFilterProvider.notifier).select(null);
+      context.go(RoutePaths.news);
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -41,21 +48,15 @@ class HomeNewsSection extends ConsumerWidget {
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  ref.read(newsCompanyFilterProvider.notifier).select(null);
-                  context.go(RoutePaths.news);
-                },
-                child: Text(l10n.seeAll),
-              ),
+              TextButton(onPressed: openAll, child: Text(l10n.seeAll)),
             ],
           ),
-          for (final (index, article) in articles.take(limit).indexed) ...[
-            // One picture leads the section; the rest stay headlines so
-            // the home screen does not turn into the news tab.
-            NewsTile(article: article, showImage: index == 0),
+          for (final article in articles.take(limit)) ...[
+            NewsTile(article: article),
             const SizedBox(height: 12),
           ],
+          const SizedBox(height: 4),
+          SeeMoreButton(onPressed: openAll),
         ],
       ),
     );

@@ -378,6 +378,12 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get statusOpen;
 
+  /// No description provided for @statusLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get statusLive;
+
   /// No description provided for @statusUpcoming.
   ///
   /// In en, this message translates to:
@@ -1139,6 +1145,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all'**
   String get seeAll;
+
+  /// No description provided for @seeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See more'**
+  String get seeMore;
 
   /// No description provided for @homeOpenNow.
   ///

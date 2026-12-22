@@ -151,6 +151,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get statusOpen => 'खुला';
 
   @override
+  String get statusLive => 'लाइव्ह';
+
+  @override
   String get statusUpcoming => 'येणारा';
 
   @override
@@ -589,6 +592,9 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get seeAll => 'सर्व पाहा';
+
+  @override
+  String get seeMore => 'अधिक पाहा';
 
   @override
   String get homeOpenNow => 'आता खुले';

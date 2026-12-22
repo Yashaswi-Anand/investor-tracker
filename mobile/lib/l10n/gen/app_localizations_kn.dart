@@ -152,6 +152,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get statusOpen => 'ತೆರೆದಿದೆ';
 
   @override
+  String get statusLive => 'ಲೈವ್';
+
+  @override
   String get statusUpcoming => 'ಮುಂಬರುವ';
 
   @override
@@ -591,6 +594,9 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get seeAll => 'ಎಲ್ಲಾ ನೋಡಿ';
+
+  @override
+  String get seeMore => 'ಇನ್ನಷ್ಟು ನೋಡಿ';
 
   @override
   String get homeOpenNow => 'ಈಗ ತೆರೆದಿದೆ';

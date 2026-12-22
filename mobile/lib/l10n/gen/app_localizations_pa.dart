@@ -152,6 +152,9 @@ class AppLocalizationsPa extends AppLocalizations {
   String get statusOpen => 'ਖੁੱਲ੍ਹਾ';
 
   @override
+  String get statusLive => 'ਲਾਈਵ';
+
+  @override
   String get statusUpcoming => 'ਆਉਣ ਵਾਲਾ';
 
   @override
@@ -591,6 +594,9 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get seeAll => 'ਸਾਰੇ ਦੇਖੋ';
+
+  @override
+  String get seeMore => 'ਹੋਰ ਦੇਖੋ';
 
   @override
   String get homeOpenNow => 'ਹੁਣੇ ਖੁੱਲ੍ਹੇ';

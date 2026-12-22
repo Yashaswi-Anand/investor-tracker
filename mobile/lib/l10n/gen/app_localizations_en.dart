@@ -152,6 +152,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusOpen => 'Open';
 
   @override
+  String get statusLive => 'Live';
+
+  @override
   String get statusUpcoming => 'Upcoming';
 
   @override
@@ -590,6 +593,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seeAll => 'See all';
+
+  @override
+  String get seeMore => 'See more';
 
   @override
   String get homeOpenNow => 'Open now';

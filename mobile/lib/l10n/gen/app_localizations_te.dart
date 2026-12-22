@@ -153,6 +153,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get statusOpen => 'ఓపెన్';
 
   @override
+  String get statusLive => 'లైవ్';
+
+  @override
   String get statusUpcoming => 'రాబోయేవి';
 
   @override
@@ -591,6 +594,9 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get seeAll => 'అన్నీ చూడండి';
+
+  @override
+  String get seeMore => 'మరిన్ని చూడండి';
 
   @override
   String get homeOpenNow => 'ఇప్పుడు ఓపెన్';

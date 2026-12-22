@@ -151,6 +151,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get statusOpen => 'திறந்துள்ளது';
 
   @override
+  String get statusLive => 'நேரலை';
+
+  @override
   String get statusUpcoming => 'வரவிருக்கும்';
 
   @override
@@ -589,6 +592,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get seeAll => 'அனைத்தும் பார்';
+
+  @override
+  String get seeMore => 'மேலும் பார்';
 
   @override
   String get homeOpenNow => 'இப்போது திறந்துள்ளது';
