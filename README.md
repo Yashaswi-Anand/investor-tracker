@@ -1,5 +1,9 @@
 # Investor — IPO Tracker (investor.socialriser.com)
 
+> **Developers and AI agents:** start with [AGENTS.md](AGENTS.md) and
+> [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Parts of this README predate the
+> Flutter app (`mobile/`) and are out of date.
+
 Live IPO tracking for India — GMP, price band, lot size, subscription status,
 allotment and listing dates for Mainboard and SME IPOs.
 

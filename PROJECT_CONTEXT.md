@@ -1,119 +1,145 @@
 # PROJECT_CONTEXT.md
 
-**Complete handover context for investor.socialriser.com.**
-If the chat history is gone, read this file top to bottom and you can continue
-work without it.
+**Complete handover for IPO Investor — website, Android app and data pipeline.**
+Any AI coding tool (Claude, Codex, Cursor, Gemini, Copilot…) or human should be
+able to read this file top to bottom and continue development without the chat
+history. `AGENTS.md` is the short version that tools load automatically; this
+file is the long one.
 
 | | |
 |---|---|
-| Product | **Investor** — live IPO tracker for India (Mainboard + SME) |
-| Live URL | https://investor.socialriser.com |
-| Repo | `Yashaswi-Anand/investor-tracker`, branch `main` |
-| Owner | Yashaswi Anand (`vighnesh.prompt@gmail.com`), brand name **Socialriser** |
-| Written against | commit `a648dd6`, 10 Sep 2026 · 116 commits · 177 scraper tests passing |
-| Last verified | 2 Oct 2026 |
+| Product | **IPO Investor** — live IPO tracker for India (Mainboard + SME), by Socialriser |
+| Website | https://investor.socialriser.com (Next.js, `web/`) |
+| Android app | Flutter, `mobile/`, Play package `com.socialriser.investor` |
+| Repo | `Yashaswi-Anand/investor-tracker` — **public**, branch `main` |
+| Owner | Yashaswi Anand (brand: Socialriser). Public contact: `contact@socialriser.com` |
+| Written against | commit `23fe9ee` (App 1.3.1), 22 Dec 2026 · 214 commits |
+| Tests at that commit | scraper ≈325 (`pytest`), app 279 (`flutter test`), web none |
 
-Companion docs, both still useful but **stale in places** (see
-[§11](#11-known-defects-and-stale-documentation)):
-`README.md` (setup, folder map), `DEPLOYMENT.md` (Hostinger steps).
-This file supersedes both where they disagree.
+Older companion docs — **stale in places**, this file wins where they disagree:
+`README.md` (still describes the TWA app and an hourly cron), `DEPLOYMENT.md`
+(Hostinger steps; TWA-era Play advice), `NOTIFICATIONS.md` (accurate on push),
+`mobile/README.md` (lists only en/hi; describes a news feed fallback that is gone).
 
 ---
 
-## 1. Read this first — the ten things that matter
+## 0. How to start in a new tool / account
 
-1. **`/allotment` is live again** — restored 11 Oct 2026 by PR #1 with
-   multi-issue batch checking, reversing the 10 Sep hide. It has now been
-   hidden twice and restored twice, so neither state is self-evidently right:
-   check with the owner before changing it either way.
-   See [§8](#8-the-allotment-feature).
-2. **The house defect is "a missing value read as a measurement."** Five
-   instances in the history, four on one day. When reading a number from a
-   third party, distinguish **zero**, **null** and **absent** explicitly, or
-   you will write a fabricated figure over a real one.
-3. **Rows carried in by `db.fetch_unfinished` are *skeletons*** — slug, name,
-   status, symbol, dates. No registrar, no board, no price band. Any new
-   pipeline stage that reads a field off the row will silently do nothing for
-   every closed issue. This bug has shipped **three times**.
-4. **`details` jsonb is written back wholesale.** Only `pipeline.merge_details`
-   prevents data loss. A new stage must *copy-then-add*, never assign.
-5. **The cron is unreliable by design of GitHub, not by bug.** `37 */2 * * *`,
-   measured as low as 3 runs/day. Do not "fix" it by tightening the schedule —
-   that has been tried three times.
-6. **Env var changes need a rebuild, not a restart.** Every web var is
-   `NEXT_PUBLIC_`, baked in at `npm run build`.
-7. **Caching has masked a deploy twice.** When verifying live, append a
-   cache-buster (`?cb=$RANDOM`) and check *every* stylesheet the page loads,
-   not just the first.
-8. **The scraper never touches a PAN, never solves a CAPTCHA, never sends an
-   identifier anywhere.** See [§8.3](#83-what-was-ruled-out-and-why) — this is
-   a researched, deliberate boundary, not an oversight.
-9. **Deploy only when the owner asks.** Push to `main` → Hostinger rebuilds →
-   live in 40–90 s. There is no staging.
-10. **Commit messages are the project's real documentation.** They are long and
-    explain *why*. `git log` is the first place to look when something seems odd.
+1. Read `AGENTS.md`, then this file. Then `git log --oneline -30` — **commit
+   messages are the real changelog** and explain *why*.
+2. Check the working tree: `git status`. Someone else (another AI session or the
+   owner) may be editing in parallel — **treat on-disk changes as current and
+   never revert them** without asking.
+3. Run the tests for the part you touch (§11) before and after a change.
+4. Do **not** commit, push or deploy until the owner asks. A push touching
+   `web/**` redeploys the live site.
+5. The owner writes in Hinglish (Hindi + English). Reply in simple English or
+   Hinglish; keep code, comments and commit messages in English.
+
+---
+
+## 1. The things that matter most
+
+1. **Never state a number the source did not state.** The house defect is "a
+   missing value read as a measurement" — shipped five times. Distinguish
+   **zero**, **null** and **absent** explicitly. An absent value is shown as absent.
+2. **No investment advice.** No apply/avoid verdict, no rating, no target price.
+   The owner is not a SEBI-registered adviser.
+3. **GMP is de-emphasised by owner decision (21 Dec 2026).** GMP *text* was
+   removed from always-shown places on the site and app (cards, news card,
+   headlines); the GMP *feature* (history chart, detail data) stays and admins
+   can hide it per surface (§7.4). Don't add GMP back to cards or share images.
+4. **Rows from `db.fetch_unfinished` are skeletons** (slug, name, status,
+   symbol, dates — no registrar, board or price band). A new pipeline stage that
+   reads a field off the row silently does nothing for closed issues. Shipped 3×.
+5. **`details` jsonb is written back wholesale.** Only `pipeline.merge_details`
+   prevents data loss. New stages must copy-then-add, never assign.
+6. **The GitHub cron is best-effort.** `37 */2 * * *` can deliver as few as 3
+   runs/day. cron-job.org triggers the important 10:05 IST run. Don't "fix" it
+   by tightening the schedule — tried three times.
+7. **Website env vars are build-time** (`NEXT_PUBLIC_*`): changing one in hPanel
+   needs a redeploy, not a restart. **App config is build-time too**
+   (`--dart-define-from-file=env/<flavor>.json`).
+8. **Caching has hidden a deploy twice.** Verify live with `?cb=<random>`.
+9. **Hard boundaries** (owner-agreed, not negotiable by an agent): never solve,
+   OCR or bypass a CAPTCHA; no rotating proxies, UA rotation or bot-detection
+   evasion; never impersonate a browser or fake a Referer/origin; never
+   reproduce a registrar's anti-bot token (MUFG). Scrapers identify themselves
+   with `IPOTrackerBot/1.0 (personal IPO dashboard; contact via site)`.
+10. **Secrets are the owner's.** Never handle, print or commit: the GitHub PAT,
+    Android keystore/`key.properties` passwords, the Google OAuth client
+    secret, the Firebase service-account private key, the Cloudflare token,
+    the Gemini key. The owner adds secrets themselves. **The repo is public:**
+    never write a personal or admin email address into code or docs.
 
 ---
 
 ## 2. What the product is
 
-A server-rendered site that answers, for every Indian IPO: when it opens and
-closes, the price band and lot size, the minimum investment, the grey market
-premium (GMP) and its history, subscription by category, the timetable through
-to listing, the share price after listing, and the offer documents.
+For every Indian IPO: open/close dates, price band, lot size, minimum
+investment, subscription by category (retail / sNII / bNII / QIB / employee),
+timetable to listing, listing price and post-listing chart, offer documents,
+company financials/KPIs/peers, registrar and allotment links, plus IPO news
+written in-house. GMP history exists but is not headlined.
 
-Three properties shape everything:
+Three surfaces share one Supabase database:
 
-- **Data freshness over everything.** Pages render per request so a cached GMP
-  is never shown.
-- **Never state a number the source did not state.** No estimation, no
-  interpolation, no filling a gap with a plausible value. An absent value is
-  shown as absent.
-- **No advice.** No apply/avoid verdict, no rating, no target price. The owner
-  is not a SEBI-registered adviser and the site says so.
-
-The Android app is a **TWA** — it *is* the website in a shell, so a site deploy
-updates the app with no Play Store review.
+- **Website** — server-rendered Next.js, data fresh per request.
+- **Android app** — native Flutter (since Nov 2026; it replaced the old TWA
+  wrapper and ships under the same package id). Reads Supabase directly plus a
+  few website APIs. Push alerts via FCM.
+- **Pipeline** — Python on GitHub Actions: scrape, alerts, news writing, news
+  images, 5 pm close, nightly allotment checks.
 
 ---
 
 ## 3. Repo map
 
 ```
-scraper/              Python 3.12 ETL. Writes to Supabase. No ORM, REST only.
-  config.py           EVERY url, endpoint and tuning knob. Secrets from env only.
-  pipeline.py         run() — the nine-step orchestrator.
-  db.py               The only writer. Locks, merge-upsert, history, run log.
-  util.py             Pure parsing + the IST clock + the status ladder.
-  run_once.py         Entry point. `--dry-run` needs no DB keys.
-  scheduler.py        Always-on loop alternative to the cron.
-  maintenance.py      Hand-run data repairs. Separate entry point on purpose.
-  sources/
-    nse.py            Official source for everything except GMP. Biggest file.
-    gmp.py            Grey market premium + the shared robots.txt gate + matcher.
-    timetable.py      Allotment/listing dates, registrar, company blob (fallback).
-    company.py        Parses the company prose/financials out of that page.
-    listing.py        Listing price from the NSE bhavcopy.
-    prices.py         Daily OHLC bars for the post-listing chart.
-    kfin.py           KFin per-issue lookup ids (public JS bundle). No lookups.
-    handoff.py        Bigshare/MUFG company-list names. No lookups.
-  tests/              177 tests. test_parsing.py is the big one.
+scraper/                 Python 3.12. Writes Supabase (REST) + Firestore (REST).
+  config.py              Every URL, endpoint and knob. Secrets only from env.
+  pipeline.py            run() — the scrape orchestrator (§5.1).
+  db.py                  The only Supabase writer for ipos/history. Locks, merge-upsert.
+  util.py                Parsing, IST clock, status ladder (CLOSE_HOUR_IST = 17).
+  run_once.py            Scrape entry point. --dry-run needs no keys.
+  scheduler.py           Always-on loop alternative (local use).
+  maintenance.py         Hand-run data repairs, triple-gated.
+  notify.py / notify_rules.py / notify_store.py / push.py   Push alerts (§5.3).
+  news_writer.py         In-house IPO articles via Gemini (§5.4).
+  news_images.py         AI cover photos via Cloudflare Workers AI (§5.4).
+  close_today.py         Marks today's IPOs closed after 5 pm IST (§5.5).
+  allotment_nightly.py   Opt-in nightly PAN allotment checks (§8).
+  error_log.py           Error reports to Firestore error_logs (§9.4).
+  sources/               nse.py, nse_bid.py, gmp.py, timetable.py, company.py,
+                         listing.py, prices.py, kfin.py, handoff.py
+  fonts/                 Plus Jakarta Sans, used to letter news images.
+  tests/                 ≈325 tests in 12 files.
 
-web/                  Next.js 15 App Router, JavaScript (no TypeScript).
-  app/                Routes + components + globals.css (the design system).
-  lib/                Pure modules: data, format, bids, bars, config, registrars…
-  public/             Icons, llms.txt, sw.js, Google verification file.
+web/                     Next.js 15 App Router, JavaScript (no TypeScript), no tests.
+  app/                   Routes, components, globals.css (design system, ~5k lines).
+  lib/                   Pure modules (§7.2).
+  public/                app-config*.json (the app's server config), icons,
+                         llms.txt, sw.js, .well-known/assetlinks.json.
+
+mobile/                  Flutter app (§6). Flavors dev / staging / prod.
+  lib/ test/ env/ android/ ios/ assets/ l10n.yaml
+  PLAY_STORE_RELEASE.md  Untracked on purpose — Play publishing checklist.
 
 database/
-  schema.sql          Four tables, RLS, indexes, trigger. Re-runnable.
+  schema.sql             ipos, gmp_history, subscription_history, scrape_runs.
+  migrations/            2026-12-09 notifications, 2026-12-10 news_posts,
+                         2026-12-13 news image column + storage bucket.
 
-.github/workflows/
-  scrape.yml              The cron. Two secrets.
-  publish-web-branch.yml  Mirrors web/ to the web-deploy branch.
-  maintenance.yml         Manual only, triple-gated.
+firebase/
+  firestore.rules        All Firestore access rules (§7.5). firebase.json deploys them.
 
-app/                  Android TWA config (Bubblewrap). Mostly reference.
-tools/make_icons.py   Current icon generator (teal). See §11 for the stale twin.
+.github/workflows/       scrape, notify, close-at-5pm, allotment-nightly,
+                         news-images, maintenance, publish-web-branch (§9.2).
+
+tools/make_icons.py      Current icon + splash generator (candlestick mark).
+brand/                   Logo files; brand/play-store/ (untracked) store graphics.
+app/, build-app.bat      Legacy TWA (Bubblewrap). Superseded by mobile/. Reference only.
+*.bat                    Windows helpers: run-website, run-scraper-once/schedule, test-scraper.
 ```
 
 ---
@@ -121,604 +147,483 @@ tools/make_icons.py   Current icon generator (teal). See §11 for the stale twin
 ## 4. Architecture
 
 ```
-        NSE official API   investorgain / ipowatch / ipocentral (GMP)
-        chittorgarh (timetable+company)   NSE bhavcopy (prices)
-        KFin bundle / Bigshare HTML / MUFG list (registrar names & ids)
-                            │
-                            ▼
-        ┌──────────────────────────────────┐
-        │ scraper/   GitHub Actions cron    │   37 */2 * * *  (≤12 runs/day)
-        │            pipeline.run()         │   secrets: SUPABASE_URL,
-        └──────────────┬───────────────────┘             SUPABASE_SERVICE_KEY
-                       │ merge-upsert, service_role (bypasses RLS)
-                       ▼
-        ┌──────────────────────────────────┐
-        │ Supabase Postgres                 │  ipos · gmp_history ·
-        │                                   │  subscription_history · scrape_runs
-        └──────────────┬───────────────────┘
-                       │ SELECT only, anon key, RLS enforced
-                       ▼
-        ┌──────────────────────────────────┐
-        │ web/  Next.js 15 → Hostinger      │  push to main → rebuild → live
-        │       Node.js Web App, root `web` │  behind Hostinger CDN ("hcdn")
-        └──────────────┬───────────────────┘
-                       │ same URL, wrapped
-                       ▼
-        ┌──────────────────────────────────┐
-        │ app/  Android TWA → Play Store    │  never needs republishing
-        └──────────────────────────────────┘
+ NSE APIs · chittorgarh · investorgain/ipowatch/ipocentral · NSE bhavcopy
+ KFin bundle · Bigshare/MUFG lists · ET IPO RSS · Gemini · Cloudflare AI
+                              │
+                              ▼
+   GitHub Actions (scraper/)  ── service_role ──►  Supabase Postgres + Storage
+     scrape / notify / close / news / allotment     ipos · gmp_history ·
+                              │                     subscription_history · scrape_runs ·
+                              │                     notification_events/_deliveries ·
+                              │                     news_posts · bucket news-images
+                              │ service account
+                              ▼
+                       Firebase (project investor-ipo-tracker)
+                         Firestore: users/*, push_devices, site_config, admins, error_logs
+                         FCM: push to the app        Auth: Google sign-in (website)
+                              │
+             ┌────────────────┴─────────────────┐
+             ▼                                  ▼
+   web/ Next.js on Hostinger            mobile/ Flutter app (Play Store)
+   anon key, SELECT only                anon key → Supabase directly
+   push main → live in 40–90 s          + website /api/news, /api/quote, /api/doc
+   serves /app-config.json  ──────────► server-driven config, update prompts
 ```
 
 ---
 
-## 5. The scraper
+## 5. The pipeline (scraper/)
 
-### 5.1 `pipeline.run()` — nine steps, in order
+### 5.1 `pipeline.run()` — scrape steps
 
 | # | Step | Reads | Writes |
 |---|---|---|---|
-| 1 | NSE fetch | `all-upcoming-issues`, `ipo-current-issue`, then per-IPO `ipo-detail` and (only when open) `ipo-active-category` | `rows` |
-| 1b | Carry-forward | `db.fetch_unfinished` | appends **skeleton** rows NSE has dropped |
-| 2 | GMP | investorgain → ipowatch → ipocentral | `row.gmp`, `gmp_updated_at` |
-| 3 | Existing rows | `db.fetch_existing` | the `existing` map (locks, stored details, dates, board) |
-| 4 | Timetable + company | chittorgarh, budgeted | dates, registrar, `details.about/financials/…` |
+| 1 | NSE fetch | `all-upcoming-issues`, `ipo-current-issue`, per-IPO `ipo-detail`, `ipo-active-category` when open | `rows` |
+| 1b | Carry-forward | `db.fetch_unfinished` | appends **skeleton** rows NSE dropped |
+| 2 | GMP | investorgain → ipowatch → ipocentral | `gmp`, `gmp_updated_at` |
+| 3 | Existing rows | `db.fetch_existing` | locks, stored details, dates, board |
+| 4 | Timetable + company | chittorgarh `/ipo/` page, budgeted; KPIs re-checked daily until listing (`details.kpi_checked`) | dates, registrar, about/financials/KPIs/peers |
 | 5 | KFin ids + handoff names | KFin bundle, Bigshare HTML, MUFG list | `details.lookup`, `details.handoff` |
-| 6 | Listing price | NSE bhavcopy, budgeted | `listing_price`, `listing_gain_pct` |
+| 6 | Listing price | NSE bhavcopy | `listing_price`, `listing_gain_pct` |
 | 7 | Daily bars | NSE bhavcopy | `details.prices` |
 | 8 | Derive | — | `status`, `min_investment`, `estimated_listing` |
-| 9 | Write | — | `ipos` upsert, two history tables, `scrape_runs` |
+| 9 | Write | — | `ipos` upsert, history tables, `scrape_runs` |
 
-Aborts only if step 1 returns **no rows at all**. Every later step is wrapped so
-a third-party outage degrades rather than fails the run.
+Aborts only if step 1 returns no rows. Later steps degrade, not fail.
+`error_log.report` records failures (§9.4).
 
-### 5.2 Invariants you must not break
+### 5.2 Invariants
 
-- **An unreachable endpoint is not an empty list.** Conflating them makes an
-  outage look like "no IPOs today."
-- **Empty values never overwrite.** `apply_locks` drops `None`, blank strings
-  and empty collections, so a source that returns `""` for a registrar it does
-  not know cannot erase one we already had.
-- **`_clear` is the one exception.** When a source *knows* the stored value is
-  wrong and has no right value, it names those columns in `row["_clear"]` and
-  they are explicitly set to `None`. A locked column still wins.
-- **`locked` is curated by hand and never written by the scraper.**
-  `db.expand_locks` pulls in derived columns (`gmp` → `estimated_listing`,
-  `gmp_updated_at`; `lot_size`/`price_band_high` → `min_investment`), refuses
-  `slug`/`name`, and warns once about unknown names.
-- **History reflects observation, not assumption.** `gmp_is_observed` returns
-  False after listing (there is a real price now) and False when the source
-  gave nothing — so an outage leaves a **gap** in the chart, not a flat line.
-- **Request budget is a feature.** Every third-party source reads the database
-  first and makes **zero** requests in steady state.
+- An unreachable endpoint is **not** an empty list.
+- Empty values never overwrite (`apply_locks` drops None/""/empty).
+- `row["_clear"]` is the one explicit way to null a known-wrong column; a lock still wins.
+- `locked text[]` is hand-curated, never written by the scraper; `db.expand_locks`
+  pulls in derived columns.
+- History records observations only: no GMP after listing, gaps on outages.
+- Request budget: steady state makes ~zero third-party requests per source.
+- NSE endpoints disagree (staleness, exchange scope `all|nse`, field spelling
+  `noOfsharesBid` vs `noOfshareBid`, missing categories, `"Updated as on null"`,
+  `"2.5328946E7"` counts). `parse_book` / `parse_subscription` are high-risk — run tests.
+- Status ladder (`util.derive_status`): `listed → allotment → closed → open →
+  upcoming`; close triggers on the close date once IST hour ≥ **17**.
 
-### 5.3 NSE's endpoints disagree in four independent ways
+### 5.3 Push alerts
 
-This one component needed five corrections in a single day. Treat
-`parse_book` / `parse_subscription` as high-risk and run the tests.
+- `notify_rules.py` — six types: `new_ipo`, `ipo_open`, `ipo_closing`,
+  `allotment`, `listing`, `listing_result`. Quiet hours 21:00–08:00 IST.
+- `notify_store.py` — Supabase `notification_events` + `notification_deliveries`;
+  one INSERT claim per (event_key, device_id) prevents duplicates; 3 attempts.
+- `push.py` — FCM HTTP v1 with google-auth, credentials from env
+  `FIREBASE_SERVICE_ACCOUNT`. Reads Firestore `push_devices/*` and
+  `users/{uid}/settings/notifications`; deletes dead tokens. Android channel `ipo_alerts`.
+- `notify.py` skips admin-hidden IPOs and prunes history so the app shows the last 15.
+- Website push was removed (9 Dec); alerts go to the app only. Details: `NOTIFICATIONS.md`.
 
-| Divergence | Detail |
-|---|---|
-| **Staleness** | `ipo-active-category` lags — measured 3 days behind while an issue went 12x → 23x. `category_stamp()` carries its age with its numbers. |
-| **Exchange coverage** | `ipo-active-category` counts every exchange; `bidDetails` counts NSE alone. Measured 5.83 cr vs 3.88 cr shares on the same issue. Recorded as `scope: "all"\|"nse"`. |
-| **Field spelling** | `noOfsharesBid` (mainboard) vs `noOfshareBid` (SME) — one `s` apart. Handled by `_first(row, *keys)`. |
-| **Which categories** | The combined table sometimes omits Retail entirely. `parse_book` prefers it only when it is same-day current **and** prices every category the live book prices. |
+### 5.4 News
 
-Plus: `"Updated as on null"` means never written; a `0.00` ratio beside a real
-share count is not a zero; some counts arrive as `"2.5328946E7"`.
+- `news_writer.py` — reads the Economic Times IPO RSS, asks Gemini
+  (`GEMINI_MODEL`, default `gemini-flash-lite-latest`) for articles **in our own
+  words**: rejects copied 8-word runs, reworded headlines, numbers not in the
+  facts; one retry with the reason, then stored as `rejected`. Table `news_posts`
+  (dedupe by sha256 of the source URL). Max 6 per run, 48 h window. Exits quietly
+  without a key or quota.
+- `news_images.py` — Gemini writes a scene, Cloudflare Workers AI (FLUX.2 klein
+  9B, fallback 4B) draws it, Pillow letters the headline; 1216×640 JPEG into the
+  public bucket `news-images`, URL in `news_posts.image_url`. Free 10k-neuron
+  daily allowance. Modes `--backfill/--redo/--sample/--plan`.
+- Website `/news/[slug]/opengraph-image` draws a branded card (no GMP; ₹ via
+  Noto Sans from Google Fonts, falls back to "Rs"). The **app** draws its own
+  cover (`NewsCover`) for articles without an AI photo.
 
-### 5.4 Status ladder
+### 5.5 Closing at 5 pm
 
-`util.derive_status` reads top-down, furthest milestone wins:
-`listed` → `allotment` → `closed` → `open` → `upcoming`.
-`closed` triggers on the close date once the IST hour ≥ 18, because bidding and
-the UPI mandate both cut off at 5pm. Recomputed every run for every row, with
-two guards: no dates at all → leave alone; derived `upcoming` with no open and
-no close date → leave alone (`upcoming` is the fallback, not a finding).
+Bidding and UPI mandates stop at 5 pm IST. `close_today.py` (17:02/17:17/17:37
+IST) moves rows still `open` whose close date is today or earlier to `closed`,
+respecting locks. `CLOSE_HOUR_IST = 17` makes the ladder agree.
 
 ---
 
-## 6. The database
+## 6. The Flutter app (mobile/)
 
-Supabase Postgres, PostgREST only. **Writer** = scraper with
-`SUPABASE_SERVICE_KEY` (bypasses RLS). **Reader** = web with
-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (SELECT only).
+### 6.1 Stack
 
-### 6.1 Tables
+Flutter (Dart SDK ^3.12), **Riverpod 3**, **go_router 18**, Dio, freezed +
+json_serializable (`dart run build_runner build`), shared_preferences,
+cached_network_image, google_fonts, firebase_core / cloud_firestore /
+firebase_messaging / firebase_remote_config, in_app_update, share_plus,
+url_launcher, intl. `firebase_auth` and `google_sign_in` are declared but
+**unused — the app has no sign-in.** Version in `pubspec.yaml` (now `1.3.1+5`).
 
-**`public.ipos`** — PK `slug text`. `name` not null. Columns for board, status,
-symbol, price band, lot, min investment, issue size, face value, gmp +
-`gmp_updated_at`, `estimated_listing`, six dates (open/close/allotment/refund/
-demat/listing), registrar + url, `lead_managers text[]`, five `subscription_*`
-numerics, `listing_price`/`listing_gain_pct`, and three jsonb/array columns:
+Flutter is **not on PATH** on the owner's PC: use `C:\src\flutter\bin\flutter`.
 
-- `details jsonb` — scraper-owned, merged (see 6.2)
-- `manual jsonb` — **human-owned, never touched by automation**
-- `locked text[]` — columns the scraper must not overwrite
+### 6.2 Layout
 
-`created_at`/`updated_at` with a BEFORE UPDATE trigger.
-**No CHECK constraints** on `status` or `board`.
+```
+lib/main.dart            Prefs + PackageInfo + initFirebase() in parallel → ProviderScope
+lib/app.dart             MaterialApp.router; LiquidBackground → PushMessages → AppGate
+lib/config/              env.dart (String.fromEnvironment), firebase_setup.dart
+lib/core/                constants (features.dart), errors (Result/Failure), network
+                         (Dio, retry), providers, router, theme, utils, widgets
+lib/features/            app_config, home, ipo, news, notifications, onboarding, settings
+                         (data → domain → presentation)
+lib/l10n/                app_<locale>.arb + gen/ (generated, committed)
+```
 
-**`gmp_history`** — slug FK, `gmp` not null, `recorded_at`.
-**`subscription_history`** — slug FK, qib/nii/retail/total (**no employee**),
-`recorded_at`.
-**`scrape_runs`** — source, ok, records, message, duration_ms, started_at.
+Routes (`core/router/app_router.dart`): shell tabs `/` (Home), `/ipo`, `/news`;
+full-screen `/ipo/:slug`, `/news/:slug`; `/onboarding`, `/settings`,
+`/notifications`. Unknown paths → `NotFoundPage` (offers the website).
 
-**RLS**: enabled on all four. Three SELECT-only policies for anon/authenticated
-on `ipos`, `gmp_history`, `subscription_history`. `scrape_runs` has **no policy**
-(private). **No INSERT/UPDATE/DELETE policy exists anywhere** — every write
-needs service_role. *This is why a DELETE run from the Supabase SQL editor as
-anon silently matches nothing and reports success.*
+### 6.3 Data
 
-**Migrations**: there is no migration tool. `database/schema.sql` is re-runnable
-(`drop policy if exists`, `create table if not exists`). A new column is added by
-editing that file and running it; `db.upsert_ipos` additionally survives an
-unknown column by dropping it, warning loudly, and retrying once.
+- IPOs: Supabase PostgREST with the anon key (`ipo_remote_data_source.dart`) —
+  `ipos`, `gmp_history`, `subscription_history`. The web's `lib/*` rules were ported.
+- Alert history: Supabase `notification_events` (status sent).
+- News: website `/api/news`. Quotes: `/api/quote/{symbol}`. Documents: `/api/doc/{slug}/{kind}`.
+- Firestore reads: `site_config/display` (GMP visibility), `site_config/hidden_ipos`.
+  Writes: `push_devices/{deviceId}`, `error_logs`.
+- Offline: network-first, last copy cached in prefs with a stale notice.
 
-### 6.2 The `details` jsonb catalogue
+### 6.4 Flavors and env
 
-Written back **wholesale** each upsert — `merge_details` is what stops that
-erasing other sources' keys.
-
-| Key | Shape | Writer |
+| Flavor | Android id | Config file |
 |---|---|---|
-| 15 prose fields: `issue_type`, `discount`, `tick_size`, `sponsor_bank`, `upi_cutoff`, `categories`, `upi_categories`, `max_retail`, `max_employee`, `max_bid_qib`, `max_bid_nii`, `min_order_qty`, `registrar_address`, `registrar_contact`, `market_timings` | string, ≤400 chars | `nse.parse_company_details` |
-| 7 doc URLs: `rhp_url`, `ratios_url`, `anchor_url`, `forms_url`, `bidding_centers_url`, `preanchor_url`, `postanchor_url` | string | same |
-| `issue_split` | `{fresh_cr?, fresh_shares?, ofs_cr?, ofs_shares?}` | `nse.parse_issue_split` |
-| `demand` | `{curve:[{price,qty}] ≤40, total_bids?, offered?, times?, at?}` | `nse.parse_demand` — **written, never read** |
-| `category_bids` | `{rows:[{key,label,bid?,offered?,applications?,times?}], scope:"all"\|"nse", at?}` | `nse.parse_book` |
-| `exchanges` | `["NSE","BSE"]`, only when NSE's `isBse` was actually set | `nse.fetch` |
-| `about`, `sector`, `promoters` | strings | `timetable._company_blob` |
-| `financials` | `{periods:[…], rows:{revenue,profit,assets,ebitda,net_worth,borrowing}, unit:"cr"}` | same |
-| `strengths`, `risks` | `[string]` ≤8 | same |
-| `lookup` | `{registrar:"kfin", client_id, name, endpoint, at}` | `kfin.fetch` |
-| `handoff` | `{registrar:"bigshare"\|"mufg", name, id}` | `handoff.fetch` |
-| `prices` | `[{d,o,h,l,c,v}]` ≤90 bars | `prices.fetch` |
+| dev | `com.socialriser.investor.dev` ("IPO Investor Dev") | `/app-config.staging.json`, refresh 0 min |
+| staging | `com.socialriser.investor.staging` ("IPO Investor Beta") | `/app-config.staging.json`, 5 min |
+| prod | `com.socialriser.investor` | `/app-config.json`, 60 min |
 
-**Read by the web app but written by nothing** (hand-edit only, UI omits the
-block silently): `objects`, `incorporated`, `promoter_holding_pre`,
-`promoter_holding_post`.
-**Legacy shape, read forever, no writer**: `details.applications` as
-`[{key, applications}]` — superseded by `category_bids.rows[].applications`,
-but old closed issues still hold it.
+`env/<flavor>.json` keys: `APP_FLAVOR, APP_NAME, CONFIG_SOURCE, CONFIG_URL,
+CONFIG_REFRESH_MINUTES, ENABLE_HTTP_LOGS, WEBSITE_URL, NEWS_API_URL,
+SUPABASE_URL, SUPABASE_ANON_KEY, FIREBASE_*` (Android filled for dev/prod;
+staging and iOS empty → those run without Firebase). These are public client
+values (anon key, Firebase web/Android keys), committed on purpose.
+No `google-services.json` — Firebase is configured from dart-defines.
 
-### 6.3 Live snapshot (2 Oct 2026)
+### 6.5 Server-driven config
 
-64 IPO rows — 48 listed, 8 allotment, 3 open, 3 closed, 2 upcoming;
-46 Mainboard, 18 SME. `details.lookup` on 21 rows, `details.handoff` on 19.
+`web/public/app-config.json` (prod) / `app-config.staging.json`. Fields:
+`theme`, `festival_themes`, `launcher_icon`, `banners`, `feature_flags`
+(`show_banners, show_market_summary, show_live_ipos, show_news,
+show_quick_links, show_onboarding, maintenance`), **`min_app_version`** (force
+update), **`latest_app_version`** (soft prompt, once per version), `store_urls`,
+`maintenance`, `announcement`, `texts` (remote wording), `onboarding`,
+`home_sections`. Loaded device-first (cache → bundled
+`assets/config/default_config.json` → fallback), refreshed in the background.
+A test checks the published JSON parses. **After a Play release is live, bump
+`latest_app_version` here** (a `web/` push → site redeploy).
+
+Code flag `lib/core/constants/features.dart`: `Features.allotmentCheck = false`
+(the app's PAN check is off; the website's is on).
+
+### 6.6 Screens
+
+Home (banners, hero carousel "Hot" slides, Open now/Upcoming tiles, Top
+subscribed, live list, latest 5 news, See more buttons) · IPO list (filters,
+sorts, search; cards with countdown ring, Fresh/OFS issue bar, blinking LIVE
+pill) · IPO detail (hero, KPIs, charts, subscription, application sizes,
+registrar "Check allotment" button that opens the registrar's own page from the
+allotment date, Watch Live, share) · News list + article (AI photo or drawn
+cover) · Settings (theme, language, notifications, share, delete data, version)
+· Notification history (bell) · Onboarding · status pages (splash, maintenance,
+force update) · Play in-app updates.
+
+### 6.7 Design
+
+`core/theme/app_theme.dart`, `brand_colors.dart` (`BrandColors` primary
+`#0F5D7A`, `heroGround`; `MarketColors` up/down/warn kept separate from themes).
+Glass look: `glass_card.dart`, `liquid_background.dart`; card fill = theme
+`cardTheme` (surface @ 0.42 dark / 0.5 light, radius 22, glass edge). Motion in
+`motion.dart`. Bottom bar `animated_nav_bar.dart` (auto-hides on scroll) with
+custom drawn icons `nav_glyphs.dart`. Font Plus Jakarta Sans (remote fonts off in tests).
+OPEN/LIVE status is **always green**; only the countdown ring turns red on the last day.
+
+### 6.8 Languages
+
+10 locales: en, hi, bn, gu, kn, ml, mr, pa, ta, te (~373 keys). To add a string:
+add it to `lib/l10n/app_en.arb` **and every other ARB**, then
+`flutter gen-l10n` (or `flutter pub get`). Generated `lib/l10n/gen/*` is
+committed. Native-speaker review of new strings is still pending.
+
+### 6.9 Build, run, release
+
+```powershell
+cd mobile
+C:\src\flutter\bin\flutter pub get
+C:\src\flutter\bin\flutter analyze
+C:\src\flutter\bin\flutter test
+# debug on a phone (dev flavor)
+C:\src\flutter\bin\flutter build apk --debug --flavor dev --dart-define-from-file=env/dev.json
+#   adb install -r build\app\outputs\flutter-apk\app-dev-debug.apk
+# release bundle for Play (owner runs this; signing from android/key.properties)
+C:\src\flutter\bin\flutter build appbundle --release --flavor prod --dart-define-from-file=env/prod.json
+#   → build\app\outputs\bundle\prodRelease\app-prod-release.aab
+```
+
+Release checklist: bump `version: x.y.z+N` (N must exceed the last Play
+version code) → build AAB → Play Console → Closed testing → new release →
+release notes → send for review → after approval set `latest_app_version`.
+Android Studio's Build menu cannot pass the flavor + dart-defines — use its
+Terminal with the command above. `android/key.properties` and keystores are
+gitignored; without them release falls back to the debug key.
+
+Phone testing rules: install with `adb install -r` only (never uninstall —
+it wipes the owner's app data); never unlock the phone or change its settings;
+don't launch the app while the owner is using another app.
 
 ---
 
-## 7. The web app
-
-Next.js 15 App Router, JavaScript, no TypeScript, **no test runner**
-(`package.json` has only dev/build/start).
+## 7. The website (web/)
 
 ### 7.1 Routes
 
-| Route | Rendering | Notes |
-|---|---|---|
-| `/` | `force-dynamic` | Hero tiles + filterable IPO table. No prose paragraph (deliberate, §10). |
-| `/ipo` | `force-dynamic` | Full index grouped by stage. Exists so every detail page has an internal link. |
-| `/ipo/[slug]` | `force-dynamic` | The money page. GMP history, subscription by category, timetable, financials, documents, FAQ, live price chart. |
-| `/news` | `force-dynamic` | Headlines + "Companies in the news" with a Mainboard/SME toggle. |
-| `/allotment` | `force-dynamic`, **`noindex`** | Hidden — see §8. |
-| `/about`, `/editorial`, `/contact`, `/privacy`, `/terms` | `revalidate = 600` | Static policy pages. 600 s, **not** a year — see §10. |
-| `/api/doc/[slug]/[kind]` | route handler | Prospectus proxy. `X-Robots-Tag: noindex`. |
-| `/api/quote/[symbol]` | route handler | Live NSE last-traded price. |
-
-### 7.2 `lib/`
-
-`data.js` (Supabase reads, GMP deltas and sparklines) · `format.js` (IST dates,
-currency, status labels, min-investment, issue size) · `bids.js` (category rows,
-lot ladder, scope/stamp) · `bars.js` (OHLC grouping for the chart) ·
-`config.js` (SITE, organizationLd, webSiteLd) · `registrars.js` (the fixed
-registrar set + `registrarFor`) · `kfin.js` (the browser-side KFin lookup) ·
-`documents.js` · `news.js` · `nse.js`.
-
-### 7.3 Design system — `app/globals.css`
-
-Palette supplied by the owner: `F2F6F7 · E7F2F6 · 0F5D7A · 0E7048 · C0442C · 0F1C22`.
-One brand hue (deep teal) carries the chrome so a figure that *means* something
-(a premium, a loss) is never competing with a colour that means nothing.
-
-**Theme model — three states, all covered.** Every colour is a token on bare
-`:root` (light); redefined under **both** `@media (prefers-color-scheme: dark)`
-guarded as `:root:not([data-theme="light"])` **and** `:root[data-theme="dark"]`,
-so an explicit toggle wins in either direction. Never define a colour only
-inside a media or `[data-theme]` block.
-
-Semantic tokens are separate from brand: `--up` green, `--down` red, `--warn`,
-`--info`, each with a `-soft` ground.
-
-### 7.4 SEO
-
-- `@graph` JSON-LD with Organization + WebSite on `/`, `/ipo`, `/allotment`
-- `publishingPrinciples` / `correctionsPolicy` / `ownershipFundingInfo` all
-  point at `/editorial` (E-E-A-T for a YMYL finance site)
-- **No fabricated Person node** — organisational accountability only
-- `sitemap.js`, `robots.js`, `public/llms.txt`
-- `next.config.mjs`: 308 www→apex, HSTS, nosniff, Referrer-Policy, X-Frame-Options,
-  Permissions-Policy, `X-Robots-Tag: noindex` on `/api/*`, `no-cache` on `/sw.js`
-- Google Search Console verified by `public/googlec4645788537cf8f6.html`
-
----
-
-### 7.5 Authentication
-
-Google sign-in only, via Firebase Auth. Added 23 Oct 2026.
-
-| | |
+| Route | Notes |
 |---|---|
-| Firebase project | `investor-ipo-tracker` (project number `41460225694`) |
-| Web app | `investor-web` |
-| Providers enabled | **Google and Phone (OTP).** No email/password, no anonymous |
-| Authorized domains | `localhost`, `investor.socialriser.com`, plus the two Firebase defaults |
-| SMS region policy | **Allow → India (IN) only.** New projects deny every region by default; without this, phone sign-in fails with `OPERATION_NOT_ALLOWED : SMS unable to be sent until this region enabled` |
-| SMS quota | **10/day on the free plan.** Needs a billing account to raise — the single biggest limit on phone sign-in |
-| Firestore | `asia-south1` (Mumbai), production mode. **Region cannot be changed** |
-| Test phone | `+91 99999 99999` → code `123456`. Sends no SMS; use it rather than burning quota |
-| Analytics / Gemini | both declined at project creation |
+| `/`, `/ipo`, `/ipo/[slug]` | force-dynamic. Detail page is the money page. |
+| `/news`, `/news/[slug]` (+ `opengraph-image`) | In-house articles from `news_posts`. |
+| `/allotment` | Live, indexed, behind `FEATURES.allotmentCheck` (§8). |
+| `/about`, `/faq`, `/editorial`, `/contact`, `/privacy`, `/terms` | `revalidate = 600` (never a year). |
+| `/login`, `/account` | noindex. Google sign-in. |
+| `/delete-account` | **indexed** — Play requires a public deletion URL. |
+| `/configuration` | Admin: tabs `display` (GMP visibility), `hidden` (hide IPOs), `errors` (error log). |
+| `/api/news` | JSON for the app (latest 40, full body). Never 500s. |
+| `/api/quote/[symbol]`, `/api/doc/[slug]/[kind]` | Live NSE price; offer-document proxy. |
+| `/ads.txt` | 404 unless an AdSense id is set. |
 
-Files: `lib/firebase.js` (lazy, browser-only init; returns null when
-unconfigured) · `components/AuthProvider.jsx` (one `onAuthStateChanged`
-listener for the app) · `AuthButton.jsx` (header chip) · `LoginPanel.jsx` ·
-`AccountPanel.jsx` · `GoogleMark.jsx` · routes `/login` and `/account`, both
-`noindex` and both absent from the sitemap.
+### 7.2 lib/
 
-Three things worth knowing before changing it:
+`data.js` (Supabase reads; drops hidden IPOs) · `format.js` · `bids.js` ·
+`bars.js` · `config.js` (SITE, FEATURES, JSON-LD helpers) · `registrars.js` ·
+`kfin.js` (browser-side KFin lookup) · `documents.js` · `news.js` · `nse.js` ·
+`highlight.js` (mirrors the app's) · `firebase.js` (lazy, browser-only) ·
+`pans.js` · `allotments.js` · `account-deletion.js` · `site-config.js` (GMP
+switches, `isAdmin`, hidden IPOs) · `hidden-ipos.js` · `error-log.js`,
+`error-log-admin.js`.
 
-- **`loading` must be respected.** Auth resolves in the browser after the SDK
-  restores a session, so anything that decides "signed out" before `loading`
-  is false will flash the wrong UI at a signed-in reader and bounce them off
-  protected pages.
-- **Pop-up, with a redirect fallback.** `signInWithPopup` fails in webviews
-  and the Android TWA; `auth/popup-blocked` and
-  `auth/operation-not-supported-in-this-environment` fall through to
-  `signInWithRedirect`, whose result is picked up by `getRedirectResult` on
-  the way back.
-- **The six `NEXT_PUBLIC_FIREBASE_*` vars are baked in at build.** Setting
-  them in hPanel needs a redeploy, not a restart. Leave them empty and
-  sign-in simply does not render — the rest of the site is unaffected.
+### 7.3 Admin
 
-The Firebase web `apiKey` is not a secret; it identifies the project to
-Google and is designed to ship in client code. The authorized-domain list is
-what actually guards it.
+An admin is any user with a Firestore doc `admins/{uid}`, created by hand in the
+Firebase console. No email check anywhere. The UI only hides controls —
+**Firestore rules are the enforcement.**
 
-### 7.6 PAN storage — the site's oldest promise, reversed
+### 7.4 GMP visibility and hidden IPOs
 
-Added 23 Oct 2026 at the owner's instruction. Until then a PAN lived only in
-the reader's browser and five pages said so. PANs now live in Firestore:
+Firestore `site_config/display` `{hideGmpHome, hideGmpCarousel, hideGmpIpoList,
+hideGmpIpoDetail}` (legacy `hideGmp` fallback) and `site_config/hidden_ipos
+{slugs[]}`. Public read, admin write. Read by site (REST, 20 s revalidate),
+app (Firestore) and `notify.py`.
 
-```
-users/{uid}/pans/{PAN}  ->  { value, createdAt }
-```
+### 7.5 Firestore rules (`firebase/firestore.rules`)
 
-**The document id IS the PAN.** That makes duplicates structurally impossible
-and — the real reason — lets the security rule check the format on every
-write. Rules cannot iterate a list, so an array of PANs could only ever be
-validated by its length.
+`users/{uid}` owner-only; `pans/{PAN}` (doc id = PAN, regex-checked, optional
+`label`, server-time `consentAt`, opt-in `nightly` + `nightlyAt`);
+`settings/notifications`; `allotments/{slug}_{PAN}` (PAN must be saved;
+validated result) · `admins/{uid}` read-own · `site_config/*` public read, admin
+write · `error_logs` create/increment with pinned shape, admin read ·
+`push_devices/{id}` write-only. Deploy: `firebase deploy --only firestore:rules`
+from `firebase/` (owner does this).
 
-The rule is the guarantee, not the client: `isOwner(uid)` on every read and
-write, `hasOnly(['value','createdAt'])`, a regex on the value, and
-`value == pan`. `lib/pans.js` re-checks the same things so a bad write never
-leaves the browser, but that is courtesy.
+### 7.6 Auth and PANs
 
-Three invariants a change must not break:
+Google sign-in only (Firebase Auth, project `investor-ipo-tracker`); phone OTP
+is switched off (`FEATURES.phoneSignIn = false`). Pop-up with redirect fallback.
+Respect `loading` before deciding "signed out". PANs live in
+`users/{uid}/pans/{PAN}`; never kept for a signed-out reader;
+`clearLocalPanTraces()` on sign-out. Account deletion order: PANs → allotments →
+settings → user doc → Auth user (needs a sign-in < 4 min old).
 
-- **No PAN for a signed-out reader**, anywhere — not Firestore, not
-  localStorage, not sessionStorage. `clearLocalPanTraces()` runs on sign-out
-  (in `AuthProvider`, so it fires wherever sign-out happens) and on any
-  signed-out load of `/allotment`.
-- **The notes are keyed by `slug|PAN`**, so their keys carry a PAN. They are
-  namespaced per uid and wiped with everything else.
-- **`/allotment` stays public and `index, follow`.** Only the PAN and check
-  actions are gated; the issues, registrars and timetable are the SEO value
-  and must stay crawlable.
+### 7.7 Design, SEO, security headers
 
-`requireAuth()` in `AuthProvider` is the gate: it resolves the user, or opens
-the sign-in dialog and resolves whoever signs in, or resolves **null** if the
-reader closes it. A null answer means do nothing — no navigation, no reload,
-no half-started check.
+`app/globals.css`: tokens on `:root` (light), dark under both
+`prefers-color-scheme` (guarded `:root:not([data-theme="light"])`) and
+`[data-theme="dark"]`; never define a colour only inside a media/theme block.
+Brand teal `#0f5d7a`; semantic `--up/--down/--warn/--info`. Glass layer
+(`--glass-*`, solid fallback for reduced transparency). Font: Plus Jakarta Sans
+self-hosted via `next/font`. SEO: JSON-LD, sitemap (incl. news), robots,
+`llms.txt`. `next.config.mjs`: www→apex 308, HSTS etc., `/__/auth` rewrite to
+Firebase, noindex on `/api/*`. npm `overrides` (postcss, sharp,
+@opentelemetry/core) patch Hostinger-reported vulnerabilities.
 
 ---
 
-## 8. The allotment feature
+## 8. Allotment
 
-### 8.1 Current state: **live**, and twice reversed
+Owner's long-standing priority ("Allotment automation"). Three layers:
 
-Restored 11 Oct 2026 by PR #1 (`74c9a1d`, author Pintu Kumar), which also
-added multi-issue batch checking — pick several issues with checkboxes and
-check every saved PAN against all of them. KFin issues still check live from
-the reader's browser; the other registrars are still hand-offs, and the PR
-explicitly keeps it that way ("no CAPTCHA bypass").
+1. **Registrar links (website + app).** From the allotment date, a "Check
+   allotment" button opens the registrar's own status page (KFin, Bigshare,
+   MUFG Intime, Skyline, Cameo, Maashitla, Purva, MAS). App:
+   `ipo/domain/usecases/registrar_portal.dart`.
+2. **Website `/allotment`.** KFin issues are checked live **from the reader's
+   browser** (no CAPTCHA, CORS open; the PAN never touches our server). Others
+   are hand-offs, naming the issue the way the registrar files it. Multi-issue
+   batch check; saved PANs with labels and consent.
+3. **Nightly check (`allotment_nightly.py`, opt-in per PAN).** Owner-approved
+   (14 Dec 2026). Reads PANs with `nightly == true`, checks **Bigshare,
+   Maashitla, MAS Services, Purva** (only registrars with no CAPTCHA on the
+   lookup), writes `users/{uid}/allotments/{slug}_{PAN}`. 4 s between requests,
+   ≤400 per registrar per night, PANs masked in logs, applicant names not stored,
+   never re-asks a final answer. `--plan` shows who would be asked.
 
-The history matters more than the current state: hidden 3 Sep, restored
-7 Sep, hidden again 10 Sep at the owner's request, restored 11 Oct. Four
-reversals. **Ask before changing it in either direction** — both "nothing
-links to it so it should be hidden" and "it looks like it should be indexed"
-have been wrong here before.
+**Excluded, with reasons — do not revisit without new evidence:** MUFG Intime
+(obfuscated anti-bot token), Bigshare's CAPTCHA page path, Skyline (reCAPTCHA),
+NSE/BSE (CAPTCHA, PII oracle / false-Referer), Cameo and Integrated (owner
+declined automating them), KFin (already browser-side). Requests to registrars
+for official APIs (MUFG, KFin) are the owner's open task.
 
-The three switches, whichever way you are going:
-
-1. `robots` in `app/allotment/page.jsx` (currently `index: true`)
-2. the `/allotment` entry in `app/sitemap.js` (currently present)
-3. the footer link in `app/layout.jsx` and the menu entry in `SiteMenu.jsx`
-
-> `web/public/llms.txt` still says the site does no allotment lookup on your
-> behalf. That was wrong while the page was hidden and it is wrong now —
-> KFin issues are checked for the reader. Still unfixed.
-
-References in `/privacy`, `/terms`, `/about`, `/contact` and `/editorial`
-describe what the page does with a PAN and remain correct.
-
-### 8.2 How it works
-
-**KFin issues → checked live, in the reader's own browser.** KFin's portal has
-no CAPTCHA and its API answers `Access-Control-Allow-Origin: *` with the two
-headers it needs whitelisted, so the browser makes exactly the request KFin's own
-page makes. **The PAN never reaches this site's server.** The one thing the
-browser cannot obtain is the per-issue `client_id` — a JSON literal inside a
-hash-named JS bundle on a host that sends no CORS header for static files — so
-`scraper/sources/kfin.py` reads it server-side, where no PAN exists. The API
-endpoint is stored **alongside** the id so a KFin deploy that moves it is picked
-up on the next run.
-
-**Everyone else → hand-off.** Bigshare, MUFG Intime and Skyline verify
-server-side, so the last step stays the reader's. What the page does instead is
-fix the step that actually fails: it names the issue **as that registrar files
-it** ("DEEPA JEWELLERS LIMITED", "ESDS Software Solution Limited - IPO"), read
-from the same public list their own page loads before any CAPTCHA exists.
-
-The page also carries a timetable rail (allotment → refund → demat → listing,
-with today marked), a dropdown picker (one issue at a time, choice in the URL
-hash), and verdict cards where the answer is the loudest element.
-
-### 8.3 What was ruled out, and why
-
-Researched 8 Sep 2026 by reading every registrar portal and both exchanges.
-**Do not revisit without new evidence** — each "no" has a different reason.
-
-| Source | Verdict | Reason |
-|---|---|---|
-| **KFin** | ✅ in use | No CAPTCHA anywhere; CORS open; robots.txt permits |
-| **Bigshare** | ❌ | Server-verified HMAC CAPTCHA. Their own page source documents that they closed the client-only hole **on purpose** after watching people POST directly |
-| **MUFG Intime** | ❌ | Posts an empty body to `CaptchaImage.aspx/CheckCaptcha` — the answer lives in their session |
-| **Skyline** | ❌ | reCAPTCHA v3 on the lookup stage |
-| **NSE** | ❌ | Sends a reCAPTCHA token **and** returns the applicant's PAN, DP ID and beneficiary ID — a PII oracle nobody should proxy |
-| **BSE** | ❌ | CAPTCHA genuinely client-only, but the API answers a server only when the request claims a `bseindia.com` Referer it does not have. That is asserting a false origin, not sending a normal User-Agent |
-
-**What competitors actually do** (verified, not assumed): Chittorgarh,
-InvestorGain and IPOWatch **do not check allotment at all** — every control is a
-`target="_blank"` link to the registrar. Only IPOJi checks, from its own backend,
-behind a login, with a coded fallback that redirects users to the registrar for
-issues it cannot serve. "Check any IPO" is mostly a link with a better label.
-(`ipotrends.in`, named by the owner as a friend's site, is an unconfigured
-GoDaddy placeholder.)
-
-**The standing boundary:** never solve, OCR or bypass a CAPTCHA; never send a
-PAN or any identifier to a third party from the server; never assert a false
-Referer or origin. A server-side relay would also reverse the site's published
-privacy promise and make the owner a DPDP data fiduciary for PANs — recommended
-**against**, and the owner has not overridden that.
+The app's own PAN check (`Features.allotmentCheck`) is **off**; backlog item #12
+is to bring the website's allotment flow into the app (needs sign-in in the app).
 
 ---
 
 ## 9. Infrastructure
 
-### 9.1 Deploy
+### 9.1 Website deploy
 
-Hostinger **Node.js Web App**, Git-connected to `main`, **root directory `web`**.
-Install `npm ci` · Build `npm run build` · Start `npm run start -- -p $PORT`
-(the `$PORT` is required) · Node 20 or 22.
+Hostinger Node.js Web App, Git-connected to `main`, root directory `web`.
+`npm ci` · `npm run build` · `npm run start -- -p $PORT` · Node 20/22.
+Push to `main` → live in 40–90 s, behind Hostinger CDN. No staging.
+`publish-web-branch.yml` mirrors `web/` to `web-deploy` (fallback, unused).
+The owner does not want Hostinger connected to anything else or used for cron.
 
-`git push origin main` → Hostinger rebuilds → live in **40–90 seconds**. No
-GitHub Action participates. The site sits behind Hostinger's CDN (`Server: hcdn`).
+### 9.2 Workflows (UTC schedules)
 
-`publish-web-branch.yml` mirrors `web/` to a `web-deploy` branch via
-`git subtree split` — a fallback for an import screen that insists on the repo
-root. **Verified 2 Oct 2026: the workflow is alive and the branch is current**
-(`32a59b3` = subtree split of `a648dd6`). It is unused but not stale.
+| File | Schedule | Runs |
+|---|---|---|
+| `scrape.yml` | `37 */2 * * *`, `35 4 * * 1-5` (10:05 IST backup; cron-job.org is primary) | `run_once.py` → `notify.py` → `news_writer.py` → `news_images.py --backfill 3` |
+| `notify.yml` | `7,22,37,52 2-15 * * *` | `notify.py` |
+| `close-at-5pm.yml` | `32 11`, `47 11`, `7 12` daily | `close_today.py` |
+| `allotment-nightly.yml` | `32 19`, `2 22` daily (01:02 / 03:32 IST); manual check/plan | `allotment_nightly.py` |
+| `news-images.yml` | manual | `news_images.py` modes |
+| `maintenance.yml` | manual, apply only with `confirm=DELETE` | `maintenance.py` |
+| `publish-web-branch.yml` | push touching `web/**` | subtree split |
 
-### 9.2 The cron
+Every Python workflow ends with `error_log.py action-failed` on failure.
+**Secrets (names only):** `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`,
+`FIREBASE_SERVICE_ACCOUNT`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`,
+`CLOUDFLARE_API_TOKEN`.
 
-`.github/workflows/scrape.yml` — `37 */2 * * *`, `concurrency: scrape`
-(never cancel in progress), `timeout-minutes: 15`, plus `workflow_dispatch`.
-Runs `python run_once.py` in `working-directory: scraper` on Python 3.12.
+### 9.3 Environment variables
 
-**Secrets: exactly two** — `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
+- **Scraper:** the secrets above, plus optional knobs in `config.py`
+  (`GMP_SOURCE`, `GMP_FALLBACKS`, `TIMETABLE_*`, `LISTING_*`, `GEMINI_MODEL`,
+  `NEWS_IMAGE_MODEL`, `NEWS_IMAGE_FALLBACK_MODEL`, timeouts/delays). Nothing in
+  Python reads `.env`; the `.bat` files load `scraper/.env`.
+- **Web (hPanel, build-time):** `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`,
+  `NEXT_PUBLIC_CONTACT_EMAIL`, six `NEXT_PUBLIC_FIREBASE_*`, optional
+  `NEXT_PUBLIC_ADSENSE_ID`, `NEXT_PUBLIC_ADS_ENABLED`,
+  `NEXT_PUBLIC_GOOGLE_VERIFICATION`, `NEXT_PUBLIC_BUILD_ID`.
+- **App:** `mobile/env/<flavor>.json` (§6.4).
 
-GitHub runs scheduled workflows best-effort and silently drops firings. Measured:
-`*/15` gave a 34-min median gap; hourly produced gaps of 158/174/179/285/360/384
-minutes. Minute **37, not 0**, because the top of the hour is the most contended
-slot. The current setting is the **third** tuning and the file says tuning is not
-the answer. Documented exit: a cron on the Hostinger box calling the
-`workflow_dispatch` API, which would honour the interval.
+### 9.4 Error log
 
-### 9.3 Maintenance workflow — four safety layers
+One place for failures from website (browser), server (`instrumentation.js`),
+app (`ErrorReporter`), scraper and Actions: Firestore `error_logs`, deduped by
+hash with a count, PII scrubbed (PANs, emails, tokens). Viewed at
+`/configuration?tab=errors` by admins.
 
-`workflow_dispatch` only. (1) The dry run **always** runs, even when confirming,
-so the log records what was there. (2) Apply is gated on `inputs.confirm ==
-'DELETE'`, exact match. (3) `maintenance.py` writes nothing without `--apply`
-and is a separate entry point from `run_once.py` on purpose. (4) It re-derives
-the condition in Python and **exits 1** if any row it is about to delete holds a
-real figure.
+### 9.5 Databases
 
-### 9.4 Environment variables
+Supabase Postgres, PostgREST only. Writer = service_role (bypasses RLS);
+readers = anon (SELECT-only policies). No migration tool: run `schema.sql` /
+`migrations/*.sql` in the Supabase SQL editor (owner). A DELETE run there as
+anon silently matches nothing. `details` jsonb catalogue: see `pipeline.py` /
+`sources/*` docstrings (prose fields, doc URLs, `issue_split`, `category_bids`,
+`lookup`, `handoff`, `prices`, `financials`, KPIs, peers). `manual` jsonb is
+human-owned; `locked` is hand-curated.
 
-**Scraper** (required): `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
-Optional: `GMP_SOURCE`, `GMP_FALLBACKS`, `TIMETABLE_SOURCE`,
-`TIMETABLE_MAX_FETCHES_PER_RUN`, `LISTING_SOURCE`,
-`LISTING_MAX_FETCHES_PER_RUN`, `SCRAPER_USER_AGENT`,
-`REQUEST_TIMEOUT_SECONDS`, `DELAY_SECONDS`, `MAX_RETRIES`,
-`INTERVAL_MINUTES`, `FETCH_DETAILS`.
+---
 
-**Web** (set in hPanel, all `NEXT_PUBLIC_` → baked in at build):
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` (= `contact@socialriser.com`).
+## 10. Standing decisions — ask before reversing
 
-**Firebase** (also hPanel, also baked in — sign-in and PAN storage are dead
-without them, and because they are baked in at build time, adding them needs a
-**redeploy, not a restart**): `NEXT_PUBLIC_FIREBASE_API_KEY`,
-`NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`,
-`NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`,
-`NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`.
-`lib/firebase.js` returns null rather than throwing when the first three are
-missing, so a build without them ships a working site with sign-in switched
-off instead of a 500 on every page.
-Unset: `NEXT_PUBLIC_ADSENSE_ID`, `NEXT_PUBLIC_ADS_ENABLED`,
-`NEXT_PUBLIC_GOOGLE_VERIFICATION` (the HTML-file method is used instead).
-Undocumented server-only: `NEWS_FEED_URL`.
+- Deploy / commit / push **only when the owner asks**.
+- Cron stays on GitHub Actions (+ cron-job.org trigger); don't move it to Hostinger.
+- No named individual on the site; organisational accountability only.
+- No homepage prose paragraph.
+- Google sign-in only on the website; it gates nothing except `/account` and
+  saved-PAN actions. Content stays public (search traffic).
+- GMP text off cards/share images (owner, 21 Dec); OPEN always green.
+- Dropped backlog items (do not propose again): 7b, 15, 6, 10. "Rate the app" is hidden.
+- `/allotment` has been hidden/restored four times — ask before changing it.
+- Release AABs and Play Console actions (terms, rollouts, "Send for review") are the owner's.
+- Don't reproduce competitor images or copy aggregator text.
+- Engineering costs already paid: static pages `revalidate = 600`; fonts
+  self-hosted; all-zero subscription rows never written; category ratio derived
+  locally; npm overrides instead of a Next major bump.
 
-### 9.5 Running locally
+---
 
-```bash
-# scraper — no DB keys needed for the dry run
-cd scraper && pip install -r requirements.txt
-python run_once.py --dry-run
-python -m pytest tests/ -q          # 177 tests, ~1s
+## 11. Commands
 
-# website
-cd web && npm install
-cp .env.example .env.local          # fill the four NEXT_PUBLIC_ vars
-npm run dev
+```powershell
+# Scraper
+cd scraper; pip install -r requirements.txt
+python -m pytest tests -q
+python run_once.py --dry-run           # no keys needed
+python notify.py --dry-run
+python allotment_nightly.py --plan
+
+# Website (dev server on port 3333)
+cd web; npm install; npm run dev        # or run-website.bat
+#   never run `npm run build` while `npm run dev` is running — it corrupts .next
+
+# App — see §6.9
 ```
 
-> On macOS/Linux the documented `cp .env.example .env` path **does not work** for
-> the scraper: nothing in the Python reads `.env` (no `python-dotenv`). Only the
-> `.bat` files load it. Export the vars manually.
+Windows gotchas: use UTF-8-safe tools for file edits. **Do not write files with
+Windows PowerShell 5.1** (`Set-Content`/redirection garbles UTF-8: "→" becomes
+"â†’"). Line-ending warnings (LF→CRLF) are harmless; generated l10n files may
+show as modified with only line-ending changes — leave them out of commits.
+
+Before a commit: app `flutter analyze` + `flutter test`; scraper `pytest`; web
+— no test runner, at least make sure the changed file compiles. Check the diff
+for secrets and personal emails (public repo).
 
 ---
 
-## 10. Standing decisions — do not reverse without asking
+## 12. Known defects and stale bits
 
-**Owner's explicit calls**
-
-- `/allotment` has been hidden and restored four times (3 Sep, 7 Sep, 10 Sep,
-  11 Oct). It is live now. Neither state is obvious from the code — ask.
-- **No homepage prose paragraph.** Three generated paragraphs were added for SEO
-  (`88aa9c3`) and removed two commits later on "no need" (`48f8f37`).
-- **No named individual anywhere.** Organisational accountability (Socialriser)
-  only — no Person node, no founder, no byline.
-- **Google sign-in, and only Google** (added 23 Oct 2026, reversing the
-  earlier no-sign-in decision at the owner's request). Phone OTP stays ruled
-  out (SMS provider, per-message cost, TRAI DLT registration), and no
-  email/password provider is enabled in the Firebase project — so the UI
-  cannot offer one. **It gates nothing:** every IPO page is public signed in
-  or not, and `/account` is the only protected route. Do not put existing
-  content behind it — the site's traffic is search traffic.
-  Firebase project `investor-ipo-tracker`; see §7.5.
-- **Listed issues stay on the allotment page** (`471ce2a`, reversing `2731e94`).
-- **One issue at a time from a dropdown**, not all stacked (`0bce1bd`).
-- **Cron stays on GitHub Actions.** Do not wire Hostinger scheduling.
-- **Never handle** the GitHub PAT, the Android keystore password, or the Google
-  OAuth client secret.
-- **Deploy only when asked.**
-
-**Engineering calls with a cost already paid**
-
-- Static pages use `revalidate = 600`, not a year — `s-maxage=31536000` once
-  served `/terms` content from two commits earlier and edge copies cannot be
-  purged, only aged out.
-- The font is **self-hosted** via `next/font/google`, not fetched from Google at
-  runtime.
-- `subscription_history` rows that are all-zero are never written; 405 of the
-  first 1,080 were junk and had to be deleted by hand with service_role.
-- The category ratio is **derived locally**, never copied from NSE — a copied
-  ratio was computed whenever that endpoint last ran.
-- npm `overrides` lift `postcss`/`sharp` out of their advisories without a Next
-  major bump.
+- Detail-page JSON-LD is a bare array (Organization/WebSite lack `@context`) —
+  Search Console errors. `app/ipo/[slug]/page.jsx` ~line 1032.
+- Detail back-link "All IPOs" points at `/`, not `/ipo` (~line 1095).
+- `llms.txt`: says news is "headlines from a public feed" and sign-in is "Google
+  or phone" — both stale.
+- `.well-known/assetlinks.json` still has `REPLACE_WITH_…` fingerprints (App
+  Links can't verify).
+- `global-error.jsx` uses the pre-teal palette; `web/scripts/make_icons.py` is a
+  superseded duplicate of `tools/make_icons.py`.
+- `allotment-nightly.yml` header still says "Only Bigshare and Maashitla".
+- `news_images.py` docstring mentions an "AI image" label that was removed.
+- Scraper: `compute_derived` stored-value fallback is dead code;
+  `fetch_unfinished` has `limit=200` without pagination; history tables have no
+  dedupe key; `details.demand` written, never read.
+- Copied About prose from aggregators on detail pages — needs an owner decision.
+- README / DEPLOYMENT / mobile README are stale (see top).
 
 ---
 
-## 11. Known defects and stale documentation
+## 13. Pending work
 
-Each is checkable. None is currently breaking the site.
+**Code (needs the owner's go-ahead):**
+1. #12 — PAN allotment check inside the app (sign-in in the app, port of the
+   website flow). Then Mudra and Skyline registrars where allowed.
+2. #9 — Notifications inbox beyond the existing bell history.
+3. Veritas GMP data bug (offered, not started).
+4. The small SEO fixes in §12; refresh stale docs.
 
-**Code**
-
-- `compute_derived`'s stored-value fallback is **dead code**: it reads
-  `lot_size`/`price_band_high` from `existing`, but `db.fetch_existing` never
-  selects them. The web layer recomputes both on read, which hides it — but the
-  stored columns stay stale for anything reading Postgres directly.
-- `db.fetch_unfinished` has `limit=200` and **no pagination**; the excess is
-  silently dropped.
-- `prices._wanted_days` re-fetches the newest stored day every run (missing a
-  `+1 day`), costing one extra bhavcopy download per run.
-- History tables have **no dedupe and no upsert key** — 12 rows/day/IPO forever.
-- Locking `details` withholds the **entire** jsonb blob, undocumented.
-- Locking `board` does **not** withhold `min_investment`, though it should.
-- `details.demand` is written on every mainboard issue and **never read**.
-
-**SEO audit findings still open** (from a verified audit, 7 Sep 2026)
-
-- Detail-page JSON-LD is a **bare array**, not `@graph`, so `Organization` and
-  `WebSite` carry no `@context` → **two severe errors per page** in Search
-  Console on `publisher` and `isPartOf`. One-line fix. *(Confirmed still live
-  2 Oct 2026.)*
-- The back-link on all 27 detail pages says "All IPOs" but points at `/`, not
-  `/ipo`. *(Confirmed still live.)*
-- `rays-of-belief-…` title is 114 chars; the suffix-stripping regex in
-  `util.py` is anchored at end-of-string and this NSE name has "Limited-"
-  mid-string.
-- The meta-description template still interpolates `"TBA"` — appears on listing
-  day, exactly when that issue's search volume peaks.
-- Gaja has no About and no Financials, and shows pre-bidding copy on a listed
-  issue (a template defect: the empty state has no status check).
-- **The only prose on every detail page is copied verbatim from IPO
-  aggregators** — proven by shared typos (`"Tawa Left Bank Canthe al"`). The
-  page prints "As published in the company's own offer documents" beneath text
-  whose typos prove otherwise. This is the biggest open item and needs an
-  owner decision.
-
-**Stale docs and assets**
-
-- `llms.txt` still advertises `/allotment` and says the site does no lookup.
-- `privacy/page.jsx` says the browser contacts Google Fonts; it no longer does.
-- `global-error.jsx` uses the pre-teal palette.
-- **Two icon generators** write the same five filenames: `tools/make_icons.py`
-  (teal, current) and `web/scripts/make_icons.py` (indigo, superseded).
-  `README.md` points at the **wrong one** — following it reverts every icon.
-- `.well-known/assetlinks.json` is still `REPLACE_WITH_…` placeholders, so TWA
-  URL verification cannot pass.
-- `build-app.bat` / `app/README.md` quote the old brand colours.
-- **Every cadence claim in README/DEPLOYMENT is wrong** ("hourly", "30-minute",
-  "at most an hour old"). The cron is `37 */2 * * *` and may deliver 3/day.
-- `schema.sql` documents `status` as `upcoming|open|closed|listed` and omits
-  `allotment`, which the app treats as first-class everywhere.
+**Owner's own tasks:** build/upload release 1.3.1 (Closed testing) and then set
+`latest_app_version`; native-speaker review of new strings in 9 languages; send
+API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
+close; Play Data-safety form must reflect PANs, accounts and push tokens.
 
 ---
 
-## 12. Pending work
+## 14. Working agreements
 
-**Owner's side**
-
-- Google Search Console: watch the Pages report; `/allotment` should drop out
-- GPTBot / meta-externalagent still get **429** on origin-reaching paths from
-  Hostinger's CDN (Googlebot is unaffected — verified). Support ticket drafted
-- No real KFin lookup has ever been run end-to-end with a genuine PAN
-
-**Code, ranked**
-
-1. The four small SEO fixes (`@graph`, back-link href, title regex, TBA template)
-2. The Gaja stub + the status-blind empty state behind it
-3. The copied About prose — needs an owner decision on approach
-4. Performance: `select=*` pulls the entire `details` blob for every IPO on
-   every request; `force-dynamic` means nothing HTML edge-caches
-5. The demand-curve chart (data already collected, unused)
-6. Android keystore + `assetlinks.json` SHA-256 fingerprints
-
----
-
-## 13. Working agreements
-
-- **Language**: the owner writes in Hinglish; reply in kind. Code, comments and
-  commit messages stay in English.
-- **Commit messages**: long, explaining *why*, not *what*. They are the
-  project's primary documentation. End with
-  `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
-- **Verify live, don't assume.** Append `?cb=$RANDOM`. Check every stylesheet
-  the page loads. A deploy lands in 40–90 s; if a marker is missing after that,
-  suspect the check before the deploy.
-- **Report outcomes faithfully.** If a test fails, say so with the output. If a
-  step was skipped, say that.
-- **Never fabricate a figure** — in the product or in a status report.
+- Explain outcomes plainly; if a test fails, say so with the output; if a step
+  was skipped, say so. Never fabricate a figure — in the product or a report.
+- Commit messages: a short subject, then a body explaining *why*. Add your own
+  tool's co-author trailer if it uses one.
+- Verify UI changes on the real surface (dev server or phone) when possible;
+  don't ask the owner to check manually.
+- Keep this file current: when you change architecture, workflows, flags or
+  standing decisions, update the relevant section in the same commit.
