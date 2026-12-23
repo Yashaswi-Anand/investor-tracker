@@ -240,6 +240,10 @@ void main() {
       ipoRepository: repo(),
     );
     await go(tester, '/ipo');
+    // Search is an icon at the top right until it is tapped.
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('ipo-search-button')));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'gamma');
     await tester.pumpAndSettle();
     expect(find.byType(IpoCard), findsOneWidget);
@@ -250,6 +254,106 @@ void main() {
     await tester.tap(find.text('Clear filters'));
     await tester.pumpAndSettle();
     expect(find.byType(IpoCard), findsNWidgets(3));
+  });
+
+  testWidgets('closing the search clears it and brings the title back', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    await tester.tap(find.byKey(const ValueKey('ipo-search-button')));
+    await tester.pumpAndSettle();
+    // The field takes the title's place and the icon becomes a close button.
+    expect(find.byKey(const ValueKey('ipo-search-button')), findsNothing);
+    await tester.enterText(find.byType(TextField), 'gamma');
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('ipo-search-close')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byKey(const ValueKey('ipo-search-button')), findsOneWidget);
+    // A collapsed icon must not leave a hidden query narrowing the list.
+    expect(find.byType(IpoCard), findsNWidgets(3));
+  });
+
+  testWidgets('the status toggle has an Allotment tab that filters the list', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    final toggle = find.byKey(const ValueKey('ipo-status-toggle'));
+    Finder tab(String label) =>
+        find.descendant(of: toggle, matching: find.text(label));
+    // In the order an issue moves through them.
+    for (final label in ['All', 'Open', 'Upcoming', 'Allotment', 'Listed']) {
+      expect(tab(label), findsOneWidget, reason: label);
+    }
+    final x = [
+      for (final label in ['Upcoming', 'Allotment', 'Listed'])
+        tester.getCenter(tab(label)).dx,
+    ];
+    expect(x[0] < x[1] && x[1] < x[2], isTrue);
+
+    // None of the three fixture issues is at allotment.
+    await tester.tap(tab('Allotment'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsNothing);
+    expect(find.text('No IPOs match these filters.'), findsOneWidget);
+
+    // The row scrolls sideways, so the last pill may start off screen.
+    await tester.ensureVisible(tab('Listed'));
+    await tester.pumpAndSettle();
+    await tester.tap(tab('Listed'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsOneWidget);
+
+    await tester.ensureVisible(tab('All'));
+    await tester.pumpAndSettle();
+    await tester.tap(tab('All'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IpoCard), findsNWidgets(3));
+  });
+
+  testWidgets('the status row scrolls instead of squeezing on a narrow phone', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    // Narrowed once the list is on screen: Home's carousel has an overflow
+    // of its own at this width, which is not what this test is about.
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('ipo-status-toggle'));
+    // No overflow error, and every label is drawn whole at its own width
+    // rather than cut to a fifth of the screen.
+    expect(tester.takeException(), isNull);
+    final allotment = find.descendant(
+      of: toggle,
+      matching: find.text('Allotment'),
+    );
+    expect(tester.getSize(allotment).width, greaterThan(60));
+    expect(
+      find.descendant(of: toggle, matching: find.byType(Scrollable)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the list says when it is the saved copy', (tester) async {

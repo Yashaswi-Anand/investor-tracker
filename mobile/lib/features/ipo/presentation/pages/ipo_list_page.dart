@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/result/result.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/arrow_scroller.dart';
 import '../../../../core/widgets/failure_text.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
@@ -32,17 +33,44 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
   // error state would otherwise first touch it in dispose, via a ref that
   // is already gone.
   late final TextEditingController _search;
+  final FocusNode _searchFocus = FocusNode();
+
+  /// Whether the title has given way to the search field. Search is an icon
+  /// at the top right until it is tapped; a query already in force (the tab
+  /// was left mid-search) opens it, so a filtered list never shows without
+  /// the words that filtered it.
+  late bool _searching;
 
   @override
   void initState() {
     super.initState();
-    _search = TextEditingController(text: ref.read(ipoFilterProvider).query);
+    final query = ref.read(ipoFilterProvider).query;
+    _search = TextEditingController(text: query);
+    _searching = query.trim().isNotEmpty;
   }
 
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
+  }
+
+  void _openSearch() {
+    setState(() => _searching = true);
+    // After the field exists, so the keyboard comes up with it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
+  }
+
+  /// Closing is also clearing: a collapsed icon gives no sign that a query
+  /// is still narrowing the list.
+  void _closeSearch() {
+    _search.clear();
+    ref.read(ipoFilterProvider.notifier).setQuery('');
+    _searchFocus.unfocus();
+    setState(() => _searching = false);
   }
 
   Future<void> _refresh() async {
@@ -63,10 +91,54 @@ class _IpoListPageState extends ConsumerState<IpoListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.iposTitle,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+        titleSpacing: _searching ? 8 : null,
+        title: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          layoutBuilder: (current, previous) => Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [...previous, ?current],
+          ),
+          child: _searching
+              ? TextField(
+                  key: const ValueKey('ipo-search-field'),
+                  controller: _search,
+                  focusNode: _searchFocus,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    isDense: true,
+                    border: InputBorder.none,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                  ),
+                  onChanged: ref.read(ipoFilterProvider.notifier).setQuery,
+                  onSubmitted: (_) => _searchFocus.unfocus(),
+                )
+              : Align(
+                  key: const ValueKey('ipo-title'),
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    l10n.iposTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
         ),
+        actions: [
+          if (_searching)
+            IconButton(
+              key: const ValueKey('ipo-search-close'),
+              tooltip: l10n.close,
+              icon: const Icon(Icons.close_rounded),
+              onPressed: _closeSearch,
+            )
+          else
+            IconButton(
+              key: const ValueKey('ipo-search-button'),
+              tooltip: l10n.searchHint,
+              icon: const Icon(Icons.search_rounded),
+              onPressed: _openSearch,
+            ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: switch (list) {
         AsyncValue(:final value?) => SkeletonRefresh(
@@ -166,39 +238,19 @@ class _ListBodyState extends ConsumerState<_ListBody> {
               ),
             ),
           ),
-        // The search and the status toggle stay pinned at the top while the
+        // The status toggle stays pinned at the top while the
         // list scrolls under them. Sized by its content, so a larger font
         // setting grows it rather than clipping the toggle.
         PinnedHeaderSliver(
           child: _FrostWhenScrolled(
             child: ContentWidth(
+              // Search lives in the app bar now, as an icon that opens a
+              // field; only the status row is pinned here. Its own side
+              // padding matches the news page's row, so the arrows line up
+              // with the cards below.
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SearchBar(
-                      controller: search,
-                      hintText: l10n.searchHint,
-                      leading: const Icon(Icons.search_rounded),
-                      elevation: const WidgetStatePropertyAll(0),
-                      trailing: [
-                        if (filter.query.isNotEmpty)
-                          IconButton(
-                            tooltip: l10n.clearFilters,
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () {
-                              search.clear();
-                              controller.setQuery('');
-                            },
-                          ),
-                      ],
-                      onChanged: controller.setQuery,
-                    ),
-                    const SizedBox(height: 8),
-                    _StatusToggle(filter: filter),
-                  ],
-                ),
+                padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+                child: _StatusToggle(filter: filter),
               ),
             ),
           ),
@@ -341,16 +393,26 @@ class _FrostWhenScrolledState extends State<_FrostWhenScrolled> {
 }
 
 /// The statuses the quick toggle offers; null is every status.
+///
+/// In the order an issue moves through them. Allotment sits between
+/// upcoming and listed: the days when an applicant is waiting to learn
+/// whether they got shares are when this list is opened most.
 const _toggleStatuses = <IpoStatus?>[
   null,
   IpoStatus.open,
   IpoStatus.upcoming,
+  IpoStatus.allotment,
   IpoStatus.listed,
 ];
 
-/// "All | Open | Upcoming | Listed" under the search: one tap to the
+/// "All | Open | Upcoming | Allotment | Listed" at the top: one tap to the
 /// status people switch between most. It sets the same status filter the
-/// sheet does; when the sheet has some other mix on, no tab is lit.
+/// sheet does, so the two always agree.
+///
+/// A row that scrolls sideways, like the companies on the news page, rather
+/// than five equal slices of the screen: at phone width a fifth of the row
+/// is narrower than the word "Allotment", and squeezing or shrinking the
+/// labels to fit made the whole bar look wrong.
 class _StatusToggle extends ConsumerWidget {
   const _StatusToggle({required this.filter});
 
@@ -365,14 +427,106 @@ class _StatusToggle extends ConsumerWidget {
       1 => _toggleStatuses.indexOf(statuses.single),
       _ => -1,
     };
-    return ToggleTabs(
-      key: const ValueKey('ipo-status-toggle'),
-      itemPadding: 13,
-      labels: [for (final s in _toggleStatuses) statusLabel(l10n, s)],
-      selected: selected,
-      onSelected: (index) => ref
-          .read(ipoFilterProvider.notifier)
-          .setStatus(_toggleStatuses[index]),
+    return Semantics(
+      container: true,
+      child: SizedBox(
+        key: const ValueKey('ipo-status-toggle'),
+        height: 48,
+        // Arrows at the ends say the row scrolls, and move it.
+        child: ArrowScroller(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              for (final (index, status) in _toggleStatuses.indexed) ...[
+                if (index > 0) const SizedBox(width: 8),
+                _StatusPill(
+                  label: statusLabel(l10n, status),
+                  selected: index == selected,
+                  onTap: () =>
+                      ref.read(ipoFilterProvider.notifier).setStatus(status),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One status in the row. Drawn like the news page's company pills, so the
+/// two tabs read as one app: the chosen one fills with the brand gradient
+/// and lifts, the rest sit quietly on the page.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final duration = Motion.reduced(context) ? Duration.zero : Motion.medium;
+    final accent = Color.lerp(scheme.primary, const Color(0xFF52B2D5), 0.55)!;
+
+    return Center(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Pressable(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(22),
+              onTap: onTap,
+              child: AnimatedContainer(
+                duration: duration,
+                curve: Motion.enter,
+                height: 40,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: selected
+                      ? LinearGradient(colors: [scheme.primary, accent])
+                      : null,
+                  color: selected
+                      ? null
+                      : scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                  border: Border.all(
+                    color: selected
+                        ? Colors.transparent
+                        : scheme.outlineVariant.withValues(alpha: 0.7),
+                  ),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: scheme.primary.withValues(alpha: 0.35),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: AnimatedDefaultTextStyle(
+                  duration: duration,
+                  style: theme.textTheme.labelLarge!.copyWith(
+                    color: selected ? Colors.white : scheme.onSurface,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                  child: Text(label, maxLines: 1),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
