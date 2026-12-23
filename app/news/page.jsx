@@ -57,7 +57,8 @@ export default async function NewsPage() {
         <h1 className="news-h1">IPO News</h1>
         <p className="subtitle news-lede">
           What is happening in Indian IPOs today, explained simply, with the
-          price band, dates, GMP and subscription for each issue.
+          price band, dates and exchange subscription for each issue. Articles
+          are AI-assisted and list their sources; none is investment advice.
         </p>
       </section>
 

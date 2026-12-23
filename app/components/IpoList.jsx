@@ -241,9 +241,40 @@ const COLUMNS = [
     key: "subs",
     label: "Subs.",
     sort: "subs",
-    render: (ipo) => times(ipo.subscription_total),
+    render: (ipo) => <SubTimes ipo={ipo} />,
   },
 ];
+
+/** Which exchanges a subscription figure covers; null when not recorded. */
+const SCOPE_TAG = { all: "NSE+BSE", nse: "NSE" };
+const SCOPE_TITLE = {
+  all: "NSE and BSE combined",
+  nse: "NSE only; BSE bids are not included",
+};
+
+/**
+ * A subscription multiple with the book it came from beside it. "2.6x" on
+ * both exchanges and "1.7x" on NSE alone are the same issue at the same
+ * moment, so the number is never printed without saying which it is.
+ */
+function SubTimes({ ipo }) {
+  const tag = SCOPE_TAG[ipo.subscription_scope];
+  return (
+    <>
+      {times(ipo.subscription_total)}
+      {tag && ipo.subscription_total != null && (
+        <abbr
+          className="scope-tag"
+          title={`${SCOPE_TITLE[ipo.subscription_scope]}${
+            ipo.subscription_at ? ` · exchange time ${ipo.subscription_at}` : ""
+          }`}
+        >
+          {tag}
+        </abbr>
+      )}
+    </>
+  );
+}
 
 /**
  * Everything about a row that search should match.
@@ -988,7 +1019,7 @@ export default function IpoList({ ipos, hideGmp = false }) {
                         the freed cell takes issue size rather than leaving a
                         hole in the 2x2 grid. */}
                     {hideGmp ? (
-                      <Stat label="Subscription">{times(ipo.subscription_total)}</Stat>
+                      <Stat label="Subscription"><SubTimes ipo={ipo} /></Stat>
                     ) : (
                       <Stat label="GMP → Est.">
                         <GmpEstimate ipo={ipo} />

@@ -42,11 +42,11 @@ const GROUPS = [
     items: [
       {
         q: "What does '58x subscribed' mean?",
-        a: "Investors in that category bid for 58 times the shares set aside for them. Figures come from the exchanges during the bidding days and are shown per category, in shares and in ₹ crore.",
+        a: "Investors in that category bid for 58 times the shares set aside for them. The figure is shares bid divided by shares offered. Each one is labelled with the exchanges it covers (NSE and BSE combined, or NSE only) and the exchange's own time, because the two differ and a figure can be hours old. Issues offered only on BSE's SME platform show no subscription figure here.",
       },
       {
-        q: "How is the chance of allotment worked out?",
-        a: "From the category's subscription. If retail is 58 times subscribed, a minimum application has at least a 1 in 58 chance, because lots are drawn by lottery among applicants. Real odds are a little better, since some people apply for more than one lot.",
+        q: "How is the allotment outlook worked out, and can I rely on it?",
+        a: "It is arithmetic on the category's subscription, not a result. If retail is 58 times subscribed at the close, about 1 minimum application in 58 can be allotted, because lots are drawn by a computerised lottery. While bidding is still open the figure is provisional: most bids arrive on the last day, so a category that is undersubscribed in the morning can close heavily oversubscribed, and nobody is assured of an allotment. After the close the registrar removes invalid applications and decides. Only the registrar's result is confirmed.",
       },
       {
         q: "Why do some application counts show '≤'?",
@@ -89,7 +89,7 @@ const GROUPS = [
       },
       {
         q: "How often is the data updated?",
-        a: "Subscription figures refresh many times a day while issues are open. Each section shows when its figures were last updated.",
+        a: "Our data is refreshed about every two hours, more often around the open and close. Subscription figures carry the exchange's own timestamp, and the page marks a figure as not current when it is old while bidding is open.",
       },
       {
         q: "Something looks wrong. How do I tell you?",

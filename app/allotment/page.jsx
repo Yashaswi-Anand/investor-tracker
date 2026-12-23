@@ -33,8 +33,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "IPO Allotment Status by PAN — Every Issue at Allotment or Listed",
-  description:
-    "Check IPO allotment status by PAN number for every issue whose allotment is out. KFin issues are checked directly from your browser; for the rest, the right registrar with your PAN ready. Nothing is sent to us.",
+  // With the saved-PAN tab off (FEATURES.myPanTab) this page asks for no PAN
+  // at all: it names the registrar and how to check there. The description
+  // says what the page does today, not what it did.
+  description: FEATURES.myPanTab
+    ? "Check IPO allotment status by PAN number for every issue whose allotment is out. KFin issues are checked directly from your browser; for the rest, the right registrar with your PAN ready."
+    : "Check IPO allotment status for every issue whose allotment is out: the right registrar for each issue, its dates, and the exact steps to check with your PAN on the registrar's own site. No PAN is entered here.",
   alternates: { canonical: "/allotment" },
   robots: { index: true, follow: true },
 };
@@ -171,7 +175,9 @@ export default async function AllotmentPage() {
         <div className="container">
           <h1 className="allot-hero-title">Check IPO allotment status by PAN</h1>
           <p className="allot-hero-lede">
-            Add your PAN once, pick an issue, get the answer.
+            {FEATURES.myPanTab
+              ? "Add your PAN once, pick an issue, get the answer."
+              : "Pick an issue to see its registrar and how to check there. No PAN is entered on this page."}
           </p>
         </div>
       </section>

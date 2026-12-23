@@ -36,6 +36,16 @@ export async function GET() {
     image: a.image.startsWith("https://") ? a.image : `${SITE.url}${a.image}`,
     card: `${SITE.url}${a.card}`,
     aiImage: a.aiImage,
+    // Added 23 Dec 2026; older app versions ignore fields they do not know.
+    aiAssisted: true,
+    updated: a.updated,
+    correction: a.correction,
+    sources: a.sources.map((source) => ({
+      label: source.label,
+      url: source.url || `${SITE.url}${source.path}`,
+      kind: source.kind,
+      note: source.note,
+    })),
   }));
 
   return Response.json(

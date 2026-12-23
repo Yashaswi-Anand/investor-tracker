@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE } from "../../lib/config";
+import { FEATURES, SITE } from "../../lib/config";
 
 // The disclaimers here are not decoration. This site publishes grey market
 // premium, which is an unregulated number, next to listing gains a reader may
@@ -24,7 +24,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "23 October 2026";
+const EFFECTIVE_DATE = "23 December 2026";
 
 export default function TermsPage() {
   const host = SITE.url.replace("https://", "");
@@ -60,21 +60,29 @@ export default function TermsPage() {
           SEBI-registered adviser if you want advice.
         </p>
 
-        <h2>Grey Market Premium — read this before you rely on it</h2>
+        <h2>Grey market premium is not published here</h2>
         <p>
           The grey market is an <strong>unofficial and unregulated</strong>{" "}
           market. No exchange, regulator or issuer publishes a grey market
-          premium. Every GMP figure on this site is collected from third-party
-          websites that report what dealers are said to be quoting; it cannot
-          be audited, it changes through the day, it is frequently wrong, and a
-          strong premium has repeatedly preceded a weak listing.
+          premium, a figure of that kind cannot be audited, and SEBI has
+          advised that publishing it creates misleading expectations about
+          listing prices and returns (press release PR No. 75/2026 of 23
+          November 2026, and its advisory of 16 December 2026).
         </p>
         <p>
-          We publish GMP because readers ask for it, not because it predicts
-          anything. We do not trade in the grey market, do not deal in
-          &quot;subject to&quot; applications or Kostak rates, and have no
-          connection to anyone who does. Treat GMP as market gossip with a
-          number attached.
+          This site published grey market premium and an &quot;estimated
+          listing price&quot; until 23 December 2026. Both were removed on
+          that date, from the website, the app and the news archive. From 17
+          December 2026 the figures shown had also been wrong: the issue price
+          was being recorded as the premium, which made every affected issue
+          appear to promise a listing at double its price. If you saw such a
+          figure here, it was an error and not a market reading.
+        </p>
+        <p>
+          We do not publish any prediction of a listing price or gain, do not
+          trade in the grey market, do not deal in &quot;subject to&quot;
+          applications or Kostak rates, and have no connection to anyone who
+          does.
         </p>
 
         <h2>Accuracy, and where the data comes from</h2>
@@ -83,8 +91,23 @@ export default function TermsPage() {
           details come from the National Stock Exchange of India. Timetable
           dates and registrar details come from the issuer&apos;s published
           prospectus timetable as republished by third parties. Listing prices
-          come from NSE&apos;s daily bhavcopy archive. GMP comes from
-          third-party grey-market trackers.
+          come from NSE&apos;s daily bhavcopy archive.
+        </p>
+        <p>
+          <strong>Coverage is not complete.</strong> BSE does not make its
+          issue data available to us. Issues offered only on BSE&apos;s SME
+          platform are therefore listed from a public third-party IPO listing
+          rather than from the exchange, are marked as such on their pages,
+          and carry no subscription figures. An issue missing from this site
+          is not an issue that does not exist.
+        </p>
+        <p>
+          <strong>Subscription figures are snapshots.</strong> Each is shown
+          with the exchanges it covers — NSE and BSE combined, or NSE alone —
+          and with the time the exchange stamped it. The two differ, sometimes
+          widely, and a figure can be hours old; the page says so when it is.
+          Any allotment outlook shown while bidding is open is provisional
+          arithmetic on such a snapshot and is never a promise of allotment.
         </p>
         <p>
           The data is collected automatically and refreshed periodically, so it
@@ -92,6 +115,14 @@ export default function TermsPage() {
           go down, or publish an error, and we will republish it. Scheduled
           dates such as allotment and listing are the issuer&apos;s stated
           plan, and plans move.
+        </p>
+        <p>
+          <strong>News articles are AI-assisted.</strong> They are drafted by
+          an AI model from a published news report and exchange data, checked
+          automatically, and not individually reviewed by a person before
+          publication. They can be wrong. Corrections are recorded on the
+          article and in our{" "}
+          <Link href="/editorial#corrections">corrections log</Link>.
         </p>
         <p>
           <strong>
@@ -129,6 +160,15 @@ export default function TermsPage() {
         </p>
 
         <h2>The allotment page</h2>
+        {!FEATURES.myPanTab && (
+          <p>
+            <strong>At present this page asks for no PAN.</strong> It names
+            each issue&apos;s registrar and the steps to check on the
+            registrar&apos;s own site. Checking from a saved PAN, described
+            in the rest of this section, is switched off; a PAN saved earlier
+            stays on your account until you remove it there.
+          </p>
+        )}
         <p>
           For issues whose registrar is KFin Technologies, that page asks KFin
           directly from your browser — the same request KFin&apos;s own page
@@ -137,12 +177,13 @@ export default function TermsPage() {
           server that refuses requests from other sites, and we do not work
           around either. There the page hands you the right
           registrar with your PAN ready to paste, and keeps a note of what you
-          found.
+          found. KFin&apos;s answer and your notes are saved to your account so
+          you do not have to check again.
         </p>
         <p>
           <strong>The registrar is the only authority on allotment.</strong>
-          Anything shown on that page is your own record of what you saw on
-          their site. It is not a confirmation, it is not evidence of an
+          Anything shown on that page is a copy of what the registrar answered
+          at the time, or your own record of what you saw on their site. It is not a confirmation, it is not evidence of an
           allotment, and it should never be relied on in place of the
           registrar&apos;s own answer or your demat statement. If the two
           disagree, the registrar is right.
@@ -186,7 +227,9 @@ export default function TermsPage() {
           What advertising never does here is change the data. No figure on
           this site is placed, ordered, withheld or coloured by anyone paying
           for space, and no company can pay to appear, to rank higher, or to
-          have a premium shown differently.
+          have its figures shown differently. Advertising is never loaded on
+          the allotment, account or sign-in pages, and only loads elsewhere
+          if you allow it.
         </p>
 
         <h2>Changes to these terms</h2>

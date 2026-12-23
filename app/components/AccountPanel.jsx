@@ -22,8 +22,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { deleteAccount, deletionErrorMessage } from "../../lib/account-deletion";
 import { FEATURES } from "../../lib/config";
-import { watchAllotments } from "../../lib/allotments";
-import { MAX_PANS, watchPans } from "../../lib/pans";
+import { removeAllotments, watchAllotments } from "../../lib/allotments";
+import { MAX_PANS, removePan, watchPans } from "../../lib/pans";
 import { useAuth } from "./AuthProvider";
 import GoogleMark from "./GoogleMark";
 import PanModal from "./PanModal";
@@ -231,7 +231,7 @@ function Icon({ name, size = 18 }) {
 
 const QUICK = [
   ...(FEATURES.allotmentCheck
-    ? [{ href: "/allotment", icon: "check", title: "Check allotment", sub: "Your PANs, every issue" }]
+    ? [{ href: "/allotment", icon: "check", title: "Check allotment", sub: FEATURES.myPanTab ? "Your PANs, every issue" : "Registrar and steps, every issue" }]
     : []),
   { href: "/", icon: "chart", title: "Live dashboard", sub: "Subscription and dates" },
   { href: "/ipo", icon: "list", title: "All IPOs", sub: "Mainboard and SME" },
@@ -256,6 +256,32 @@ export default function AccountPanel() {
   // Hidden by default: a PAN on screen is a PAN anyone nearby can read.
   const [showPans, setShowPans] = useState(false);
   const full = (pans?.length || 0) >= MAX_PANS;
+  // New PANs are taken only while there is somewhere on the site that uses
+  // them. With the saved-PAN tab off, this page still lists what was saved
+  // earlier and lets it be removed, and offers nothing new to save.
+  const canAdd = FEATURES.myPanTab;
+  const [removing, setRemoving] = useState(null);
+  const [panNote, setPanNote] = useState("");
+
+  const forget = async (pan) => {
+    if (!uid || removing) return;
+    if (!window.confirm("Remove this PAN and every allotment answer saved for it? This cannot be undone.")) return;
+    setRemoving(pan);
+    setPanNote("");
+    const result = await removePan(uid, pan);
+    if (!result.ok) {
+      setPanNote(result.reason || "Could not remove that PAN.");
+    } else {
+      try {
+        // A saved answer about a PAN nobody holds is just a stored PAN.
+        await removeAllotments(uid, [pan]);
+        setPanNote("PAN removed.");
+      } catch {
+        setPanNote("The PAN was removed, but its saved answers could not be. Try again or contact us.");
+      }
+    }
+    setRemoving(null);
+  };
   // Set while a deletion runs, so the sign-out it causes goes to the
   // confirmation page rather than bouncing to sign-in.
   const deleting = useRef(false);
@@ -405,6 +431,7 @@ export default function AccountPanel() {
             >
               <Icon name={showPans ? "eye" : "eyeOff"} size={18} />
             </button>
+            {canAdd && (
             <button
               type="button"
               className="ghost-btn pan-add-btn"
@@ -413,6 +440,7 @@ export default function AccountPanel() {
             >
               {full ? `Limit is ${MAX_PANS}` : "+ Add PAN"}
             </button>
+            )}
             </div>
           ) : null}
         </div>
@@ -424,16 +452,41 @@ export default function AccountPanel() {
               <li key={pan} className="account-pan">
                 <Icon name="card" size={16} />
                 <span className="pan-value">{showPans ? pan : maskPan(pan)}</span>
+                <button
+                  type="button"
+                  className="link-button pan-remove"
+                  onClick={() => forget(pan)}
+                  disabled={removing === pan}
+                  aria-label={`Remove PAN ${maskPan(pan)}`}
+                >
+                  {removing === pan ? "Removing…" : "Remove"}
+                </button>
               </li>
             ))}
           </ul>
         ) : (
           <div className="account-empty">
-            <p>No PANs saved yet.</p>
+            <p>{canAdd ? "No PANs saved yet." : "No PANs are saved on your account."}</p>
+            {canAdd && (
             <button type="button" className="lookup-btn" onClick={() => setAdding(true)}>
               + Add your first PAN
             </button>
+            )}
           </div>
+        )}
+        {!canAdd && (
+          <p className="subtitle table-foot">
+            Checking allotment from a saved PAN is switched off for now, so
+            new PANs cannot be added.
+            {pans?.length
+              ? " The PANs above are still stored on your account until you remove them. The nightly check is paused too, so none of them is being sent to a registrar."
+              : ""}
+          </p>
+        )}
+        {panNote && (
+          <p className="subtitle table-foot" role="status">
+            {panNote}
+          </p>
         )}
         {adding ? (
           <PanModal uid={uid} existing={pans || []} onClose={() => setAdding(false)} />
@@ -465,7 +518,9 @@ export default function AccountPanel() {
         <div className="account-note">
           <Icon name="shield" size={20} />
           <p>
-            We hold only what you signed in with and any PAN you save.{" "}
+            {FEATURES.myPanTab
+              ? "We hold only what you signed in with and any PAN you save."
+              : "We hold only what you signed in with, and any PAN you saved earlier until you remove it."}{" "}
             <Link href="/privacy">Privacy Policy</Link>
           </p>
         </div>

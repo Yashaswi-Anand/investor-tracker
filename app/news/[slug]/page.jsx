@@ -7,6 +7,7 @@ import { getNews, getNewsPost, newsImagePath } from "../../../lib/news";
 import NewsImage from "../../components/NewsImage";
 import { splitHighlights } from "../../../lib/highlight";
 import NewsList from "../../components/NewsList";
+import { AdSlot } from "../../components/Ads";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }) {
       description: post.summary,
       url: `/news/${post.slug}`,
       publishedTime: post.published || undefined,
+      modifiedTime: post.updated || post.published || undefined,
       authors: [NEWS.author],
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.summary },
@@ -62,7 +64,17 @@ export default async function NewsArticlePage({ params }) {
     description: post.summary,
     image: [`${SITE.url}${newsImagePath(post.slug)}`],
     datePublished: post.published,
-    dateModified: post.published,
+    dateModified: post.updated || post.published,
+    ...(post.correction ? { correction: post.correction } : {}),
+    ...(post.sources.length
+      ? {
+          citation: post.sources.map((source) => ({
+            "@type": "CreativeWork",
+            name: source.label,
+            url: source.url || `${SITE.url}${source.path}`,
+          })),
+        }
+      : {}),
     mainEntityOfPage: url,
     author: { "@type": "Organization", name: NEWS.author, url: SITE.url },
     publisher: {
@@ -104,7 +116,29 @@ export default async function NewsArticlePage({ params }) {
               <time dateTime={post.published}>{fmtStamp(post.published)} IST</time>
             </>
           )}
+          {post.updated && post.updated !== post.published && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time dateTime={post.updated}>{fmtStamp(post.updated)} IST</time>
+              </span>
+            </>
+          )}
         </p>
+        {/* Said where the reader starts, not in a footer: who wrote this
+            and how far it has been checked. */}
+        <p className="article-meta-note">
+          <strong>AI-assisted.</strong> Drafted by an AI model from the news
+          report and exchange data listed under Sources, and checked
+          automatically for copied wording and unsupported figures. It was not
+          reviewed by a person before publication.{" "}
+          <Link href="/editorial">How we work</Link>
+        </p>
+        {post.correction && (
+          <p className="correction-box" role="note">
+            <strong>Correction.</strong> {post.correction}
+          </p>
+        )}
 
         {/* The AI photo, or the branded card (opengraph-image.jsx). */}
         <div className="article-image-wrap">
@@ -152,6 +186,41 @@ export default async function NewsArticlePage({ params }) {
           </aside>
         )}
 
+        <section className="article-sources" aria-labelledby="sources-title">
+          <h2 id="sources-title">Sources</h2>
+          {post.sources.length > 0 ? (
+            <ul className="source-list">
+              {post.sources.map((source) => (
+                <li key={source.url || source.path}>
+                  {source.url ? (
+                    <a href={source.url} target="_blank" rel="noopener noreferrer nofollow">
+                      {source.label}
+                    </a>
+                  ) : (
+                    <Link href={source.path}>{source.label}</Link>
+                  )}
+                  {source.note && <span className="kv-note">{source.note}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="subtitle subtitle-flush">
+              This article was written before sources were recorded with each
+              article. It was drafted from a published news report and from
+              NSE data{ipo ? <> shown on the <Link href={`/ipo/${ipo.slug}`}>IPO page</Link></> : null}.
+            </p>
+          )}
+          <p className="subtitle table-foot">
+            Seen a mistake? <Link href="/contact">Tell us</Link>; corrections
+            are recorded on the article and in the{" "}
+            <Link href="/editorial#corrections">corrections log</Link>.
+          </p>
+        </section>
+
+        {/* Between the article and the related list: after the reader has
+            finished, away from every link and button. */}
+        <AdSlot placement="article" format="in-article" />
+
         {post.tags.length > 0 && (
           <ul className="article-tags" aria-label="Topics">
             {post.tags.map((tag) => (
@@ -161,7 +230,8 @@ export default async function NewsArticlePage({ params }) {
         )}
 
         <p className="disclaimer news-disclaimer">
-          This article is for information only and is not investment advice.
+          This article is for information only. It is not investment advice
+          and makes no prediction about listing price or allotment.
         </p>
 
         {more.length > 0 && (
