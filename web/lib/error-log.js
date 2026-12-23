@@ -49,7 +49,13 @@ export function scrub(text) {
       "$1=[hidden]"
     )
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email]")
-    .replace(/\b[A-Z]{5}[0-9]{4}[A-Z]\b/gi, "[PAN]")
+    // Not \b on the left: "_" is a word character, so \b never fires inside
+    // "some-slug_ABCDE1234F", which is how an allotment document is named.
+    // A capture group rather than a lookbehind, which older Safari cannot
+    // even parse (and a parse error here would take error reporting down).
+    .replace(/(^|[^A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])/gi, "$1[PAN]")
+    .replace(/\busers\/[A-Za-z0-9_-]{6,}/g, "users/[uid]")
+    .replace(/(^|[^\d])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g, "$1[phone]")
     .replace(/\b\d{10,}\b/g, "[number]");
 }
 

@@ -135,6 +135,7 @@ final class FakeIpoRepository implements IpoRepository {
 
   /// How many times a GMP history was asked for.
   int gmpHistoryCalls = 0;
+  int gmpSnapshotCalls = 0;
 
   static const Failure _offline = NetworkFailure('offline in tests');
 
@@ -171,8 +172,10 @@ final class FakeIpoRepository implements IpoRepository {
   ) async => fail ? const Err(_offline) : const Ok([]);
 
   @override
-  Future<Result<List<GmpSnapshot>>> getRecentGmpSnapshots() async =>
-      fail ? const Err(_offline) : Ok(snapshots);
+  Future<Result<List<GmpSnapshot>>> getRecentGmpSnapshots() async {
+    gmpSnapshotCalls++;
+    return fail ? const Err(_offline) : Ok(snapshots);
+  }
 }
 
 /// Articles from memory.
@@ -215,6 +218,11 @@ Future<FakeConfigRepository> pumpInvestorApp(
   Duration splashMinDuration = Duration.zero,
   PlayUpdateService playUpdateService = const NoopPlayUpdateService(),
   GmpVisibility gmpVisibility = GmpVisibility.none,
+  // The build's GMP switch (Features.gmp). On here so the GMP screens stay
+  // under test; pass false to see the app as it ships, where the real
+  // gmpVisibilityProvider hides GMP on every page and [gmpVisibility] is
+  // not consulted.
+  bool gmpFeature = true,
   Set<String> hiddenIpos = const {},
 }) async {
   SharedPreferences.setMockInitialValues({
@@ -254,7 +262,8 @@ Future<FakeConfigRepository> pumpInvestorApp(
           FakeLauncherIconService(),
         ),
         playUpdateServiceProvider.overrideWithValue(playUpdateService),
-        gmpVisibilityProvider.overrideWithValue(gmpVisibility),
+        gmpFeatureProvider.overrideWithValue(gmpFeature),
+        if (gmpFeature) gmpVisibilityProvider.overrideWithValue(gmpVisibility),
         hiddenIpoSlugsProvider.overrideWithValue(hiddenIpos),
       ],
       child: const InvestorApp(),

@@ -79,11 +79,23 @@ export default function EditorialPage() {
           <div>
             <dt>Subscription</dt>
             <dd>
-              NSE&apos;s category-wise figures, recorded through each bidding
-              day. Where
-              the exchange publishes a stale or empty table, the page says so
-              and names the time it was written rather than presenting it as
-              current.
+              NSE publishes two books for an issue: its own, and NSE and
+              BSE combined. Every figure here comes from one of them and says
+              which, with the exchange&apos;s own time on it. The total is
+              always shares bid divided by shares offered; category multiples
+              are never added together. A figure that is old while bidding is
+              open is marked as not current, and the day-wise table is dated
+              by the exchange&apos;s time, not by when we read it.
+            </dd>
+          </div>
+          <div>
+            <dt>BSE SME issues</dt>
+            <dd>
+              BSE does not make its issue data available to us, so issues
+              offered only on its SME platform are listed from a public IPO
+              listing instead. Those pages say so, show the issue&apos;s terms
+              only, and carry no subscription figure. Coverage of BSE is
+              therefore not exchange-verified and may be incomplete.
             </dd>
           </div>
           <div>
@@ -96,11 +108,17 @@ export default function EditorialPage() {
           <div>
             <dt>News</dt>
             <dd>
-              Written by {NEWS.author}. Each article is drafted with the help
-              of an AI model from the facts of the day&apos;s IPO reporting and
-              our own issue data, then checked automatically: no copied
-              wording, and every figure must match a reported fact or our
-              data. Nothing in it is investment advice.
+              Published as {NEWS.author}. Each article is drafted by an AI
+              model from the facts of a published news report and exchange
+              data, and is labelled AI-assisted. It is checked automatically
+              before publication: no copied wording; every figure must match
+              the report or the data; no grey market premium, predicted
+              listing price or advice; and no second article about the same
+              event. An article that fails is not published. One whose subject
+              needs judgement is held until a person has read it. Articles
+              are not otherwise reviewed by a person before publication.
+              Each lists its sources, including the report it was drawn from
+              and the offer document where we hold one.
             </dd>
           </div>
         </dl>
@@ -134,6 +152,19 @@ export default function EditorialPage() {
             rating, no target price, anywhere. {SITE.owner} is not a
             SEBI-registered investment adviser, research analyst or broker, and
             nothing here is investment advice.
+          </li>
+          <li>
+            <strong>No grey market premium, no listing predictions.</strong>{" "}
+            The site does not publish GMP, an &quot;estimated listing
+            price&quot; or an expected gain. SEBI has advised that these
+            figures create misleading expectations (press release PR No.
+            75/2026, 23 November 2026; advisory of 16 December 2026).
+          </li>
+          <li>
+            <strong>No promise of allotment.</strong> Any allotment outlook
+            shown while bidding is open is provisional arithmetic on the
+            subscription at that moment. Only the registrar&apos;s result is a
+            result.
           </li>
           <li>
             <strong>No paid placement.</strong> No issuer, registrar, broker or
@@ -177,6 +208,43 @@ export default function EditorialPage() {
           page rather than made silently. Until a correction lands, the
           prospectus and the exchange are right and this site is not.
         </p>
+
+        <h3>Corrections log</h3>
+        <ul className="policy-list">
+          <li>
+            <strong>23 December 2026 — grey market premium withdrawn.</strong>{" "}
+            From 17 December 2026 the figure shown as each issue&apos;s grey
+            market premium was the issue price itself, after the source we
+            read stopped publishing premiums. For 28 issues the site therefore
+            showed an &quot;estimated listing&quot; of exactly double the
+            price, and news articles repeated it as a 100% expected gain. Those
+            figures were wrong. Grey market premium and listing estimates have
+            been removed from the site and app altogether, and 41 articles
+            that stated them have been withdrawn.
+          </li>
+          <li>
+            <strong>23 December 2026 — subscription figures.</strong> Some
+            pages showed a total from one exchange book above category figures
+            from another (for example a 43.54x total above a 0.81x QIB
+            figure), and the day-wise table could repeat one day&apos;s closing
+            figure under the next day&apos;s date. Every figure now comes from
+            a single book, labelled with its exchanges and the
+            exchange&apos;s time.
+          </li>
+          <li>
+            <strong>23 December 2026 — allotment wording.</strong> The page
+            for an issue still open for bidding could say &quot;Every valid
+            application should get shares&quot;. That was not a statement the
+            site could make and it has been removed.
+          </li>
+          <li>
+            <strong>23 December 2026 — BSE SME issues.</strong> Issues
+            offered only on BSE&apos;s SME platform were missing from the site
+            while its description said every SME IPO was covered. They are
+            now listed from a secondary source and labelled; the description
+            has been corrected.
+          </li>
+        </ul>
 
         <p className="back-row">
           <Link href="/about">← About this site</Link> ·{" "}

@@ -213,3 +213,30 @@ def days_ago(days, today=None):
     """
     base = datetime.date.fromisoformat(today or ist_today())
     return (base - datetime.timedelta(days=days)).isoformat()
+
+
+_STAMP = re.compile(
+    r"(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?"
+)
+
+
+def ist_stamp_to_iso(stamp):
+    """'23-Dec-2026 14:18:02 IST' -> '2026-12-23T14:18:02+05:30'.
+
+    NSE stamps its books in Indian time and nothing else. This is the moment
+    the SOURCE says the figures were true, which is not the moment we happened
+    to read them: a book frozen at 5pm is still a 5pm book at midnight.
+    Returns None for anything that is not a full date and time.
+    """
+    match = _STAMP.search(str(stamp or ""))
+    if not match:
+        return None
+    day, month, year, hour, minute, second = match.groups()
+    try:
+        when = datetime.datetime.strptime(
+            f"{day}-{month.title()}-{year} {hour}:{minute}:{second or '00'}",
+            "%d-%b-%Y %H:%M:%S",
+        )
+    except ValueError:
+        return None
+    return when.replace(tzinfo=IST).isoformat()

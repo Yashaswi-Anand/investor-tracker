@@ -15,6 +15,7 @@ file is the long one.
 | Owner | Yashaswi Anand (brand: Socialriser). Public contact: `contact@socialriser.com` |
 | Written against | commit `23fe9ee` (App 1.3.1), 22 Dec 2026 · 214 commits |
 | Tests at that commit | scraper ≈325 (`pytest`), app 279 (`flutter test`), web none |
+| After the 23 Dec 2026 audit | scraper 380, app 288, web 43 (`npm test`) — see `AUDIT-2026-12-23.md` |
 
 Older companion docs — **stale in places**, this file wins where they disagree:
 `README.md` (still describes the TWA app and an hourly cron), `DEPLOYMENT.md`
@@ -45,10 +46,25 @@ Older companion docs — **stale in places**, this file wins where they disagree
    **zero**, **null** and **absent** explicitly. An absent value is shown as absent.
 2. **No investment advice.** No apply/avoid verdict, no rating, no target price.
    The owner is not a SEBI-registered adviser.
-3. **GMP is de-emphasised by owner decision (21 Dec 2026).** GMP *text* was
-   removed from always-shown places on the site and app (cards, news card,
-   headlines); the GMP *feature* (history chart, detail data) stays and admins
-   can hide it per surface (§7.4). Don't add GMP back to cards or share images.
+3. **GMP is OFF everywhere (owner request, 23 Dec 2026).** No grey market
+   premium, "estimated listing" or expected gain is collected, shown or
+   written about. Three switches, all off: `GMP_SOURCE=none` (scraper +
+   `scrape.yml`), `FEATURES.gmp` (web), `Features.gmp` (app). The stored
+   figures were wrong from 17 Dec (issue price recorded as the premium) and
+   SEBI advised against publishing GMP (PR 75/2026; advisory of 16 Dec 2026).
+   Turning it back on is an owner + legal decision, never a routine flag flip.
+   The per-surface admin switches (§7.4) still exist but cannot show GMP while
+   the flags are off.
+3a. **One book per subscription figure.** Every multiple comes from a single
+   exchange book, labelled `scope` (`all` = NSE+BSE, `nse` = NSE only) with the
+   exchange's own time. Totals are shares bid ÷ shares offered; never add or
+   average multiples. `web/lib/subscription.js` is the only reader on the
+   site; `sources/nse.parse_book` + `subscription_from_book` the only writer.
+3b. **Never promise allotment.** Anything shown while bidding is open is
+   "provisional"; only the registrar's result is a result.
+3c. **Coverage is not complete and the site must not say it is.** BSE refuses
+   our bot, so BSE SME issues come from a secondary list (`sources/secondary.py`),
+   labelled, with no subscription.
 4. **Rows from `db.fetch_unfinished` are skeletons** (slug, name, status,
    symbol, dates — no registrar, board or price band). A new pipeline stage that
    reads a field off the row silently does nothing for closed issues. Shipped 3×.
@@ -180,7 +196,8 @@ app/, build-app.bat      Legacy TWA (Bubblewrap). Superseded by mobile/. Referen
 |---|---|---|---|
 | 1 | NSE fetch | `all-upcoming-issues`, `ipo-current-issue`, per-IPO `ipo-detail`, `ipo-active-category` when open | `rows` |
 | 1b | Carry-forward | `db.fetch_unfinished` | appends **skeleton** rows NSE dropped |
-| 2 | GMP | investorgain → ipowatch → ipocentral | `gmp`, `gmp_updated_at` |
+| 1c | BSE SME coverage | `sources/secondary.py` (same list as the timetable; 1 request) | rows with `source=investorgain`, `details.coverage` |
+| 2 | GMP | **off** (`GMP_SOURCE=none`); `retire_gmp` clears stored values | — |
 | 3 | Existing rows | `db.fetch_existing` | locks, stored details, dates, board |
 | 4 | Timetable + company | chittorgarh `/ipo/` page, budgeted; KPIs re-checked daily until listing (`details.kpi_checked`) | dates, registrar, about/financials/KPIs/peers |
 | 5 | KFin ids + handoff names | KFin bundle, Bigshare HTML, MUFG list | `details.lookup`, `details.handoff` |
@@ -224,7 +241,12 @@ Aborts only if step 1 returns no rows. Later steps degrade, not fail.
 - `news_writer.py` — reads the Economic Times IPO RSS, asks Gemini
   (`GEMINI_MODEL`, default `gemini-flash-lite-latest`) for articles **in our own
   words**: rejects copied 8-word runs, reworded headlines, numbers not in the
-  facts; one retry with the reason, then stored as `rejected`. Table `news_posts`
+  facts, **any GMP mention, listing prediction, advice or allotment promise**,
+  and a second article about the same IPO event on the same IST day; one retry
+  with the reason, then stored as `rejected`. A story *about* GMP regulation is
+  stored as `review` and published only by hand (set `status='published'` and
+  `updated_at=now()`). Each article stores `sources` (the report, the RHP, our
+  data page). The site re-applies the content rule on read (`web/lib/news-rules.js`). Table `news_posts`
   (dedupe by sha256 of the source URL). Max 6 per run, 48 h window. Exits quietly
   without a key or quota.
 - `news_images.py` — Gemini writes a scene, Cloudflare Workers AI (FLUX.2 klein
@@ -386,7 +408,7 @@ don't launch the app while the owner is using another app.
 | `/configuration` | Admin: tabs `display` (GMP visibility), `hidden` (hide IPOs), `errors` (error log). |
 | `/api/news` | JSON for the app (latest 40, full body). Never 500s. |
 | `/api/quote/[symbol]`, `/api/doc/[slug]/[kind]` | Live NSE price; offer-document proxy. |
-| `/ads.txt` | 404 unless an AdSense id is set. |
+| `/ads.txt` | 404 unless a valid AdSense id is set. The file Google reads is on the ROOT domain, a separate project — see `ADSENSE.md`. |
 
 ### 7.2 lib/
 
@@ -456,6 +478,12 @@ Owner's long-standing priority ("Allotment automation"). Three layers:
    browser** (no CAPTCHA, CORS open; the PAN never touches our server). Others
    are hand-offs, naming the issue the way the registrar files it. Multi-issue
    batch check; saved PANs with labels and consent.
+   **Hidden / paused since 23 Dec 2026 (owner request):** the "My PAN &
+   allotment" tab (`FEATURES.myPanTab = false`) and, with it, the nightly
+   check (`ALLOTMENT_NIGHTLY: "off"` in the workflow; the script exits before
+   reading any PAN). `/allotment` now shows registrar hand-offs only and
+   `/account` lists saved PANs with a Remove link but accepts no new ones.
+   Flip both switches together, and the privacy policy text follows the flag.
 3. **Nightly check (`allotment_nightly.py`, opt-in per PAN).** Owner-approved
    (14 Dec 2026). Reads PANs with `nightly == true`, checks **Bigshare,
    Maashitla, MAS Services, Purva** (only registrars with no CAPTCHA on the
@@ -510,7 +538,8 @@ Every Python workflow ends with `error_log.py action-failed` on failure.
 - **Web (hPanel, build-time):** `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`,
   `NEXT_PUBLIC_CONTACT_EMAIL`, six `NEXT_PUBLIC_FIREBASE_*`, optional
-  `NEXT_PUBLIC_ADSENSE_ID`, `NEXT_PUBLIC_ADS_ENABLED`,
+  `NEXT_PUBLIC_ADSENSE_ID`, `NEXT_PUBLIC_ADS_ENABLED` (the ad kill switch),
+  `NEXT_PUBLIC_ADSENSE_SLOT_LIST/_DETAIL/_ARTICLE`,
   `NEXT_PUBLIC_GOOGLE_VERIFICATION`, `NEXT_PUBLIC_BUILD_ID`.
 - **App:** `mobile/env/<flavor>.json` (§6.4).
 
@@ -564,6 +593,7 @@ python allotment_nightly.py --plan
 
 # Website (dev server on port 3333)
 cd web; npm install; npm run dev        # or run-website.bat
+npm test                                # pure-module tests, Node's own runner
 #   never run `npm run build` while `npm run dev` is running — it corrupts .next
 
 # App — see §6.9
@@ -582,16 +612,19 @@ for secrets and personal emails (public repo).
 
 ## 12. Known defects and stale bits
 
-- Detail-page JSON-LD is a bare array (Organization/WebSite lack `@context`) —
-  Search Console errors. `app/ipo/[slug]/page.jsx` ~line 1032.
-- Detail back-link "All IPOs" points at `/`, not `/ipo` (~line 1095).
-- `llms.txt`: says news is "headlines from a public feed" and sign-in is "Google
-  or phone" — both stale.
+- (Fixed 23 Dec 2026: detail JSON-LD `@context`, back-link, `llms.txt`.)
+- NSE requests present a browser User-Agent and Referer (`scraper/config.py`
+  `NSE_HEADERS`, `web/lib/config.js` `NSE.headers`), which contradicts hard
+  boundary 9 as written. Predates the audit; needs an owner decision.
+- `error_logs` takes unlimited unauthenticated writes (wants App Check); no CSP.
+- Issues can stick at `closed` with no listing date when the timetable source
+  names them differently (`oravel-stays-limited` vs "OYO").
+- Never remove a git worktree that has a junction into `web/node_modules`:
+  `git worktree remove --force` follows it and empties the real folder.
 - `.well-known/assetlinks.json` still has `REPLACE_WITH_…` fingerprints (App
   Links can't verify).
 - `global-error.jsx` uses the pre-teal palette; `web/scripts/make_icons.py` is a
   superseded duplicate of `tools/make_icons.py`.
-- `allotment-nightly.yml` header still says "Only Bigshare and Maashitla".
 - `news_images.py` docstring mentions an "AI image" label that was removed.
 - Scraper: `compute_derived` stored-value fallback is dead code;
   `fetch_unfinished` has `limit=200` without pagination; history tables have no

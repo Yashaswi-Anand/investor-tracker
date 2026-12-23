@@ -75,7 +75,8 @@ export async function GET(request, { params }) {
       );
     }
     return Response.json(
-      { ok: false, reason: "upstream", detail: String(error?.message || error), phase },
+      // No upstream error text: it is NSE's, not the reader's to see.
+      { ok: false, reason: "upstream", phase },
       { headers: noStore }
     );
   }

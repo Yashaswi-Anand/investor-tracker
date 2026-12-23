@@ -24,7 +24,10 @@ user data, admin config, error log, and sends FCM push.
    print or commit secrets (keystore passwords, `key.properties`, service-account
    keys, API tokens, GitHub PAT). The owner adds secrets.
 3. **Never invent a number.** Distinguish zero / null / absent. Absent shows as absent.
-4. **No investment advice**, and no GMP text on cards or share images.
+4. **No investment advice, no GMP, no listing predictions, no promise of
+   allotment** — anywhere: site, app, news, images, feeds. GMP is switched off
+   (`GMP_SOURCE=none`, `FEATURES.gmp`, `Features.gmp`); do not turn it back on.
+   Every subscription figure carries its exchange scope and the exchange's time.
 5. **No CAPTCHA solving or bypass, no proxy/UA rotation, no faking a browser,
    Referer or anti-bot token.** Bots identify as
    `IPOTrackerBot/1.0 (personal IPO dashboard; contact via site)`.
@@ -50,8 +53,8 @@ cd scraper; python -m pytest tests -q; python run_once.py --dry-run
 cd web; npm run dev
 ```
 
-Run the tests for what you touch before and after a change (app 279 tests,
-scraper ≈325; the website has no test runner).
+Run the tests for what you touch before and after a change (app 288 tests,
+scraper 380; website 43 via `cd web; npm test`, pure modules only).
 
 ## Conventions
 
@@ -61,6 +64,9 @@ scraper ≈325; the website has no test runner).
   is approved, bump `latest_app_version` there.
 - Feature flags: `mobile/lib/core/constants/features.dart` and `web/lib/config.js`
   (`FEATURES`) mirror each other.
+- Ads: every rule is in `web/lib/ads.js` (allow-list of pages, consent, kill
+  switch). Never add an ad slot to a page that is not on that list. See
+  `ADSENSE.md`.
 - Windows: don't write files with PowerShell 5.1 (it garbles UTF-8). LF→CRLF
   warnings are harmless; don't commit line-ending-only changes.
 - Commit messages: short subject + a body explaining *why*. `git log` is the

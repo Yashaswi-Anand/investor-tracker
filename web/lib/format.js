@@ -403,6 +403,9 @@ export function fmtDelta(delta) {
 }
 
 export function priceBand(ipo) {
+  // Only the upper price is known for an issue covered from the secondary
+  // list. One real number is shown as one number, not as a dash.
+  if (ipo.price_band_low == null && ipo.price_band_high != null) return inr(ipo.price_band_high);
   if (ipo.price_band_low == null || ipo.price_band_high == null) return "—";
   if (ipo.price_band_low === ipo.price_band_high) return inr(ipo.price_band_high);
   return `${inr(ipo.price_band_low)} – ${inr(ipo.price_band_high)}`;

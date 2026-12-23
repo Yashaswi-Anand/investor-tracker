@@ -1,3 +1,4 @@
+import '../../../../core/constants/features.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../entities/ipo.dart';
 
@@ -389,7 +390,8 @@ final class FilterIpos {
       plain(ipo.priceBandLow),
       plain(ipo.priceBandHigh),
       plain(ipo.minInvestment),
-      plain(ipo.gmp),
+      // A figure the reader cannot see must not match a search.
+      if (Features.gmp) plain(ipo.gmp),
     ].whereType<String>().join(' ').toLowerCase();
   }
 

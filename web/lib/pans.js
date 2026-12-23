@@ -173,20 +173,18 @@ export async function addPan(
       // and a device clock is not one we should trust or need.
       createdAt: serverTimestamp(),
     };
-    try {
-      await setDoc(ref, {
-        ...base,
-        ...(name ? { label: name } : {}),
-        consentAt: serverTimestamp(),
-        ...(nightly ? { nightly: true, nightlyAt: serverTimestamp() } : {}),
-      });
-    } catch (error) {
-      // Until the rules that know about labels and consent are published,
-      // the database accepts only the original shape. The reader has still
-      // ticked the box here; the PAN is saved, without its label.
-      if (String(error?.code || "") !== "permission-denied") throw error;
-      await setDoc(ref, base);
-    }
+    // One write, with the consent stamp, or none. There used to be a retry
+    // here that saved the PAN WITHOUT consentAt when the first write was
+    // refused — a leftover from before the security rules knew the field.
+    // The rules have accepted it for months, so the only thing the retry
+    // could still do was store a government identifier with no record that
+    // its holder agreed.
+    await setDoc(ref, {
+      ...base,
+      ...(name ? { label: name } : {}),
+      consentAt: serverTimestamp(),
+      ...(nightly ? { nightly: true, nightlyAt: serverTimestamp() } : {}),
+    });
     return { ok: true };
   } catch (error) {
     return { ok: false, reason: storeErrorMessage(error) };

@@ -70,13 +70,22 @@ export async function watchAllotments(uid, onChange, onError) {
   );
 }
 
-/** Only the fields the page shows, so nothing else KFin sends is kept. */
+/**
+ * Only what is needed to show the outcome again, so nothing else KFin sends
+ * is kept.
+ *
+ * The applicant's NAME is not stored. It used to be, while the privacy
+ * policy said the site could not see a KFin answer at all; the nightly
+ * check already dropped it (scraper/allotment_nightly.py) and the two paths
+ * now agree. The page still shows the name straight after a live check,
+ * from memory, and forgets it on reload.
+ */
 function slimResult(result) {
   return {
     state: result.state,
     at: result.at || Date.now(),
     rows: (result.rows || []).map((r) => ({
-      name: r.name || null,
+      name: null,
       application: r.application || null,
       applied: Number(r.applied || 0),
       allotted: Number(r.allotted || 0),

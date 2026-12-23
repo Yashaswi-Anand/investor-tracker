@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE, adsLive } from "../../lib/config";
+import { FEATURES, SITE, adsLive } from "../../lib/config";
 
 // Play Store requires every app to link a privacy policy URL — this page is
 // what you paste into Play Console. Keep it TRUTHFUL: if you ever add
@@ -57,7 +57,17 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "9 December 2026";
+const EFFECTIVE_DATE = "23 December 2026";
+
+// REWRITTEN 23 DEC 2026 after an audit compared every claim here with the
+// code. Seven were wrong: the KFin answer IS saved to the account (with the
+// application number); allotment notes are in the database, not the browser;
+// the typeface is self-hosted, not fetched from Google; phone sign-in is
+// switched off; the browser does contact Supabase (news photos) and Google
+// (profile picture); the nightly check sends a PAN in a web address to one
+// registrar, as that registrar's own page does; and grey market premium is no
+// longer published. Each is corrected below and the change is recorded in
+// "Changes to this policy" rather than silently patched.
 
 // Ads are disclosed here BEFORE they serve, which is both Google's
 // requirement and the only way this page stays true across the switch.
@@ -77,30 +87,32 @@ export default function PrivacyPage() {
         <h2>The short version</h2>
         <p>
           You can read every page on this site without telling us anything.
-          There is no contact form, no analytics and no advertising on this
-          site or in the Android app, and nothing you read here is recorded
-          against you.
+          There is no contact form and no analytics
+          {ads
+            ? ". The site carries advertising from Google, which is loaded only if you allow it and never on a page where you sign in or enter a PAN."
+            : ", and no advertising runs on this site or in the Android app today."}{" "}
+          Nothing you read here is recorded against you by us.
         </p>
         <p>
           There is <strong>one optional account</strong>, signed in with
-          Google or a phone number. Every IPO page is public with or without
-          it. What the account adds is the allotment check: that needs your
-          PAN, and a PAN is only ever stored against an account. Browse
-          without signing in and we never learn who you are.
+          Google. Every IPO page is public with or without it.{" "}
+          {FEATURES.myPanTab
+            ? "What the account adds is the allotment check: that needs your PAN, and a PAN is only ever stored against an account."
+            : "Its one use was checking allotment from a saved PAN, which is switched off at present; a PAN saved earlier is still held against the account until you remove it."}{" "}
+          Browse without signing in and we never learn who you are.
         </p>
 
         <h2>What we do not collect</h2>
         <p>
-          No demat or bank details, and no financial information of any kind.
-          We never ask for them and there is nowhere on the site to enter them.
-          A phone number only if you choose to sign in with one, and a PAN only
-          if you choose to save one — the two sections below say exactly what
-          happens to each. The search box on the dashboard filters the list
-          inside your own browser — what you type is never sent anywhere.
+          No demat or bank details, no phone number, and no financial
+          information of any kind. We never ask for them and there is nowhere
+          on the site to enter them. A PAN only if you choose to save one —
+          the sections below say exactly what happens to it. The search box on
+          the dashboard filters the list inside your own browser — what you
+          type is never sent anywhere.
         </p>
         <p>
-          Your name, email address and profile picture — or, with a phone
-          sign-in, just the number — are collected{" "}
+          Your name, email address and profile picture are collected{" "}
           <strong>only if you choose to sign in</strong>. Browse without
           signing in and none of it exists.
         </p>
@@ -113,19 +125,14 @@ export default function PrivacyPage() {
           is the only page that requires one, and the only thing on it is you.
         </p>
         <p>
-          There are two ways in and <strong>no password either way</strong> —
-          we never see one.
+          Sign-in is with <strong>Google</strong>, and there is{" "}
+          <strong>no password</strong> — we never see one. Google tells us
+          your name, your email address and your profile picture, and we keep
+          those three.{" "}
+          {FEATURES.phoneSignIn
+            ? "You can also sign in with a phone number: Google texts a six-digit code and we keep the number."
+            : "Sign-in by phone number is not offered, so no phone number is held."}
         </p>
-        <ul className="policy-list">
-          <li>
-            <strong>Google.</strong> Google tells us your name, your email
-            address and your profile picture, and we keep those three.
-          </li>
-          <li>
-            <strong>Phone.</strong> You give a number, Google texts a
-            six-digit code, and we keep the number. No name, no email.
-          </li>
-        </ul>
         <p>
           They are held by <strong>Google Firebase Authentication</strong>, in
           a project controlled by {SITE.owner}, under{" "}
@@ -159,6 +166,21 @@ export default function PrivacyPage() {
         </p>
 
         <h2>Your PAN, and the KFin check</h2>
+        {!FEATURES.myPanTab && (
+          <p className="note-box" role="note">
+            <strong>Saved-PAN checking is switched off at present.</strong>{" "}
+            The allotment page currently asks for no PAN: it names each
+            issue&apos;s registrar and the steps to check on the
+            registrar&apos;s own site. No new PAN can be saved and the KFin
+            check described below is not offered. What follows describes how
+            a PAN saved <em>earlier</em> is held, because it stays on your
+            account until you remove it — which you can do, one PAN at a
+            time, under <strong>Your PANs</strong> on your{" "}
+            <Link href="/account">account page</Link>. The nightly check is
+            paused as well: since 23 December 2026 our server sends no saved
+            PAN to any registrar, including PANs it had been switched on for.
+          </p>
+        )}
         <p>
           The <Link href="/allotment">allotment page</Link> has a box for PAN
           numbers, so that it can check your allotment for you where the
@@ -170,14 +192,13 @@ export default function PrivacyPage() {
         <p>
           <strong>Saving one needs an account, and the next section is the one
           to read for that.</strong> A PAN you save is held in our database
-          against your account — it is not kept in your browser, and it is
-          never put in a web address, which would have placed it in your
-          browser history and in the logs of every machine the request passed
-          through.
+          against your account. It is not kept in your browser, and it is
+          never put in an address on this site, which would have placed it in
+          your browser history and in server logs.
         </p>
         <p>
-          <strong>One request does carry it, and it does not come to us.</strong>{" "}
-          For issues whose registrar is KFin Technologies, pressing Check sends
+          <strong>The KFin request itself does not come to us.</strong> For
+          issues whose registrar is KFin Technologies, pressing Check sends
           the PAN from your browser directly to KFin&apos;s own allotment
           server — the same request their page makes when you use it there —
           and the answer comes back the same way. KFin receives it under{" "}
@@ -188,12 +209,25 @@ export default function PrivacyPage() {
           >
             their privacy policy
           </a>
-          ; this site is not on the path and cannot see either the PAN or the
-          answer — unless you switch on the nightly check for that PAN (below). Every other registrar answers only on its own page — behind a
+          . Our server is not on the path of that request.
+        </p>
+        <p>
+          <strong>The answer is then saved to your account, and that does
+          reach us.</strong> So that you do not have to ask again, your browser
+          stores what KFin answered in our database under your account:
+          whether shares were allotted, how many were applied for and
+          allotted, the category, and the application number. The applicant
+          name KFin returns is shown to you on the page but, from{" "}
+          {EFFECTIVE_DATE}, is no longer saved; an answer saved before that
+          date may still include it until you check again or erase it. An
+          earlier version of this page said the site could not see the
+          answer. That was wrong, and is corrected here.
+        </p>
+        <p>
+          Every other registrar answers only on its own page — behind a
           CAPTCHA, or a server that refuses requests from other sites — so
-          opening their page and reading it stays with you, and anything you
-          record afterwards is a note to yourself, kept in the same browser
-          storage.
+          opening their page and reading it stays with you. If you record what
+          you found there, that note is saved to your account in the same way.
         </p>
 
         <h2>Your PAN, if you save one</h2>
@@ -240,11 +274,24 @@ export default function PrivacyPage() {
         </ul>
 
         <h2>The nightly check, if you switch it on</h2>
+        {!FEATURES.myPanTab && (
+          <p>
+            <strong>Paused.</strong> The nightly check has not run since 23
+            December 2026 and does not run while saved-PAN checking is
+            switched off: no PAN is read for it and no registrar is
+            contacted. The rest of this section describes how it worked, and
+            how it will work if it is switched back on — which would be
+            announced here first. Answers it saved earlier stay on your
+            account until you remove the PAN.
+          </p>
+        )}
         <p>
           Each saved PAN has its own <strong>Check every night</strong> switch,
-          off unless you turn it on — when you add the PAN, or later under
-          &ldquo;Manage saved PANs&rdquo;. If it is a family member&apos;s PAN,
-          switch it on only if they have agreed.
+          off unless you turn it on when you add the PAN. If it is a family
+          member&apos;s PAN, switch it on only if they have agreed.
+          {FEATURES.myPanTab
+            ? " It can be changed later under “Manage saved PANs” on the allotment page."
+            : " While saved-PAN checking is switched off the switch is not shown and the check does not run for any PAN."}
         </p>
         <ul className="policy-list">
           <li>
@@ -253,7 +300,16 @@ export default function PrivacyPage() {
             to that IPO&apos;s registrar&apos;s public allotment lookup — today
             Bigshare Services, Maashitla Securities, MAS Services and Purva
             Sharegistry — the same lookup you
-            would use on their site, under their privacy policies.
+            would use on their site, under their privacy policies. One of
+            them, Maashitla, takes the PAN as part of the lookup address, as
+            its own page does; that address goes from our server to theirs
+            over an encrypted connection and is not written to any log of
+            ours.
+          </li>
+          <li>
+            <strong>Limits.</strong> At most ten PANs per account are
+            checked, and our own job logs record how many lookups ran, never
+            a PAN or its result.
           </li>
           <li>
             <strong>What is kept.</strong> The answer — allotted, not allotted
@@ -268,9 +324,9 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          You can remove every PAN with the <strong>Erase everything</strong>{" "}
-          button on the allotment page, or delete the whole account and
-          everything under it yourself from your account page (
+          You can remove any PAN with the <strong>Remove</strong> link beside
+          it on your <Link href="/account">account page</Link>, or delete the
+          whole account and everything under it from the same page (
           <Link href="/delete-account">how</Link>).
         </p>
 
@@ -308,8 +364,9 @@ export default function PrivacyPage() {
         <h2>What is stored in your browser</h2>
         <p>
           The following sit in local storage on your own device, none of them
-          cookies. Nothing in this list is ever sent to us. Your PAN is not
-          among them — it is in the database, as the section above says:
+          cookies set by us. Your PAN, your allotment answers and your notes
+          are <strong>not</strong> among them — they are in the database, as
+          the sections above say:
         </p>
         <ul className="policy-list">
           <li>
@@ -320,35 +377,34 @@ export default function PrivacyPage() {
             library, and only if you sign in. It is what keeps you signed in
             between visits. Signing out removes it.
           </li>
-          <li>
-            <code>ipo-allotment-marks:&lt;your account id&gt;</code> — what you
-            recorded after checking an issue on its registrar&apos;s site.
-          </li>
-          <li>
-            <code>ipo-allotment-results:&lt;your account id&gt;</code> — what
-            KFin answered for a PAN, kept so you do not have to ask again.
-            Includes the applicant name as KFin holds it.
-          </li>
-          <li>
-            Both of the above are written <strong>only while you are signed
-            in</strong>, are named after your account id, and are erased the
-            moment you sign out — their keys contain a PAN, and a signed-out
-            browser should not hold one.
-          </li>
+          {ads && (
+            <li>
+              <code>ipo-ads-consent</code> — whether you allowed or declined
+              advertising, and when. It is asked again after six months.
+            </li>
+          )}
         </ul>
         <p>
-          Clearing your browser data for this site removes all of them, and the
-          allotment page has an <strong>Erase everything</strong> button that
-          does the same thing in one tap. The app also caches pages through a
-          service worker so it opens quickly and still works on a poor
-          connection; that cache holds public IPO pages, nothing about you.
+          Older versions of this site kept allotment answers and notes in
+          browser storage. They have been moved to your account, and anything
+          PAN-shaped left on a device is erased when you sign out or open the
+          site signed out.
+        </p>
+        <p>
+          Clearing your browser data for this site removes all of the above.
+          What is held in your account is removed from your{" "}
+          <Link href="/account">account page</Link>. A service worker keeps a
+          copy of the site&apos;s own scripts, styles, icons and an offline
+          notice so pages open quickly; it stores no IPO data and nothing
+          about you.
         </p>
         <p>
           {ads ? (
             <>
               We set no analytics or tracking cookies of our own. Advertising
-              cookies are a separate matter and are set by Google, not by us —
-              the section below says what they do and how to refuse them.
+              cookies are a separate matter and are set by Google, not by us,
+              and only if you allow advertising — the section below says what
+              they do and how to refuse them.
             </>
           ) : (
             <>
@@ -361,68 +417,99 @@ export default function PrivacyPage() {
         </p>
 
         <h2>Advertising</h2>
-        <p>
+        <p id="advertising">
           {ads
             ? "This site carries advertising served by Google AdSense."
             : "This site will carry advertising served by Google AdSense. Nothing described in this section is happening yet — it is set out in advance because a policy that only mentions ads after they appear is a policy nobody read in time."}
         </p>
         <p>
-          Google and its partners use cookies and similar identifiers to serve
-          and measure those ads, including showing ads based on pages you have
-          visited on this and other sites. That processing is Google&apos;s,
-          under{" "}
+          <strong>You are asked first.</strong> No advertising script is
+          loaded until you choose <em>Allow ads</em> in the notice shown on
+          your first visit. If you choose <em>Decline</em>, none is loaded at
+          all. You can change your answer at any time with the{" "}
+          <em>Advertising choices</em> link at the foot of every page, and the
+          question is asked again after six months.
+        </p>
+        <p>
+          If you allow them: third-party vendors, including Google, use
+          cookies to serve ads based on your prior visits to this website or
+          other websites. Google&apos;s use of advertising cookies enables it
+          and its partners to serve ads to you based on your visits to this
+          site and other sites on the Internet. That processing is
+          Google&apos;s, under{" "}
           <a
             href="https://policies.google.com/technologies/partner-sites"
             target="_blank"
             rel="noopener noreferrer"
           >
-            their advertising policy
+            its policy for sites that use its services
           </a>
           , and not something we can see: we receive no personal data from it
           and cannot identify anyone from it. What reaches us is a count of
           impressions and earnings, with nobody attached.
         </p>
         <p>
-          You can turn personalised advertising off entirely at{" "}
+          You may opt out of personalised advertising by visiting{" "}
           <a
-            href="https://myadcenter.google.com/"
+            href="https://www.google.com/settings/ads"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Google My Ad Center
+            Google Ads Settings
           </a>
-          , or block third-party cookies in your browser. Ads may still appear
-          after that; they simply stop being chosen from anything about you.
+          , or opt out of a third-party vendor&apos;s use of cookies for
+          personalised advertising at{" "}
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
+            www.aboutads.info
+          </a>
+          . You can also block third-party cookies in your browser.
         </p>
         <p>
-          Readers in the EEA, the UK and Switzerland are asked for consent
-          before any advertising cookie is set, through a consent tool
-          certified by Google, and can change that answer at any time.
+          Readers in the EEA, the UK and Switzerland are additionally asked
+          for consent through a consent tool certified by Google, before any
+          advertising cookie is set, and can change that answer at any time.
         </p>
         <p>
-          <strong>Two places will never carry an ad.</strong> The{" "}
-          <Link href="/allotment">allotment page</Link>, because it asks for a
-          PAN and an advertising script has no business on a screen where a
-          government identifier is typed; and the offer documents served
-          through this site, which are handed over exactly as the exchange
-          published them.
+          <strong>Pages that never carry an ad or an advertising script.</strong>{" "}
+          The <Link href="/allotment">allotment page</Link>, your account page,
+          the sign-in page, the delete-account page and the admin pages —
+          anywhere a PAN, an identity or an account is entered or shown — and
+          the offer documents served through this site, which are handed over
+          exactly as the exchange published them. The policy pages (this one,
+          the terms, contact, editorial standards, about and FAQ) and error
+          pages carry none either. This is enforced in the site&apos;s code
+          rather than left to care: advertising can load only on the
+          dashboard, the IPO pages and the news pages, and if you move from
+          one of those to a page on the list above the page is reloaded
+          without it. No PAN, account detail or other personal data is ever
+          passed to an advertiser or placed in an advertising request.
         </p>
 
         <h2>Third parties your browser contacts</h2>
         <p>
-          <strong>Google Fonts.</strong> The site loads its typeface from
-          Google&apos;s font servers, so your browser makes a request to Google
-          when a page loads. That request carries your IP address and browser
-          details to Google, governed by Google&apos;s own privacy policy.
+          <strong>Our database provider, Supabase,</strong> for the photos on
+          news articles, which your browser loads directly from its storage.
+          In the Android app the IPO data itself is also read directly from
+          Supabase. Those requests carry your IP address and browser or
+          device details, as any request does, and nothing that identifies
+          you to us.
         </p>
         <p>
-          <strong>Google Firebase</strong>, only if you sign in, save a PAN or
-          turn on notifications in the app — the sections above say what each
-          sends.
+          <strong>Google,</strong> in three cases only: if you sign in
+          (Firebase Authentication, and your profile picture, which is loaded
+          from Google&apos;s servers); if you save a PAN or turn on
+          notifications in the app (Firebase); and, if you allow advertising,
+          Google&apos;s ad servers. The sections above say what each sends.
         </p>
         <p>
-          The IPO data itself is fetched by our server, not by your browser, so
-          our data sources never see you or your device.
+          <strong>KFin Technologies,</strong> only when you press Check for an
+          issue it is the registrar of, as described above.
+        </p>
+        <p>
+          The typeface is served from this site, not from Google Fonts. On
+          the website the IPO data is fetched by our server, not by your
+          browser, so the exchange and our other data sources never see you
+          or your device.
         </p>
 
         <h2>Server logs</h2>
@@ -442,19 +529,34 @@ export default function PrivacyPage() {
           the page or screen it happened on, the app version, and your browser
           or phone type. It does <strong>not</strong> include your name,
           account, IP address or anything you typed, and before it is sent any
-          PAN, email address, phone-length number or access token in it is
-          replaced with a placeholder. Only site admins can read these reports,
-          and we delete them once they are no longer needed.
+          PAN, email address, phone number, account id or access token in it
+          is replaced with a placeholder. Only site admins can read these
+          reports. There is no automatic expiry: an admin deletes them by
+          hand once the fault is fixed.
         </p>
 
         <h2>The data we publish is not about you</h2>
         <p>
           Everything on this site is public market information about companies:
           issue dates, price bands, lot sizes, subscription figures, allotment
-          and listing dates, registrar names, listing prices and grey market
-          premium. It is collected from the National Stock Exchange of India
-          and from publicly available grey-market sources, and stored in our
-          own database. None of it describes a visitor.
+          and listing dates, registrar names and listing prices. It is
+          collected from the National Stock Exchange of India; issues offered
+          only on BSE&apos;s SME platform, and timetable dates, are taken from
+          a public IPO listing and are labelled as such. None of it describes
+          a visitor.
+        </p>
+        <p>
+          We do not publish grey market premium or any estimate of a listing
+          price or gain. Until {EFFECTIVE_DATE} this page and the site did;
+          the figures were withdrawn after an audit found them wrong for 28
+          issues, and in view of SEBI&apos;s advisories against publishing
+          them.
+        </p>
+        <p>
+          News articles are drafted by an AI model from the facts of a
+          published news report and from exchange data, checked automatically
+          before publication, and labelled as AI-assisted on the article. See
+          our <Link href="/editorial">editorial standards</Link>.
         </p>
 
         <h2>The Android app</h2>
@@ -501,8 +603,9 @@ export default function PrivacyPage() {
           <strong>is</strong> a Data Fiduciary for it, with the duties of
           notice, consent, purpose limitation, retention limits and breach
           reporting that the Act attaches. The test is holding the data and
-          deciding its purpose — not whether we query the registrar ourselves,
-          which we still do not.
+          deciding its purpose. We also query a registrar ourselves in one
+          case only: the nightly check, for a PAN you switched it on for
+          {FEATURES.myPanTab ? "." : " — which is paused at present, so today we query no registrar at all."}
         </p>
 
         <h2>Changes to this policy</h2>
@@ -519,7 +622,14 @@ export default function PrivacyPage() {
           2026: PAN storage went live while several paragraphs here still
           promised a PAN never left your browser. The effective date above is
           the day that was corrected, and the paragraphs that said otherwise
-          were rewritten rather than quietly deleted.
+          were rewritten rather than quietly deleted. And a third time, found
+          by an audit on 23 December 2026: this page said the site could not
+          see a KFin answer when it was in fact saving it to the account, said
+          allotment notes stayed in the browser when they are in the
+          database, said the typeface came from Google Fonts when it does
+          not, described phone sign-in that is switched off, and described
+          grey market premium as published data. All of that is corrected
+          above, and the applicant name from a KFin answer is no longer saved.
         </p>
 
         <h2>Contact</h2>

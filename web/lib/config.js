@@ -3,6 +3,8 @@
  * Every base URL and endpoint path lives here; keys come from env vars.
  */
 
+import { validPublisherId } from "./ads";
+
 export const SITE = {
   name: "IPO Investor",
   shortName: "IPO Investor",
@@ -12,7 +14,7 @@ export const SITE = {
   owner: "Socialriser",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://investor.socialriser.com").replace(/\/$/, ""),
   description:
-    "Live IPO tracker for India — every Mainboard and SME IPO with live subscription status, price band, lot size, allotment and listing dates.",
+    "Live IPO tracker for India — Mainboard and SME IPOs with exchange subscription status, price band, lot size, allotment and listing dates.",
   // The only two colours outside globals.css, and they have to be: the web
   // manifest is JSON and the theme-color meta tag is served in the HTML, so
   // neither can read a CSS variable at build time. They mirror --theme-bar
@@ -44,7 +46,36 @@ export const FEATURES = {
   allotmentCheck: true,
   // Phone-number (OTP) sign-in. Google sign-in is unaffected.
   phoneSignIn: false,
+  // The "My PAN & allotment" tab on /allotment (saved PANs checked against
+  // recent issues). Hidden at the owner's request, 23 Dec 2026: the page
+  // then shows "Check allotment" alone, with no tab bar. Saved PANs and
+  // stored answers are untouched, so switching this back on restores it.
+  //
+  // THE NIGHTLY CHECK IS PAUSED WITH IT and the privacy policy says so:
+  // ALLOTMENT_NIGHTLY is "off" in .github/workflows/allotment-nightly.yml.
+  // Change the two together, never one alone.
+  myPanTab: false,
+  // Grey market premium and everything derived from it (estimated listing
+  // price, "expected gain", the GMP chart, GMP sorting and ranking).
+  //
+  // OFF since 23 Dec 2026, for two reasons that each suffice on their own:
+  //   * From 17 Dec the stored "premium" for 28 issues was the issue price
+  //     itself, so the site showed an estimated 100% listing gain on each.
+  //   * SEBI advised that publication of GMP "may be discontinued across the
+  //     securities market" (PR No. 75/2026, 23 Nov 2026) and told regulated
+  //     entities not to associate with sites that publish it (16 Dec 2026).
+  //
+  // While this is false, lib/data.js strips the columns from every row before
+  // any component sees them and lib/site-config.js reports every surface as
+  // hidden, so no page, feed, card, title or structured-data block can carry
+  // a premium whatever the admin switches say. Turning it back on is a
+  // decision for the owner with legal advice, not a routine flag flip; the
+  // app's twin is Features.gmp.
+  gmp: false,
 };
+
+/** True when grey market premium may be shown at all. */
+export const gmpEnabled = () => FEATURES.gmp === true;
 
 /**
  * Advertising.
@@ -62,14 +93,27 @@ export const FEATURES = {
  * it, and a flag both of them read is the only thing that stops a third.
  */
 export const ADS = {
-  // "pub-0000000000000000", from AdSense → Account → Settings.
-  publisherId: process.env.NEXT_PUBLIC_ADSENSE_ID || "",
-  // Flip once approved. Without an id it stays off whatever this says.
+  // "pub-" and sixteen digits, from AdSense → Account → Settings. Never
+  // typed into the code: an id here is a statement about who sells this
+  // site's inventory, and only the account owner can make it.
+  publisherId: (process.env.NEXT_PUBLIC_ADSENSE_ID || "").trim(),
+  // THE KILL SWITCH. Anything but the exact string "true" means no ad
+  // script, no ad request and no consent prompt on any page. Like every
+  // NEXT_PUBLIC_ value it is read at build time, so turning ads off is
+  // "set it to false in hPanel and redeploy" (about a minute).
   enabled: process.env.NEXT_PUBLIC_ADS_ENABLED === "true",
+  // One ad unit id per placement, from AdSense → Ads → By ad unit. A
+  // placement with no id renders nothing, so units can be switched on one
+  // at a time. See lib/ads.js for where ads may appear at all.
+  slots: {
+    list: (process.env.NEXT_PUBLIC_ADSENSE_SLOT_LIST || "").trim(),
+    detail: (process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL || "").trim(),
+    article: (process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE || "").trim(),
+  },
 };
 
-/** Ads only ever run when there is an id to run them under. */
-export const adsLive = () => Boolean(ADS.enabled && ADS.publisherId);
+/** Ads only ever run when the switch is on AND there is a real id to run them under. */
+export const adsLive = () => Boolean(ADS.enabled && validPublisherId(ADS.publisherId));
 
 export const SUPABASE = {
   url: (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, ""),
@@ -195,8 +239,8 @@ export function organizationLd() {
     // nobody by that name exists.
     knowsAbout: [
       "Initial public offerings in India",
-      "Grey market premium",
       "IPO subscription status",
+      "IPO allotment process",
       "SME IPO",
     ],
     ...(SITE.contactEmail

@@ -36,7 +36,7 @@ export default function AboutPage() {
 
         <h2>What this is</h2>
         <p>
-          A live tracker for Indian IPOs — every Mainboard and SME issue in one
+          A live tracker for Indian IPOs — Mainboard and SME issues in one
           list, with the figures people actually check before applying:
           subscription across QIB,
           NII and retail, price band, lot size, the minimum application, and

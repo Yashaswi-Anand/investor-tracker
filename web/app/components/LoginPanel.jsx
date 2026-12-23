@@ -29,7 +29,8 @@ import GoogleMark from "./GoogleMark";
 /** Only same-site paths. An open redirect is a phishing primitive. */
 function safeNext(raw) {
   if (!raw) return "/account";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/account";
+  // A backslash is read as a slash by browsers, so "/\\evil.example" is "//evil.example".
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/account";
   return raw;
 }
 

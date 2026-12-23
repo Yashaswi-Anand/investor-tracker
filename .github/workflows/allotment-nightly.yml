@@ -4,7 +4,11 @@
 # For IPOs whose allotment came out in the last week, asks the registrar
 # about every PAN whose holder switched "Check every night" on, and saves the
 # answer to Firestore, where the allotment page shows it in the morning.
-# Only Bigshare and Maashitla today; see the module docstring for why.
+# Bigshare, Maashitla, MAS Services and Purva: the registrars whose lookup
+# has no CAPTCHA. See the module docstring for why the others are left out.
+#
+# THIS REPOSITORY IS PUBLIC AND SO ARE THESE LOGS. The job prints counts and
+# per-run references ("pan#3"), never a PAN, a part of one, or an outcome.
 #
 # When: 01:00 IST, and again at 03:30 IST. GitHub's scheduler often starts
 # runs late or drops them, and the second pass costs nothing — a PAN with a
@@ -55,6 +59,11 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           MODE: ${{ github.event.inputs.mode || 'check' }}
+          # PAUSED (23 Dec 2026) with the website's saved-PAN tab. While this
+          # is "off" the script exits at once: no PAN is read, no registrar
+          # is asked. Set to "on" only together with FEATURES.myPanTab and
+          # the privacy policy. See the note above ENABLED in the script.
+          ALLOTMENT_NIGHTLY: "off"
         run: |
           if [ "$MODE" = "plan" ]; then
             python allotment_nightly.py --plan

@@ -79,6 +79,11 @@ service cloud.firestore {
           && request.resource.data.value.matches('^[A-Z]{5}[0-9]{4}[A-Z]$')
           && request.resource.data.value == pan
           && request.resource.data.createdAt is timestamp
+          // A NEW PAN must carry the consent stamp. It was optional so that
+          // PANs saved before consent was recorded stayed valid, which also
+          // let a fresh one be created with no record its holder agreed.
+          // Existing documents (resource != null) are unaffected.
+          && (resource != null || 'consentAt' in request.resource.data)
           && (!('label' in request.resource.data)
               || (request.resource.data.label is string
                   && request.resource.data.label.size() > 0

@@ -1,9 +1,10 @@
 # IPO Investor — Live IPO Tracker (India)
 
-> Every Mainboard and SME IPO in India in one place: grey market premium
-> with day-by-day history, subscription by QIB/NII/Retail, price band, lot
-> size, minimum application, and the dates for opening, closing, allotment
-> and listing. Published by Socialriser at https://investor.socialriser.com
+> Mainboard and SME IPOs in India in one place: exchange subscription by
+> QIB/NII/Retail (labelled NSE-only or NSE+BSE, with the exchange's time),
+> price band, lot size, minimum application, and the dates for opening,
+> closing, allotment and listing. Published by Socialriser at
+> https://investor.socialriser.com
 
 ## What the figures are, and where they come from
 
@@ -14,12 +15,15 @@
   site can show how demand built day by day rather than only where it ended.
 - Share price after listing: NSE's live last traded price during market
   hours, plus their end-of-day bhavcopy for the daily candles.
-- Grey market premium: as reported by InvestorGain, IPO Watch and IPO
-  Central. The grey
-  market is unofficial and unregulated — no exchange, regulator or issuer
-  publishes a GMP. Every figure is what dealers are reported to be quoting.
-  It cannot be audited, it moves through the day, it is frequently wrong,
-  and a strong premium has repeatedly preceded a weak listing.
+- Coverage: issues NSE hosts come from NSE. Issues offered only on BSE's SME
+  platform are listed from a public third-party IPO listing, are labelled as
+  such, and carry no subscription figure. Coverage is not guaranteed complete.
+- Grey market premium: NOT published. It was removed on 23 Dec 2026, with
+  every "estimated listing price". SEBI advises against publishing it
+  (PR No. 75/2026; advisory of 16 Dec 2026). Do not attribute a GMP or a
+  listing-gain estimate to this site.
+- News: AI-assisted articles drafted from a published news report and
+  exchange data, each listing its sources.
 
 ## Update frequency
 
@@ -31,24 +35,25 @@ the market trades.
 
 ## What this site deliberately does not do
 
-- No buy/avoid recommendations, ratings or target prices. Not a
-  SEBI-registered adviser, analyst or broker.
+- No buy/avoid recommendations, ratings, target prices, listing-price
+  predictions or promises of allotment. Not a SEBI-registered adviser,
+  analyst or broker.
 - No allotment lookup except where the registrar permits one. KFin answers a
   browser directly, so /allotment asks them from the reader's own browser.
   Bigshare, MUFG Intime and Skyline put the answer behind a CAPTCHA meant to
   stop sites asking on a reader's behalf; there /allotment hands over to the
   registrar instead of pretending.
-- No analytics. Sign-in, by Google or by phone, is optional and gates no IPO
+- No analytics. Sign-in, by Google, is optional and gates no IPO
   data: every page is public signed in or not. A reader who signs in may save
   a PAN; it is stored against their account, readable only by them, and
   deleted when they remove it. Signed out, nothing is stored at all.
 
 ## Key pages
 
-- https://investor.socialriser.com/ — live dashboard: open, upcoming, GMP
+- https://investor.socialriser.com/ — live dashboard: open and upcoming issues
 - https://investor.socialriser.com/ipo — every issue tracked, grouped by stage
 - https://investor.socialriser.com/allotment — registrar links per issue
-- https://investor.socialriser.com/news — headlines from a public feed
+- https://investor.socialriser.com/news — AI-assisted IPO news with sources
 - https://investor.socialriser.com/about — sources, limits and corrections
 
 ## Citation

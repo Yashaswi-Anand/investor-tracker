@@ -27,6 +27,7 @@ from sources import nse
 from sources import nse_bid as nse_bid_source
 from sources import listing as listing_source
 from sources import prices as prices_source
+from sources import secondary as secondary_source
 from sources import timetable as timetable_source
 
 
@@ -186,9 +187,56 @@ def compute_derived(row, gmp=None, existing_row=None):
     smallest = util.min_investment(lot, high, board)
     if smallest is not None:
         row["min_investment"] = smallest
-    if gmp is not None and high:
+    if gmp is not None and high and plausible_gmp(gmp, row, stored):
         row["estimated_listing"] = round(float(high) + float(gmp), 2)
     return row
+
+
+def plausible_gmp(gmp, row, existing_row=None):
+    """False for a "premium" that is really the issue's own price.
+
+    This is the check that was missing between 17 and 21 Dec 2026. The source
+    stopped publishing premiums and the value that came through in its place
+    was the issue price, so 28 issues were stored with gmp == price_band_high
+    and an estimated listing of exactly double. A premium that equals either
+    end of the band to the rupee is that mistake, not a market reading, and
+    one larger than the price itself is not something to publish unreviewed.
+    """
+    if gmp is None:
+        return False
+    stored = existing_row or {}
+    low = row.get("price_band_low") or stored.get("price_band_low")
+    high = row.get("price_band_high") or stored.get("price_band_high")
+    try:
+        value = float(gmp)
+        bounds = [float(x) for x in (low, high) if x]
+    except (TypeError, ValueError):
+        return False
+    if not bounds:
+        return True
+    if any(abs(value - bound) < 0.005 for bound in bounds):
+        return False
+    return abs(value) <= max(bounds)
+
+
+# Columns that exist only to carry a grey market premium.
+GMP_COLUMNS = ("gmp", "gmp_updated_at", "estimated_listing")
+
+
+def retire_gmp(rows):
+    """With GMP collection off, say so in the data rather than leaving the
+    last stored value standing.
+
+    Silence never blanks a column (db.apply_locks), which is right for an
+    outage and wrong here: the stored premiums are known to be wrong, and a
+    stale number in the database is one careless SELECT away from a page.
+    A column an editor has locked is still theirs and is left alone.
+    """
+    for row in rows:
+        for column in GMP_COLUMNS:
+            row.pop(column, None)
+        row["_clear"] = sorted(set(row.get("_clear") or ()) | set(GMP_COLUMNS))
+    return rows
 
 
 def run():
@@ -217,6 +265,26 @@ def run():
         except requests.RequestException as error:
             # Enrichment, not the point of the run: NSE's own rows still write.
             print(f"      (could not read in-flight IPOs: {error})")
+
+        # Issues NSE does not host. Added after the carry-forward so a BSE
+        # SME row that was carried as a skeleton is replaced by its full row
+        # while the list still shows it, and kept as the skeleton afterwards.
+        try:
+            extra, extra_ok = secondary_source.fetch(rows)
+        except Exception as error:  # noqa: BLE001 - coverage, not the run
+            print(f"      (secondary coverage unavailable: {error})")
+            extra, extra_ok = [], False
+        if not extra_ok:
+            fetch_failures.append("secondary:list")
+            error_log.report(
+                "scrape / BSE SME coverage",
+                "Secondary IPO list unavailable; BSE SME issues were not refreshed",
+                level="warning",
+            )
+        if extra:
+            fresh = {row["slug"] for row in extra}
+            rows = [row for row in rows if row["slug"] not in fresh] + extra
+            print(f"      + {len(extra)} BSE SME issues from the secondary list")
 
         print(f"[2/9] GMP source: {config.GMP_SOURCE}")
         gmp_by_slug = gmp_source.fetch(rows)
@@ -334,14 +402,24 @@ def run():
         effective = {}
         observed = set()
         today = util.ist_today()
+        gmp_on = config.GMP_SOURCE not in ("none", "")
         for row in rows:
             existing_row = existing.get(row["slug"])
-            value = effective_gmp(row, existing_row)
+            value = effective_gmp(row, existing_row) if gmp_on else None
+            # A value that fails the sanity check is dropped here, before it
+            # can reach the row, the estimate or the history table.
+            if value is not None and not plausible_gmp(value, row, existing_row):
+                print(f"      GMP for {row['slug']} rejected as implausible ({value})")
+                row.pop("gmp", None)
+                row.pop("gmp_updated_at", None)
+                value = None
             effective[row["slug"]] = value
-            if gmp_is_observed(row, existing_row, today):
+            if value is not None and gmp_is_observed(row, existing_row, today):
                 observed.add(row["slug"])
             compute_derived(row, value, existing_row)
             apply_status(row, existing_row)
+        if not gmp_on:
+            retire_gmp(rows)
 
         print("[9/9] Writing to Supabase...")
         payload = db.apply_locks(rows, existing)

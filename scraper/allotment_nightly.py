@@ -47,6 +47,7 @@ Run:  python allotment_nightly.py            (check and save)
 """
 
 import argparse
+import os
 import datetime
 import html as html_lib
 import json
@@ -91,6 +92,45 @@ class Limited(Exception):
 def mask(pan):
     pan = str(pan or "")
     return f"{pan[:5]}****{pan[9:]}" if len(pan) == 10 else "****"
+
+
+# The website lets an account save ten PANs, but that limit lives in the
+# browser: Firestore rules cannot count documents, so anyone signed in can
+# write as many as they like straight through the SDK. Enforced here it
+# cannot be skipped, and without it this job is a free bulk PAN lookup run
+# from our address against four registrars.
+MAX_PANS_PER_ACCOUNT = 10
+
+
+def cap_per_account(entries, limit=MAX_PANS_PER_ACCOUNT):
+    """[(uid, pan, created)] -> [(uid, pan)], at most `limit` per account,
+    the earliest-saved first. Returns the list and how many were left out."""
+    by_uid = {}
+    for uid, pan, created in entries:
+        by_uid.setdefault(uid, []).append((str(created or ""), pan))
+    out, dropped = [], 0
+    for uid in sorted(by_uid):
+        ranked = sorted(by_uid[uid])
+        dropped += max(0, len(ranked) - limit)
+        out.extend((uid, pan) for _, pan in ranked[:limit])
+    return out, dropped
+
+
+class Refs:
+    """Names for PANs in a log: 'pan#1', 'pan#2' ... in order of first use.
+
+    This repository is public and so are its workflow logs. The old masked
+    form kept six of a PAN's ten characters, including the holder type and
+    the surname initial, beside the issue and the outcome — "ABCDE****F
+    allotted in X" is information about a person. A number that means
+    nothing outside the run says which lookup a line is about and no more.
+    """
+
+    def __init__(self):
+        self._seen = {}
+
+    def __call__(self, pan):
+        return f"pan#{self._seen.setdefault(pan, len(self._seen) + 1)}"
 
 
 def today_ist(now=None):
@@ -475,8 +515,14 @@ class Store:
                 continue
             fields = decode_fields(doc.get("fields", {}))
             if fields.get("nightly") is True and fields.get("value") == parts[3]:
-                out.append((parts[1], parts[3]))
-        return out
+                out.append((parts[1], parts[3], fields.get("createdAt")))
+        pans, dropped = cap_per_account(out)
+        if dropped:
+            print(
+                f"allotment: {dropped} PAN(s) over the {MAX_PANS_PER_ACCOUNT}-per-account"
+                " limit were left out"
+            )
+        return pans
 
     def stored(self, uid):
         """{doc id: result} already saved for this account."""
@@ -594,7 +640,26 @@ def plan_work(issues, ids, pans, stored_by_uid):
     return work
 
 
+# PAUSED since 23 Dec 2026, with the website's saved-PAN tab
+# (FEATURES.myPanTab in web/lib/config.js). The answers this job saves are
+# shown only on that tab; with it hidden, running would send people's PANs to
+# registrars every night to produce results nobody can see. Off means off:
+# no PAN is read from Firestore and no registrar is contacted.
+#
+# To resume, set ALLOTMENT_NIGHTLY to "on" in
+# .github/workflows/allotment-nightly.yml — and turn the tab back on in the
+# same change, with the privacy policy, which says this job is paused.
+ENABLED = os.environ.get("ALLOTMENT_NIGHTLY", "off").strip().lower() in ("on", "true", "1")
+
+
 def run(plan_only=False, sleep=time.sleep):
+    if not ENABLED:
+        print(
+            "allotment: the nightly check is paused (ALLOTMENT_NIGHTLY is not 'on'). "
+            "No PAN was read and no registrar was contacted."
+        )
+        return 0
+
     firebase = Firebase()
     if not firebase.configured:
         print("allotment: FIREBASE_SERVICE_ACCOUNT is not set — nothing to do.")
@@ -621,9 +686,10 @@ def run(plan_only=False, sleep=time.sleep):
     work = plan_work(issues, ids, pans, stored_by_uid)
     print(f"allotment: {len(work)} lookup(s) to make")
 
+    ref = Refs()
     if plan_only:
         for issue, _, _, pan in work:
-            print(f"  would ask {issue['registrar_key']} about {issue['slug']} for {mask(pan)}")
+            print(f"  would ask {issue['registrar_key']} about {issue['slug']} for {ref(pan)}")
         return 0
 
     stopped = set()
@@ -647,16 +713,19 @@ def run(plan_only=False, sleep=time.sleep):
             continue
         except (requests.RequestException, ValueError) as error:
             failed += 1
-            print(f"  {key}: {issue['slug']} {mask(pan)} failed ({type(error).__name__})")
+            print(f"  {key}: {issue['slug']} {ref(pan)} failed ({type(error).__name__})")
             continue
         if result is None:
             failed += 1
-            print(f"  {key}: {issue['slug']} {mask(pan)} gave no usable answer")
+            print(f"  {key}: {issue['slug']} {ref(pan)} gave no usable answer")
             continue
         result["at"] = int(time.time() * 1000)
         store.save(uid, issue["slug"], pan, result)
         saved += 1
-        print(f"  {key}: {issue['slug']} {mask(pan)} -> {result['state']}")
+        # The outcome is not printed: per-lookup results belong to the
+        # account that asked, and the totals below are enough to see the
+        # job worked.
+        print(f"  {key}: {issue['slug']} {ref(pan)} saved")
 
     print(f"allotment: saved {saved}, failed {failed}, stopped {sorted(stopped) or 'none'}")
     if failed or stopped:

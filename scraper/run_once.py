@@ -15,6 +15,7 @@ from pipeline import compute_derived, run
 from sources import gmp as gmp_source
 from sources import nse
 from sources import listing as listing_source
+from sources import secondary as secondary_source
 from sources import timetable as timetable_source
 
 INTERESTING = (
@@ -24,7 +25,8 @@ INTERESTING = (
     "allotment_date", "refund_date", "demat_date", "listing_date",
     "registrar", "registrar_url", "listing_price", "listing_gain_pct",
     "subscription_qib", "subscription_nii", "subscription_retail",
-    "subscription_total", "issue_size",
+    "subscription_total", "_subscription_scope", "_subscription_at",
+    "source", "issue_size",
 )
 
 
@@ -36,6 +38,13 @@ def dry_run():
     print(f"  {len(rows)} IPOs")
     if failures:
         print(f"  {len(failures)} enrichment request(s) failed")
+
+    print(f"\nSecondary coverage (BSE SME): {config.SECONDARY_SOURCE}")
+    extra, extra_ok = secondary_source.fetch(rows)
+    if not extra_ok:
+        print("  list unavailable — BSE SME issues NOT covered in this run")
+    print(f"  {len(extra)} BSE SME issues not on NSE's lists")
+    rows = rows + extra
     print()
 
     print(f"GMP source: {config.GMP_SOURCE}")

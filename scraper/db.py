@@ -131,8 +131,13 @@ LISTING_COLUMNS = ("listing_price", "listing_gain_pct")
 # cannot tell them apart and correctly refuses to answer for either.
 _LOOKUP_COLUMNS = ("board",)
 
+# The band is read back so the GMP sanity check (pipeline.plausible_gmp) can
+# run on a row whose scrape did not carry a price this time.
+_BAND_COLUMNS = ("price_band_low", "price_band_high")
+
 _EXISTING_COLUMNS = (
     ("slug", "locked", "gmp", "details")
+    + _BAND_COLUMNS
     + TIMETABLE_COLUMNS
     + LISTING_COLUMNS
     + _LOOKUP_COLUMNS
@@ -164,7 +169,9 @@ def fetch_existing(slugs):
             "details": row.get("details") or {},
             **{
                 column: row.get(column)
-                for column in TIMETABLE_COLUMNS + LISTING_COLUMNS + _LOOKUP_COLUMNS
+                for column in (
+                    TIMETABLE_COLUMNS + LISTING_COLUMNS + _LOOKUP_COLUMNS + _BAND_COLUMNS
+                )
             },
         }
         for row in response.json()
@@ -229,7 +236,11 @@ def fetch_unfinished(known_slugs, limit=200):
     unfinished = (
         "or=("
         "status.in.(upcoming,open,closed,allotment),"
-        "and(status.eq.listed,listing_price.is.null),"
+        # Not the secondary-source rows: they have no NSE symbol, so the
+        # listing price this clause waits for can never arrive and they would
+        # be carried on every run for ever.
+        "and(status.eq.listed,listing_price.is.null,"
+        "or(source.is.null,source.neq.investorgain)),"
         f"and(status.eq.listed,listing_date.gte.{since})"
         ")"
     )
@@ -407,8 +418,110 @@ def _all_zero(snapshot):
     )
 
 
+# A snapshot's figures, for telling two snapshots apart.
+_SNAPSHOT_FIGURES = ("qib", "nii", "retail", "emp", "total")
+
+# Columns added by database/migrations/2026-12-23_subscription_provenance.sql.
+# Until that has been run they are dropped and the snapshot stored without
+# them, so the scraper can be deployed before or after the migration.
+_PROVENANCE_COLUMNS = ("emp", "scope", "source_at")
+
+
+def latest_subscription_snapshots(slugs):
+    """{slug: newest stored snapshot} for the slugs given. Never raises.
+
+    Read before writing so a book the source has not touched since the last
+    run is not written down again under a new time.
+    """
+    if not slugs:
+        return {}
+    latest = {}
+    try:
+        response = requests.get(
+            config.supabase_url("subscription_history")
+            + f"?select=*&slug=in.({_in_list(slugs)})"
+            + f"&order=recorded_at.desc&limit={max(200, 40 * len(slugs))}",
+            headers=_headers(),
+            timeout=config.REQUEST_TIMEOUT_SECONDS,
+        )
+        response.raise_for_status()
+        for row in response.json():
+            latest.setdefault(row["slug"], row)
+    except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+        print(f"      (could not read stored subscription snapshots: {error})")
+    return latest
+
+
+def _same_instant(a, b):
+    """Two ISO timestamps naming one moment, whatever zone each is written in."""
+    try:
+        import datetime as _dt
+
+        return _dt.datetime.fromisoformat(str(a).replace("Z", "+00:00")) == (
+            _dt.datetime.fromisoformat(str(b).replace("Z", "+00:00"))
+        )
+    except (TypeError, ValueError):
+        return False
+
+
+def is_repeat_snapshot(snapshot, previous):
+    """True when `snapshot` is the observation already stored as `previous`.
+
+    The source's own timestamp decides when both have one: the same book
+    read twice is one observation, however many hours apart we read it.
+    Sagar Defence's 5pm book of 22 Dec was stored four times, the last of
+    them dated the 23rd, and the day-wise table then showed a second day of
+    bidding that had not happened yet.
+
+    Without a source time on either side only the figures can be compared,
+    and an unchanged set of figures is treated as the same observation.
+    """
+    if not previous:
+        return False
+    new_at, old_at = snapshot.get("source_at"), previous.get("source_at")
+    if new_at and old_at:
+        return _same_instant(new_at, old_at)
+
+    def figures(item):
+        return tuple(
+            None if item.get(key) is None else round(float(item[key]), 2)
+            for key in _SNAPSHOT_FIGURES
+        )
+
+    if (snapshot.get("scope") or previous.get("scope")) and (
+        previous.get("scope") is not None
+        and snapshot.get("scope") != previous.get("scope")
+    ):
+        return False
+    return figures(snapshot) == figures(previous)
+
+
+def build_subscription_snapshots(rows):
+    """One candidate snapshot per row that reports subscription figures."""
+    snapshots = []
+    for row in rows:
+        if row.get("subscription_total") is None:
+            continue
+        snapshot = {
+            "slug": row["slug"],
+            "qib": row.get("subscription_qib"),
+            "nii": row.get("subscription_nii"),
+            "retail": row.get("subscription_retail"),
+            "emp": row.get("subscription_emp"),
+            "total": row.get("subscription_total"),
+            # Which exchanges' bids these are, and when the SOURCE says they
+            # were true. recorded_at (set by the database) is only when we
+            # wrote them down.
+            "scope": row.get("_subscription_scope"),
+            "source_at": row.get("_subscription_at"),
+        }
+        if not _all_zero(snapshot):
+            snapshots.append(snapshot)
+    return snapshots
+
+
 def append_subscription_history(rows):
-    """One snapshot per open IPO that reports subscription figures.
+    """One snapshot per IPO whose book has moved since the last one stored.
 
     A snapshot in which every figure is zero or null is not recorded. It
     cannot tell "nothing has been bid yet" from "we could not read the
@@ -417,32 +530,44 @@ def append_subscription_history(rows):
     NSE's category endpoint publishes 0.00 for issues it has not filled in,
     and every run faithfully wrote it down. See database/cleanup for the
     statement that removes them.
+
+    Idempotent: running twice against an unchanged source writes nothing the
+    second time.
     """
+    snapshots = build_subscription_snapshots(rows)
+    if not snapshots:
+        return 0
+    latest = latest_subscription_snapshots([s["slug"] for s in snapshots])
     snapshots = [
-        snapshot
-        for snapshot in (
-            {
-                "slug": row["slug"],
-                "qib": row.get("subscription_qib"),
-                "nii": row.get("subscription_nii"),
-                "retail": row.get("subscription_retail"),
-                "total": row.get("subscription_total"),
-            }
-            for row in rows
-            if row.get("subscription_total") is not None
-        )
-        if not _all_zero(snapshot)
+        s for s in snapshots if not is_repeat_snapshot(s, latest.get(s["slug"]))
     ]
     if not snapshots:
         return 0
-    response = requests.post(
+
+    response = _post_history(snapshots)
+    if _column_not_in_database(response, set(_PROVENANCE_COLUMNS)):
+        print(
+            "  WARNING: subscription_history has no provenance columns yet "
+            "(run database/migrations/2026-12-23_subscription_provenance.sql); "
+            "snapshots stored without source time and scope."
+        )
+        response = _post_history(
+            [
+                {k: v for k, v in s.items() if k not in _PROVENANCE_COLUMNS}
+                for s in snapshots
+            ]
+        )
+    response.raise_for_status()
+    return len(snapshots)
+
+
+def _post_history(snapshots):
+    return requests.post(
         config.supabase_url("subscription_history"),
         headers=_headers({"Prefer": "return=minimal"}),
         json=snapshots,
         timeout=config.REQUEST_TIMEOUT_SECONDS,
     )
-    response.raise_for_status()
-    return len(snapshots)
 
 
 def log_run(source, ok, records=0, message=None, duration_ms=None):

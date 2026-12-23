@@ -454,13 +454,16 @@ def test_find_gmp_column_ignores_percentage_and_gain_columns():
     assert gmp._find_gmp_column(soup) == 3
 
 
-def test_parse_gmp_table_falls_back_when_no_header():
+def test_parse_gmp_table_skips_a_table_with_no_header():
+    # This used to return 34.0 by taking the first number after the name.
+    # On a "Name | Price" table that number is the issue price, which is how
+    # 28 issues came to carry their own price as a grey market premium.
     html = """
     <table>
       <tr><td>Alpha Industries</td><td>34</td></tr>
     </table>
     """
-    assert gmp.parse_gmp_table(html)["alpha-industries"] == 34.0
+    assert gmp.parse_gmp_table(html) == {}
 
 
 # --------------------------------------------------------------------------
@@ -919,7 +922,10 @@ def test_unfinished_query_keeps_recently_listed_rows(monkeypatch):
 
     url = seen["url"]
     # Still carried while the listing price is missing...
-    assert "and(status.eq.listed,listing_price.is.null)" in url
+    assert "and(status.eq.listed,listing_price.is.null," in url
+    # ...but not rows from the secondary list, which have no NSE symbol and
+    # so can never gain the price this clause is waiting for.
+    assert "or(source.is.null,source.neq.investorgain))" in url
     # ...and now also while the chart is still filling.
     assert f"and(status.eq.listed,listing_date.gte.{util.days_ago(db.PRICE_WINDOW_DAYS)})" in url
 

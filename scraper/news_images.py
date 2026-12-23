@@ -116,9 +116,10 @@ TEXT_RULE = """- image_company: the company's short name as the facts write it, 
   "Subscribed 12.5x". Only facts given.
 - image_highlight: the single most striking figure in the facts with a few
   words, at most 30 characters, money written as "Rs" and "Cr", e.g.
-  "Rs 3,700 Cr issue", "Price band Rs 260-274", "GMP Rs 38 (unofficial)".
-  Every number must appear in the facts, dates included. Empty if there is
-  no figure worth showing.
+  "Rs 3,700 Cr issue", "Price band Rs 260-274", "Lot of 54 shares".
+  Every number must appear in the facts, dates included. Never a grey
+  market premium or an expected listing price. Empty if there is no figure
+  worth showing.
 - image_tagline: one short hook that makes a reader want to open the story,
   at most 44 characters, from the facts only and WITHOUT a figure (the
   figure goes in image_highlight). Say something specific about this
@@ -149,6 +150,11 @@ def _numbers(text):
     return found
 
 
+_NO_GMP = re.compile(
+    r"\bgmp\b|gr[ae]y[\s-]*market|\bpremium\b|listing\s+(?:gain|price|pop)", re.I
+)
+
+
 def image_words(article, allowed_text, company=None):
     """The model's image_company/kicker/highlight/tagline, kept only if they fit and
     EVERY number in them (dates too) is in `allowed_text`: a figure printed
@@ -162,6 +168,11 @@ def image_words(article, allowed_text, company=None):
         words["_image_company"] = short_company(company)
     for key, limit in (("image_kicker", 26), ("image_highlight", 34), ("image_tagline", 48)):
         text = " ".join((article.get(key) or "").split())
+        # Words printed on a picture are read as fact and cannot be corrected
+        # once shared, so the premium ban is applied here as well as to the
+        # article (news_writer.policy_problem).
+        if _NO_GMP.search(text):
+            continue
         if text and len(text) <= limit and _numbers(text) <= _numbers(allowed_text):
             words[f"_{key}"] = text
     if "_image_highlight" not in words:

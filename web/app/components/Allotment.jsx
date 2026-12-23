@@ -39,6 +39,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { FEATURES } from "../../lib/config";
 import { fmtDate } from "../../lib/format";
 import { lookupKfin } from "../../lib/kfin";
 import {
@@ -626,7 +627,9 @@ function Rail({ issue, today }) {
 const TAB_KEY = "ipo-allotment-tab";
 const TABS = [
   { key: "check", label: "Check allotment" },
-  { key: "mine", label: "My PAN & allotment" },
+  // Behind FEATURES.myPanTab. With it off there is one panel and no tab
+  // bar, and a "mine" choice remembered from before is simply not a tab.
+  ...(FEATURES.myPanTab ? [{ key: "mine", label: "My PAN & allotment" }] : []),
 ];
 
 export function AllotmentTabs({ issues, today }) {
@@ -660,6 +663,8 @@ export function AllotmentTabs({ issues, today }) {
 
   return (
     <>
+      {/* A tab bar with one tab is a button that does nothing. */}
+      {TABS.length > 1 && (
       <div className="allot-tabs" role="tablist" aria-label="Allotment" onKeyDown={onKeyDown}>
         {TABS.map((t) => (
           <button
@@ -683,16 +688,18 @@ export function AllotmentTabs({ issues, today }) {
           </button>
         ))}
       </div>
+      )}
 
       <div
-        role="tabpanel"
+        role={TABS.length > 1 ? "tabpanel" : undefined}
         id="panel-check"
-        aria-labelledby="tab-check"
+        aria-labelledby={TABS.length > 1 ? "tab-check" : undefined}
         hidden={tab !== "check"}
       >
         {tab === "check" ? <CheckAllotmentTab issues={issues} today={today} /> : null}
       </div>
 
+      {FEATURES.myPanTab && (
       <div
         role="tabpanel"
         id="panel-mine"
@@ -701,6 +708,7 @@ export function AllotmentTabs({ issues, today }) {
       >
         {tab === "mine" ? <MyPanTab issues={issues} /> : null}
       </div>
+      )}
     </>
   );
 }

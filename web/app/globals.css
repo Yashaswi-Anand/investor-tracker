@@ -5147,3 +5147,118 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   .site-header::before { background: var(--brand-grad); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ==========================================================================
+   Data provenance: which book, when, and whether it is current
+   (23 Dec 2026). Only tokens already defined for both themes are used.
+   ========================================================================== */
+.sub-source { margin: 0 0 12px; line-height: 1.55; }
+.sub-source strong { color: var(--text); }
+.stale-flag {
+  display: inline-block; margin-left: 4px; padding: 1px 8px;
+  border-radius: 999px; font-weight: 700;
+  color: var(--warn); background: var(--warn-soft);
+}
+.stale-note, .sub-other { color: var(--text-muted); }
+.chance-neutral { color: var(--info); background: var(--info-soft); }
+.chance-odds { text-wrap: pretty; }
+
+/* A boxed explanation that must not be mistaken for a figure. */
+.note-box {
+  margin: 12px 0 0; padding: 12px 14px;
+  border: 1px solid var(--border); border-left: 3px solid var(--info);
+  border-radius: var(--radius-sm); background: var(--surface-2);
+  color: var(--text-2); font-size: 0.84rem; line-height: 1.55;
+}
+.note-box p { margin: 0 0 8px; }
+.note-box p:last-child { margin-bottom: 0; }
+.note-box strong { color: var(--text); }
+p.note-box { margin-bottom: 12px; }
+
+/* Scope tag beside a subscription figure on cards and tables. */
+.scope-tag {
+  display: inline-block; margin-left: 6px; padding: 0 6px;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--text-muted); white-space: nowrap; vertical-align: middle;
+}
+
+/* ==========================================================================
+   Article sources, corrections and the AI-assistance label
+   ========================================================================== */
+.article-meta-note {
+  margin: 0 0 16px; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--surface-2); color: var(--text-2); font-size: 0.8rem;
+}
+.source-list { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 0.86rem; line-height: 1.6; }
+.source-list .kv-note { display: block; color: var(--text-muted); font-size: 0.78rem; }
+.correction-box {
+  margin: 16px 0; padding: 12px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); border-left: 3px solid var(--warn);
+  background: var(--warn-soft); color: var(--text); font-size: 0.86rem;
+}
+
+/* ==========================================================================
+   Advertising slots
+
+   The box is sized BEFORE anything loads into it, so an ad arriving late
+   moves nothing (no layout shift), and it is labelled and fenced off so it
+   cannot be taken for navigation or for one of our own cards. With ads off
+   the component renders nothing at all and none of this applies.
+   ========================================================================== */
+.ad-slot {
+  margin: 28px auto; padding: 8px 0 0; max-width: 970px;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  text-align: center; clear: both;
+  /* Keeps taps on nearby buttons from landing on an ad. */
+  scroll-margin: 24px;
+}
+.ad-slot-label {
+  display: block; margin-bottom: 6px; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+}
+.ad-slot-frame { display: block; width: 100%; min-height: 280px; overflow: hidden; }
+.ad-slot[data-format="in-article"] .ad-slot-frame { min-height: 250px; }
+@media (min-width: 768px) {
+  .ad-slot[data-format="display"] .ad-slot-frame { min-height: 250px; }
+}
+.ad-slot-frame ins { display: block; width: 100%; min-height: inherit; }
+
+/* Consent bar: sits in the flow at the foot of the viewport, never over a
+   button, and both choices are the same size and weight. */
+.consent-bar {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60;
+  max-width: 720px; margin: 0 auto; padding: 14px 16px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow-lg);
+  color: var(--text-2); font-size: 0.86rem; line-height: 1.5;
+}
+.consent-bar p { margin: 0 0 10px; }
+.consent-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.consent-actions button {
+  flex: 1 1 140px; min-height: 44px; padding: 8px 14px; cursor: pointer;
+  border-radius: var(--radius-sm); border: 1px solid var(--primary);
+  background: var(--surface); color: var(--primary); font: inherit; font-weight: 700;
+}
+.consent-actions button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* Skip link: off-screen until it has focus, then the first thing on the page. */
+.skip-link {
+  position: absolute; left: 12px; top: -64px; z-index: 100;
+  padding: 10px 16px; border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--primary); font-weight: 700;
+  box-shadow: var(--shadow-lg); text-decoration: none;
+}
+.skip-link:focus { top: 12px; outline: none; box-shadow: var(--ring), var(--shadow-lg); }
+main:focus { outline: none; }
+
+/* A button that reads as a footer link. */
+.link-button {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px;
+}
+.link-button:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 4px; }
+
+/* Remove control inside a saved-PAN pill on the account page. */
+.account-pan .pan-remove { margin-left: 4px; font-size: 0.8rem; color: var(--down); }
+.account-pan .pan-remove:disabled { opacity: 0.6; cursor: default; }

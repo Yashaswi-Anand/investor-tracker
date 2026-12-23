@@ -86,10 +86,13 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          # GMP: investorgain (JSON API) is primary; ipowatch/ipocentral
-          # fill any IPO it doesn't cover. See scraper/config.py.
-          GMP_SOURCE: investorgain
-          GMP_FALLBACKS: ipowatch,ipocentral
+          # GMP collection is OFF (23 Dec 2026) and should stay off: see the
+          # note above GMP_SOURCE in scraper/config.py. With "none", each run
+          # also clears any premium still stored on the rows it touches.
+          GMP_SOURCE: none
+          GMP_FALLBACKS: ""
+          # BSE SME issues, which NSE's feed never carries (one request).
+          SECONDARY_SOURCE: investorgain
           # Timetable dates + registrar. Only fetched for IPOs that are still
           # missing them, so this adds no requests in steady state.
           TIMETABLE_SOURCE: investorgain

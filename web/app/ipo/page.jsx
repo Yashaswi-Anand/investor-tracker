@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "../components/Ads";
 
 import { organizationLd, SITE, webSiteLd } from "../../lib/config";
 import { getIposPage } from "../../lib/data";
@@ -245,6 +246,9 @@ export default async function IpoIndexPage({ searchParams }) {
               </ul>
             </section>
           ))}
+
+          {/* Below every group, above the pager's own row: clear of both. */}
+          <AdSlot placement="list" />
 
           {ipos.length === 0 ? (
             <p className="subtitle">

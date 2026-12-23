@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:investor/core/constants/features.dart';
 import 'package:investor/core/constants/storage_keys.dart';
 import 'package:investor/core/providers/core_providers.dart';
 import 'package:investor/features/app_config/data/datasources/site_display_data_source.dart';
@@ -34,6 +35,7 @@ final class FakeSiteDisplay implements SiteDisplayDataSource {
 Future<(ProviderContainer, SharedPreferences, FakeSiteDisplay)> setUpContainer({
   bool firebaseReady = true,
   GmpVisibility? saved,
+  bool gmpFeature = true,
 }) async {
   SharedPreferences.setMockInitialValues({
     StorageKeys.gmpVisibility: ?(saved == null
@@ -49,6 +51,7 @@ Future<(ProviderContainer, SharedPreferences, FakeSiteDisplay)> setUpContainer({
       firebaseReadyProvider.overrideWithValue(firebaseReady),
       siteDisplayDataSourceProvider.overrideWithValue(source),
       hideGmpRetryDelayProvider.overrideWithValue(Duration.zero),
+      gmpFeatureProvider.overrideWithValue(gmpFeature),
     ],
   );
   addTearDown(container.dispose);
@@ -125,6 +128,39 @@ void main() {
     source.controller.addError(Exception('permission-denied'));
     await settle();
     expect(container.read(gmpVisibilityProvider), GmpVisibility.none);
+  });
+
+  test('GMP off in the build: hidden everywhere, Firestore never asked', () async {
+    // The owner's switches say "show", and so does the saved copy.
+    final (container, prefs, source) = await setUpContainer(
+      saved: GmpVisibility.none,
+      gmpFeature: false,
+    );
+    source.controller.add(GmpVisibility.none);
+    await settle();
+    expect(container.read(gmpVisibilityProvider), GmpVisibility.all);
+    expect(container.read(hideGmpHomeProvider), isTrue);
+    expect(container.read(hideGmpCarouselProvider), isTrue);
+    expect(container.read(hideGmpIpoListProvider), isTrue);
+    expect(container.read(hideGmpIpoDetailProvider), isTrue);
+    expect(source.listens, 0);
+    // The owner's saved choice is left alone for when GMP comes back.
+    expect(savedIn(prefs), GmpVisibility.none);
+  });
+
+  test('GMP off in the build hides it without Firebase too', () async {
+    final (container, _, _) = await setUpContainer(
+      firebaseReady: false,
+      gmpFeature: false,
+    );
+    expect(container.read(gmpVisibilityProvider), GmpVisibility.all);
+  });
+
+  test('the shipped build has GMP off', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(Features.gmp, isFalse);
+    expect(container.read(gmpFeatureProvider), isFalse);
   });
 
   test('without Firebase GMP shows and Firestore is never asked', () async {

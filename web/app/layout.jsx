@@ -1,6 +1,6 @@
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
-import { FEATURES, SITE } from "../lib/config";
+import { ADS, FEATURES, SITE } from "../lib/config";
 import Logo from "./components/Logo";
 import ServiceWorker from "./components/ServiceWorker";
 import ErrorReporter from "./components/ErrorReporter";
@@ -9,6 +9,8 @@ import ScrollJump from "./components/ScrollJump";
 import SiteMenu from "./components/SiteMenu";
 import AuthProvider from "./components/AuthProvider";
 import { getDisplayConfig, hidesAllGmp } from "../lib/site-config";
+import { clientId } from "../lib/ads";
+import { AdChoicesLink, AdsRoot } from "./components/Ads";
 import AuthButton from "./components/AuthButton";
 import "./globals.css";
 
@@ -58,6 +60,13 @@ export const metadata = {
     title: SITE.shortName,
   },
   formatDetection: { telephone: false },
+  // AdSense's ownership check, by meta tag. It is only a statement of which
+  // account the site belongs to — no script, no cookie, no request — so it
+  // is safe on every page, the PAN pages included. Emitted only for a real
+  // publisher id; with none configured there is no tag at all.
+  ...(clientId(ADS.publisherId)
+    ? { other: { "google-adsense-account": clientId(ADS.publisherId) } }
+    : {}),
   // Only when a token is configured — an empty verification block would put
   // <meta name="google-site-verification" content=""> on every page, which
   // is worse than absent because it looks like a failed attempt.
@@ -132,6 +141,11 @@ export default async function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY }} />
       </head>
       <body>
+        {/* First thing a keyboard or screen-reader user reaches: past the
+            header and straight to the page. Invisible until focused. */}
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         {/* Wraps everything: one auth listener for the whole app, and the
             header control and any protected page read the same state. */}
         <AuthProvider>
@@ -155,15 +169,20 @@ export default async function RootLayout({ children }) {
           </div>
         </header>
 
-        <main>{children}</main>
+        <AdsRoot>
+        <main id="main" tabIndex={-1}>{children}</main>
 
         <footer className="disclaimer">
           <div className="container">
             <p className="disclaimer-text">
               {hideGmp ? (
                 <>
-                  <strong>Disclaimer:</strong> Data: NSE India. Verify on
-                  NSE/BSE before applying. Nothing here is investment advice.
+                  <strong>Disclaimer:</strong> Data: NSE India; BSE SME
+                  issues from a secondary listing, marked on their pages.
+                  Subscription figures are snapshots with the exchange&apos;s
+                  time on them. Verify on NSE/BSE and in the offer document
+                  before applying. Nothing here is investment advice or a
+                  prediction of allotment or listing price.
                 </>
               ) : (
                 <>
@@ -186,6 +205,7 @@ export default async function RootLayout({ children }) {
                 <Link href="/contact">Contact</Link>
                 <Link href="/privacy">Privacy Policy</Link>
                 <Link href="/terms">Terms of Use</Link>
+                <AdChoicesLink />
                 <a
                   href="https://www.nseindia.com/market-data/all-upcoming-issues-ipo"
                   target="_blank"
@@ -200,6 +220,7 @@ export default async function RootLayout({ children }) {
             </div>
           </div>
         </footer>
+        </AdsRoot>
         </AuthProvider>
 
         {/* Last in the document on purpose: a shortcut past the page belongs

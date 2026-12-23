@@ -71,7 +71,21 @@ NSE_HEADERS = {
 # GMP is unofficial and is shown with a disclaimer. Check each site's terms
 # before relying on it commercially.
 # ---------------------------------------------------------------------------
-GMP_SOURCE = os.environ.get("GMP_SOURCE", "investorgain").lower()
+#
+# OFF BY DEFAULT SINCE 23 DEC 2026. Two things happened in the same week:
+#
+#   * SEBI advised that publishing grey market premium "may be discontinued
+#     across the securities market" (PR No. 75/2026, 23 Nov 2026) and told
+#     regulated entities not to publish it or associate with sites that do
+#     (advisory dated 16 Dec 2026). The sources below stopped carrying it.
+#   * From the run of 17 Dec the value stored as each issue's premium was its
+#     own issue price, so every page and article derived from it promised a
+#     listing at exactly double. 28 issues were affected before it was seen.
+#
+# The site no longer shows a premium or anything derived from one. Setting
+# GMP_SOURCE back to a source name re-enables collection only; the website
+# and app have their own switch (FEATURES.gmp) and it should stay off.
+GMP_SOURCE = os.environ.get("GMP_SOURCE", "none").lower()
 GMP_FALLBACKS = [
     s.strip().lower()
     for s in os.environ.get("GMP_FALLBACKS", "ipowatch,ipocentral").split(",")
@@ -142,6 +156,13 @@ TIMETABLE_SOURCES = {
         "origin": "https://www.investorgain.com",
     },
 }
+
+# ---------------------------------------------------------------------------
+# Secondary coverage — BSE SME issues, which NSE's lists never carry.
+# Reads the same list as the timetable source (one request per run). See
+# sources/secondary.py for why BSE itself is not read. 'none' switches it off.
+# ---------------------------------------------------------------------------
+SECONDARY_SOURCE = os.environ.get("SECONDARY_SOURCE", "investorgain").lower()
 
 TIMETABLE_MAX_FETCHES_PER_RUN = int(
     os.environ.get("TIMETABLE_MAX_FETCHES_PER_RUN", "6")

@@ -118,7 +118,7 @@ def parse_gmp_table(html):
     history table ("Name | Price | GMP | Listing"), and a "first numeric
     cell" guess would store the price as the premium in the second one.
 
-    A table with no recognisable header falls back to that positional guess.
+    A table with no recognisable header is skipped, never guessed at.
     When the same company appears in several tables the FIRST occurrence
     wins, because live tables precede history tables on the pages we read.
     """
@@ -163,24 +163,12 @@ def parse_gmp_table(html):
                     results.setdefault(slug, value)
             continue
 
-        # Fallback: no header — first cell is the name, first premium-looking
-        # cell after it is the GMP.
-        for cells in rows:
-            if len(cells) < 2:
-                continue
-            name = _clean_name(cells[0])
-            if len(name) < 4 or name.lower().startswith("ipo name"):
-                continue
-            value = None
-            for cell in cells[1:]:
-                value = _parse_premium(cell)
-                if value is not None:
-                    break
-            if value is None:
-                continue
-            slug = slugify(name)
-            if slug:
-                results.setdefault(slug, value)
+        # No header naming a GMP column: the table is skipped. It used to be
+        # read positionally ("the first number after the name is the
+        # premium"), and on a table of "Name | Price | ..." that stores the
+        # issue price as the premium. A value we cannot identify is not a
+        # value we have.
+        continue
 
     return results
 

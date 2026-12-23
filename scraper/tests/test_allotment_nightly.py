@@ -4,6 +4,12 @@ import pytest
 
 import allotment_nightly as an
 
+@pytest.fixture(autouse=True)
+def _job_switched_on(monkeypatch):
+    """The job ships paused; these tests are about what it does when on."""
+    monkeypatch.setattr(an, "ENABLED", True)
+
+
 TODAY = datetime.date(2026, 12, 14)
 
 
@@ -224,7 +230,27 @@ def test_run_stops_a_registrar_when_it_is_busy(monkeypatch, capsys):
     assert calls == ["AAAAA1111A", "BBBBB2222B"]          # third never asked
     assert saved == [("u1", "a", "AAAAA1111A", "allotted")]
     out = capsys.readouterr().out
-    assert "AAAAA1111A" not in out and "AAAAA****A" in out   # logs are masked
+    # Public logs: no character of a PAN, masked or not, and no outcome.
+    assert "AAAAA" not in out and "1111" not in out and "BBBBB" not in out
+    assert "pan#1 saved" in out
+    assert "allotted" not in out
+
+
+def test_an_account_cannot_queue_more_than_ten_pans():
+    entries = [("mallory", f"AAAAA{i:04d}A", f"2026-12-{(i % 28) + 1:02d}") for i in range(500)]
+    entries += [("alice", "BBBBB2222B", "2026-12-01"), ("alice", "CCCCC3333C", None)]
+    pans, dropped = an.cap_per_account(entries)
+    assert dropped == 490
+    assert sum(1 for uid, _ in pans if uid == "mallory") == an.MAX_PANS_PER_ACCOUNT
+    # Another account is untouched by the first one's excess.
+    assert [p for uid, p in pans if uid == "alice"] == ["CCCCC3333C", "BBBBB2222B"]
+
+
+def test_log_references_carry_no_pan_characters():
+    ref = an.Refs()
+    assert ref("ABCDE1234F") == "pan#1"
+    assert ref("ZZZZZ9999Z") == "pan#2"
+    assert ref("ABCDE1234F") == "pan#1"
 
 
 def test_plan_mode_sends_nothing(monkeypatch, capsys):
@@ -249,7 +275,9 @@ def test_plan_mode_sends_nothing(monkeypatch, capsys):
     monkeypatch.setattr(an, "Store", FakeStore)
     monkeypatch.setitem(an.LOOKUPS, "bigshare", lambda *a: (_ for _ in ()).throw(AssertionError("sent")))
     an.run(plan_only=True)
-    assert "would ask bigshare about a for AAAAA****A" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "would ask bigshare about a for pan#1" in out
+    assert "AAAAA" not in out
 
 
 # -- MAS and Purva ------------------------------------------------------------
@@ -336,3 +364,31 @@ def test_purva_no_record_is_not_applied_and_odd_pages_save_nothing():
     assert an.parse_purva("<h2>IPO Allotment Query</h2>") is None
     got = an.parse_purva("<td>Applied</td><td>300</td><td>Allotted</td><td>0</td>")
     assert got["state"] == "applied"
+
+
+# --------------------------------------------------------------------------
+# The pause switch (23 Dec 2026)
+# --------------------------------------------------------------------------
+def test_the_job_ships_paused():
+    import importlib
+    import os
+
+    assert os.environ.get("ALLOTMENT_NIGHTLY") is None, "test assumes no override"
+    assert importlib.reload(an).ENABLED is False
+
+
+def test_paused_means_no_pan_is_read_and_no_registrar_is_asked(monkeypatch, capsys):
+    monkeypatch.setattr(an, "ENABLED", False)
+
+    def never(*args, **kwargs):
+        raise AssertionError("a paused run must not touch Firestore, Supabase or a registrar")
+
+    monkeypatch.setattr(an, "Firebase", never)
+    monkeypatch.setattr(an, "Store", never)
+    monkeypatch.setattr(an, "fetch_ipos", never)
+    for key in list(an.LOOKUPS):
+        monkeypatch.setitem(an.LOOKUPS, key, never)
+
+    assert an.run() == 0
+    assert an.run(plan_only=True) == 0
+    assert "paused" in capsys.readouterr().out

@@ -108,6 +108,9 @@ final class GmpTrendsController extends Notifier<Map<String, GmpTrend>> {
   }
 
   Future<void> reload() async {
+    // GMP is off in this build: nothing would draw the trend, so the
+    // readings are not asked for.
+    if (!ref.read(gmpFeatureProvider)) return;
     final result = await ref
         .read(ipoRepositoryProvider)
         .getRecentGmpSnapshots();

@@ -137,8 +137,18 @@ class ErrorReporter {
         )
         .replaceAll(RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+'), '[email]')
         .replaceAll(
-          RegExp(r'\b[A-Z]{5}[0-9]{4}[A-Z]\b', caseSensitive: false),
+          // Not \b: "_" is a word character, so \b never fires inside
+          // "some-slug_ABCDE1234F" (the allotment document id).
+          RegExp(
+            r'(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])',
+            caseSensitive: false,
+          ),
           '[PAN]',
+        )
+        .replaceAll(RegExp(r'\busers/[A-Za-z0-9_-]{6,}'), 'users/[uid]')
+        .replaceAll(
+          RegExp(r'(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)'),
+          '[phone]',
         )
         .replaceAll(RegExp(r'\b\d{10,}\b'), '[number]');
   }

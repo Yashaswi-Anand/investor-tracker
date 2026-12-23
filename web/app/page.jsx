@@ -10,6 +10,7 @@ import { getDisplayConfig } from "../lib/site-config";
 import IpoList from "./components/IpoList";
 import Reveal from "./components/Reveal";
 import TopGmp from "./components/TopGmp";
+import { AdSlot } from "./components/Ads";
 
 // Rendered on every request: a live tracker must never show a cached GMP.
 // (See the note in lib/data.js for why ISR was removed.)
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Live IPO Tracker — Subscription, Price Band, Allotment & Listing Dates",
   description:
-    "Track every Mainboard and SME IPO in India in one place: live subscription status (QIB/NII/Retail), price band, lot size, minimum investment, allotment and listing dates.",
+    "Track Mainboard and SME IPOs in India in one place: exchange subscription status (QIB/NII/Retail), price band, lot size, minimum investment, allotment and listing dates.",
   alternates: { canonical: "/" },
 };
 
@@ -116,9 +117,11 @@ export default async function HomePage() {
                 the strongest on-page signal there is — reinforced nothing
                 the title tag was competing for. */}
             <span className="hero-sub">
-              {hideGmp
-                ? "Live subscription, dates & allotment for every Indian IPO"
-                : "Live GMP, subscription & allotment for every Indian IPO"}
+              {/* "for every Indian IPO" stood here. NSE issues come from
+                  the exchange and BSE SME issues from a secondary listing,
+                  and nothing reconciles the two against a complete register,
+                  so the claim is not one this page can make. */}
+              Subscription, dates &amp; allotment for Indian IPOs
             </span>
           </h1>
 
@@ -154,6 +157,8 @@ export default async function HomePage() {
 
       <div className="container sheet">
         <IpoList ipos={ipos} hideGmp={hideGmp} />
+        {/* After the whole list and its pagination, never inside it. */}
+        <AdSlot placement="list" />
       </div>
     </>
   );

@@ -4,10 +4,15 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/constants/features.dart';
 import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../data/datasources/site_display_data_source.dart';
 import '../../domain/entities/gmp_visibility.dart';
+
+/// Whether the app shows GMP at all ([Features.gmp]). A provider so a test
+/// can turn it on; in the app it is the compile-time flag.
+final gmpFeatureProvider = Provider<bool>((ref) => Features.gmp);
 
 final siteDisplayDataSourceProvider = Provider<SiteDisplayDataSource>(
   (ref) => FirestoreSiteDisplayDataSource(),
@@ -89,7 +94,11 @@ Stream<T> _listenWithRetry<T>(
 /// Until Firestore answers (and while it is being asked again after an
 /// error): the last answer saved on the device. Without Firebase: shown
 /// everywhere, so the app reads as it always has.
+///
+/// With GMP switched off in the build ([gmpFeatureProvider]) it is hidden on
+/// every page and the site owner's switches are not consulted.
 final gmpVisibilityProvider = Provider<GmpVisibility>((ref) {
+  if (!ref.watch(gmpFeatureProvider)) return GmpVisibility.all;
   if (!ref.watch(firebaseReadyProvider)) return GmpVisibility.none;
   final remote = ref.watch(remoteGmpVisibilityProvider);
   if (remote.hasError) return GmpVisibility.none;

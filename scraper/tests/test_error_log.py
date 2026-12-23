@@ -46,7 +46,8 @@ def test_scrub_masks_personal_data():
     out = error_log.scrub(text)
     assert "ABCDE1234F" not in out and "[PAN]" in out
     assert "user@example.com" not in out and "[email]" in out
-    assert "9876543210" not in out and "[number]" in out
+    assert "9876543210" not in out and "[phone]" in out
+    assert "[number]" in error_log.scrub("application 123456789012 not found")
     assert "SECRET123" not in out and "key=[hidden]" in out
     assert "abc.def-ghi" not in out and "Bearer [hidden]" in out
     assert "slug=a" in out
@@ -140,3 +141,22 @@ def test_action_failed_names_the_workflow_and_links_the_run(monkeypatch):
     assert args[1] == "GitHub Actions: scrape failed"
     assert "https://github.com/owner/repo/actions/runs/123" in args[2]
     assert kwargs["source"] == "action"
+
+
+def test_a_pan_inside_an_allotment_document_id_is_scrubbed():
+    import error_log
+
+    text = error_log.scrub("write failed: users/Xy12abCDef34/allotments/acme-limited_ABCDE1234F")
+    assert "ABCDE1234F" not in text and "[PAN]" in text
+    assert "Xy12abCDef34" not in text and "users/[uid]" in text
+    # Ordinary words that merely contain the shape are left alone.
+    assert error_log.scrub("XABCDE1234FX") == "XABCDE1234FX"
+
+
+def test_phone_numbers_are_scrubbed():
+    import error_log
+
+    for raw in ("+91 98765 43210", "9876543210", "91-9876543210", "+919876543210"):
+        assert "[phone]" in error_log.scrub(f"callback to {raw} failed"), raw
+    # A price or a share count is not a phone number.
+    assert error_log.scrub("issue size 12345678 shares at 1250") == "issue size 12345678 shares at 1250"

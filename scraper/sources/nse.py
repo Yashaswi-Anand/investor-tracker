@@ -20,6 +20,7 @@ import requests
 import config
 from util import (
     derive_status,
+    ist_stamp_to_iso,
     min_investment,
     parse_lot_size,
     parse_price_band,
@@ -78,10 +79,32 @@ def _issue_info_map(detail):
     }
 
 
+# NSE's "IPO" lists also carry public issues that are not share offerings:
+# non-convertible debentures (AELNCD4, a Rs 1,000 bond) and zero-coupon
+# zero-principal instruments on the social stock exchange (GCFZCZP). Both
+# were being stored as Mainboard IPOs with a "price band" of 1000-1000 and a
+# lot of one, and then sat on the site as closed issues that never list.
+_NOT_EQUITY = re.compile(r"NCD\d*$|ZCZP", re.I)
+
+
+def is_share_offering(raw):
+    """False for a debt or ZCZP issue, judged only on what NSE itself says.
+
+    Deliberately narrow: the symbol ends in NCD (optionally numbered), or the
+    symbol or name says ZCZP. Anything not recognisably one of those is kept;
+    wrongly dropping a real IPO is the worse mistake.
+    """
+    symbol = str(raw.get("symbol") or "")
+    name = str(raw.get("companyName") or "")
+    return not (_NOT_EQUITY.search(symbol) or re.search(r"\bZCZP\b|\bNCDs?\b", name, re.I))
+
+
 def normalize_list_item(raw):
     """Normalize one row of the upcoming / current issue list."""
     name = raw.get("companyName")
     if not name:
+        return None
+    if not is_share_offering(raw):
         return None
 
     open_date = to_date(raw.get("issueStartDate"))
@@ -498,14 +521,109 @@ def parse_book(detail, categories=None):
 
     if not out:
         return None
+    scope = "all" if combined else "nse"
     book = {
         "rows": out,
-        "scope": "all" if combined else "nse",
+        "scope": scope,
     }
     stamp = cat_stamp if combined else live_stamp
     if stamp:
         book["at"] = stamp
+        iso = ist_stamp_to_iso(stamp)
+        if iso:
+            book["at_iso"] = iso
+
+    # The headline figure, from the SAME book as the rows under it. It used
+    # to come from the issue list (NSE alone) while the categories came from
+    # the combined table, and after the close the two drifted for good:
+    # Carlsberg read 43.54x in total over a QIB row of 0.81x.
+    totals = {
+        "nse": _book_total(live_rows, ("noOfsharesBid", "noOfshareBid"),
+                           ("noOfSharesOffered",), live, (detail or {}).get("demandGraph")),
+        "all": _book_total(cat_rows, ("noOfSharesBid",), ("noOfShareOffered",),
+                           both, (detail or {}).get("demandGraphALL")),
+    }
+    if totals[scope]:
+        book["total"] = totals[scope]
+
+    # The other exchange scope, when NSE published it, so a page can print
+    # "0.12x on NSE, 0.21x across NSE and BSE" instead of one of them
+    # unlabelled. Only the headline: its categories are not ours to mix in.
+    other_scope = "nse" if combined else "all"
+    other_stamp = live_stamp if combined else cat_stamp
+    if totals[other_scope] and other_stamp:
+        other = dict(totals[other_scope], scope=other_scope, at=other_stamp)
+        iso = ist_stamp_to_iso(other_stamp)
+        if iso:
+            other["at_iso"] = iso
+        book["other"] = other
     return book
+
+
+_TOP_LEVEL = ("1", "2", "3", "4", "5")
+
+
+def _book_total(rows, bid_keys, offered_keys, indexed, graph=None):
+    """{bid, offered, times} for one book, from raw share counts only.
+
+    Subscription multiples are never added or averaged: a category 100x
+    covered and one 1x covered do not make an issue 50.5x covered. The total
+    is shares bid over shares offered, taken in this order of preference:
+
+      1. the response's own "Total" row,
+      2. the demand graph that belongs to the same book,
+      3. the sum of the top-level categories (2.1 and 2.2 are parts of 2 and
+         would be double counted), used only when every one of them that
+         appears carries both figures.
+    """
+    for row in rows or []:
+        if str(row.get("category") or "").strip().lower() == "total":
+            bid = _shares(_first(row, *bid_keys))
+            offered = _shares(_first(row, *offered_keys))
+            if bid is not None and offered:
+                return {"bid": bid, "offered": offered, "times": round(bid / offered, 2)}
+
+    graph = graph or {}
+    bid = _shares(graph.get("totalBidRecieved") or graph.get("TOTAL_BIDS"))
+    offered = _shares(graph.get("totalIssueSize"))
+    if bid is not None and offered:
+        return {"bid": bid, "offered": offered, "times": round(bid / offered, 2)}
+
+    present = [indexed[sr] for sr in _TOP_LEVEL if sr in indexed]
+    if present and all(b is not None and o for b, o in present):
+        bid = sum(b for b, _ in present)
+        offered = sum(o for _, o in present)
+        return {"bid": bid, "offered": offered, "times": round(bid / offered, 2)}
+    return None
+
+
+# Which row of the book fills which column.
+_COLUMN_OF = {
+    "qib": "subscription_qib",
+    "nii": "subscription_nii",
+    "retail": "subscription_retail",
+    "employee": "subscription_emp",
+}
+
+
+def subscription_from_book(book):
+    """The subscription columns, all from one book.
+
+    Every figure here was divided from two share counts that arrived in the
+    same response at the same moment, so the columns can no longer disagree
+    with each other or with the category table printed beside them.
+    """
+    if not book:
+        return {}
+    out = {}
+    for item in book.get("rows") or []:
+        column = _COLUMN_OF.get(item.get("key"))
+        if column and item.get("times") is not None:
+            out[column] = item["times"]
+    total = (book.get("total") or {}).get("times")
+    if total is not None:
+        out["subscription_total"] = total
+    return out
 
 
 def parse_demand(detail):
@@ -659,45 +777,40 @@ def fetch():
                 row.update(parse_detail(detail, row.get("board")))
             time.sleep(config.DELAY_SECONDS)
 
-        categories = None
-        if row.get("status") == "open":
-            subscription = _get_json(
+        # The combined (NSE + BSE) category table rides inside ipo-detail as
+        # `activeCat`, so it is in hand for every issue NSE still lists --
+        # closed ones included, which is when the final figures land. The
+        # separate endpoint is asked only when that copy is missing.
+        categories = (detail or {}).get("activeCat") or None
+        if categories is None and row.get("status") == "open":
+            categories = _get_json(
                 session, config.nse_url("active_category", symbol=symbol)
             )
-            if subscription is None:
+            if categories is None:
                 failures.append(f"subscription:{symbol}")
-            else:
-                # ipo-current-issue is live; this table lags it and sometimes
-                # never fills at all. So it may refine a figure and may not
-                # replace one with nothing: a zero here over a real number
-                # there is how an issue 0.20x away came to read 0.00x.
-                before = row.get("subscription_total")
-                parsed = parse_subscription(subscription)
-                row.update(parsed)
-                if before and not row.get("subscription_total"):
-                    row["subscription_total"] = before
-                categories = subscription
-                # Writing nothing is not enough on its own. The old parser
-                # already stored 0.00 in these columns, and silence leaves a
-                # stored value alone — so the page would show a real total
-                # over a row of fabricated zeros. Say the columns are unknown
-                # and let the page print nothing for them.
-                unknown = [
-                    column
-                    for column in CATEGORY_COLUMNS
-                    if column not in parsed
-                ]
-                if unknown:
-                    row["_clear"] = unknown
             time.sleep(config.DELAY_SECONDS)
 
         # Built from the detail response, so it survives a failure of the
-        # category endpoint — which is the flakier of the two and carries
-        # only the reservation. Gating the book on that call meant a live
-        # book already in hand was thrown away whenever it timed out.
+        # category endpoint.
         book = parse_book(detail, categories)
         if book:
             _add_detail(row, "category_bids", book)
+            # One book fills every subscription column. A category the book
+            # cannot price is cleared rather than left holding a figure from
+            # an older book of a different scope.
+            figures = subscription_from_book(book)
+            row.update(figures)
+            unknown = [c for c in CATEGORY_COLUMNS if c not in figures]
+            if unknown:
+                row["_clear"] = unknown
+            row["_subscription_scope"] = book["scope"]
+            if book.get("at_iso"):
+                row["_subscription_at"] = book["at_iso"]
+        elif row.get("subscription_total") is not None:
+            # Only the issue list answered. Its figure is NSE's own book
+            # (it matches demandGraph, not demandGraphALL), and the list
+            # carries no time of its own.
+            row["_subscription_scope"] = "nse"
 
         # Only claimed when NSE actually set the flag. Writing ["NSE"] on a
         # row whose flag was simply absent would put "Listing At: NSE" under a

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { organizationLd, SITE, webSiteLd } from "../../../lib/config";
+import { FEATURES, organizationLd, SITE, webSiteLd } from "../../../lib/config";
 import {
   getGmpHistory,
   getIpoBySlug,
@@ -33,7 +33,6 @@ import Financials from "../../components/Financials";
 import LiveChart from "../../components/LiveChart";
 import { dailyBars } from "../../../lib/bars";
 import {
-  allotmentChance,
   applicationCount,
   categoryRows,
   categoryScope,
@@ -46,7 +45,17 @@ import {
 import NewsList from "../../components/NewsList";
 import Reveal from "../../components/Reveal";
 import ShareButton from "../../components/ShareButton";
+import {
+  SCOPE_LABEL,
+  SCOPE_LONG,
+  ageText,
+  allotmentEstimate,
+  dailyObservations,
+  freshness,
+  subscriptionView,
+} from "../../../lib/subscription";
 import GmpLineChart from "../../components/GmpLineChart";
+import { AdSlot } from "../../components/Ads";
 import {
   BoardBadge,
   Credit,
@@ -66,10 +75,13 @@ export async function generateMetadata({ params }) {
   const ipo = await getIpoBySlug(slug);
   if (!ipo) return { title: "IPO Not Found" };
 
+  // An issue covered from the secondary list carries only its upper price.
   const band =
     ipo.price_band_low != null && ipo.price_band_high != null
       ? `₹${ipo.price_band_low}–₹${ipo.price_band_high}`
-      : "TBA";
+      : ipo.price_band_high != null
+        ? `₹${ipo.price_band_high}`
+        : "TBA";
   // The short name where there is one: "Rays of Belief Limited (For Profit
   // Social Enterprise) FPSE IPO — GMP Today, Date, Price Band" is 96
   // characters before the site name is appended, and Google truncates near
@@ -255,7 +267,10 @@ const SUBSCRIPTION_FULL_SCALE = 10;
  * Hidden below two days: with a single row this repeats the bars above it.
  */
 function SubscriptionHistory({ history }) {
-  const days = dailyLatest(history, ["qib", "nii", "retail", "total"]);
+  // One row per day the EXCHANGE reported, not per day our job ran: a book
+  // that stood still overnight is one observation, and is dated when the
+  // exchange stamped it (lib/subscription.js).
+  const { days, mixedScope, allObserved } = dailyObservations(history);
   if (days.length < 2) return null;
 
   const recent = days.slice(-15);
@@ -266,9 +281,6 @@ function SubscriptionHistory({ history }) {
       <p className="subtitle sub-hist-caption">
         Day-wise subscription
       </p>
-      {/* Laid out like GMP History above it: how demand built on the left,
-          the figures that shape is made of on the right. The two cards
-          answer the same kind of question and now look like it. */}
       <div className="hist-layout">
       <Reveal className="chart-reveal">
         <GmpLineChart
@@ -280,13 +292,16 @@ function SubscriptionHistory({ history }) {
       </Reveal>
       <div className="hist-wrap">
         <table className="hist">
+          <caption className="sr-only">
+            Subscription at the end of each bidding day, in times subscribed
+          </caption>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>QIB</th>
-              <th>NII / HNI</th>
-              <th>Retail</th>
-              <th>Total</th>
+              <th scope="col">Date</th>
+              <th scope="col">QIB</th>
+              <th scope="col">NII / HNI</th>
+              <th scope="col">Retail</th>
+              <th scope="col">Total</th>
             </tr>
           </thead>
           <tbody>
@@ -303,6 +318,14 @@ function SubscriptionHistory({ history }) {
         </table>
       </div>
       </div>
+      <p className="subtitle table-foot">
+        Each row is the last book the exchange published that day
+        {allObserved
+          ? ", dated by the exchange's own timestamp."
+          : ". Rows from before 23 Dec 2026 are dated by when we recorded them, which can be later than when the exchange published them."}
+        {mixedScope &&
+          " Some days cover NSE and BSE together and others NSE alone, so a jump between two days can be a change of book rather than of demand."}
+      </p>
     </>
   );
 }
@@ -433,45 +456,141 @@ function croreText(value) {
   return `₹${value < 1 ? value.toFixed(2) : value.toFixed(1)} Cr`;
 }
 
-const CHANCE_WORD = { high: "High", good: "Good", low: "Low", "very-low": "Very low" };
-
 /**
- * The odds of a minimum application being allotted, for the two categories
- * allotted by lottery. It is the question every applicant has once the
- * subscription number is up, and the arithmetic is one division — but the
- * honest answer is a floor ("at least 1 in 58"), because subscription counts
- * shares and some applicants bid for more than the minimum.
+ * Where the two lottery categories stand, and what that does and does not
+ * tell an applicant.
+ *
+ * This replaced a list that read "Every valid application should get
+ * shares — High" beside any category under 1x, including on the first
+ * morning of bidding. That is a promise the page cannot keep: most of an
+ * issue's bids arrive on the last afternoon, and even at the close it is
+ * the registrar's basis of allotment that decides, not a division.
+ *
+ * So: while bidding is open nothing here is an outcome, only where the book
+ * stands and when. After the close the same arithmetic is a floor on the
+ * odds, labelled as an estimate, with the registrar named as the answer.
  */
-function AllotmentChance({ ipo }) {
+function AllotmentOutlook({ ipo, view, fresh }) {
+  const sme = String(ipo.board || "").toLowerCase() === "sme";
   const rows = [
-    ["Retail", allotmentChance(ipo, "retail")],
-    ["S-HNI", allotmentChance(ipo, "nii_small")],
-  ].filter(([, chance]) => chance);
+    [sme ? "Individual" : "Retail", allotmentEstimate(ipo, "retail")],
+    ["S-HNI", allotmentEstimate(ipo, "nii_small")],
+  ].filter(([, estimate]) => estimate);
   if (!rows.length) return null;
+  const provisional = rows[0][1].phase === "provisional";
+  const asOf = view?.at ? ` as of ${view.at}` : "";
+
   return (
     <>
-      <p className="subtitle sub-hist-caption">Chance of allotment</p>
+      <p className="subtitle sub-hist-caption">
+        {provisional ? "Allotment outlook (provisional)" : "Allotment estimate"}
+      </p>
       <ul className="chance-list">
-        {rows.map(([label, chance]) => (
+        {rows.map(([label, estimate]) => (
           <li key={label} className="chance-row">
             <span className="chance-label">{label}</span>
             <span className="chance-odds">
-              {chance.oneIn == null
-                ? "Every valid application should get shares"
-                : `At least 1 in ${chance.oneIn.toLocaleString("en-IN")}`}
+              {estimate.oversubscribed
+                ? provisional
+                  ? `${estimate.times}x so far: if bidding ended now, about 1 application in ${estimate.oneIn.toLocaleString("en-IN")} or better`
+                  : `About 1 application in ${estimate.oneIn.toLocaleString("en-IN")} or better`
+                : provisional
+                  ? `${estimate.times}x so far: not yet fully subscribed`
+                  : `${estimate.times}x at the close: not fully subscribed`}
             </span>
-            <span className={`chance-pill chance-${chance.level}`}>
-              {CHANCE_WORD[chance.level]}
+            <span className="chance-pill chance-neutral">
+              {provisional ? "Provisional" : "Estimate"}
             </span>
           </li>
         ))}
       </ul>
-      <p className="subtitle table-foot">
-        Worked out from each category&apos;s subscription for a minimum
-        application. Real odds are a little better, because some applicants
-        bid for more than one lot.
-      </p>
+      <div className="note-box" role="note">
+        {provisional ? (
+          <p>
+            <strong>Bidding is still open, so none of this is an outcome.</strong>{" "}
+            These figures are the exchange&apos;s book{asOf}
+            {fresh?.state === "stale" ? ", which is not current" : ""}. Subscription
+            usually rises sharply on the final day, and a category that is
+            under 1x now can close many times oversubscribed. No one is
+            assured of an allotment while bids are still being taken.
+          </p>
+        ) : (
+          <p>
+            <strong>This is an estimate from the final subscription, not a result.</strong>{" "}
+            The registrar decides the allotment after removing invalid and
+            withdrawn applications, and the confirmed result is only on the
+            registrar&apos;s own site
+            {ipo.allotment_date ? `, from ${fmtDate(ipo.allotment_date, true)}` : ""}.
+          </p>
+        )}
+        <p>
+          <strong>How allotment works.</strong>{" "}
+          {sme
+            ? "On an SME issue an individual applies for exactly two lots. If the individual portion is oversubscribed, the applicants who receive those two lots are chosen by a computerised draw; the rest receive nothing and their money is unblocked."
+            : "If the retail portion is oversubscribed, a computerised draw decides which applicants receive one lot each; applying for more lots does not improve the chance. If it is not oversubscribed, valid retail applications are normally allotted in full, subject to the registrar's checks."}{" "}
+          The S-HNI and B-HNI portions are also allotted by draw, of the
+          minimum application size. QIB bids are allotted in proportion to
+          the size of the bid. An undersubscribed category can be filled
+          from another, so one category&apos;s figure alone does not settle
+          the outcome.
+        </p>
+        {FEATURES.allotmentCheck && (
+          <p>
+            Once allotment is out, <Link href="/allotment">check the confirmed result</Link>{" "}
+            with the registrar.
+          </p>
+        )}
+      </div>
     </>
+  );
+}
+
+/**
+ * Which book the subscription figures are, when the exchange stamped it,
+ * and whether that is still current. Printed directly under the heading so
+ * no figure in the card is read without it.
+ */
+function SubscriptionSource({ view, fresh }) {
+  if (!view.any) return null;
+  return (
+    <p className="subtitle subtitle-flush sub-source" data-state={fresh.state}>
+      {view.scope ? (
+        <strong>{SCOPE_LONG[view.scope]}</strong>
+      ) : (
+        <>Exchange scope not recorded for this figure</>
+      )}
+      {view.at ? (
+        <>
+          {" "}· exchange time{" "}
+          <time dateTime={view.atDate ? view.atDate.toISOString() : undefined}>{view.at}</time>
+        </>
+      ) : (
+        <> · the exchange published no time with this figure</>
+      )}
+      {fresh.state === "stale" && (
+        <>
+          {" "}
+          <span className="stale-flag" role="status">
+            Not current: this book is {ageText(fresh.ageMinutes)} old while bidding is open.
+          </span>
+        </>
+      )}
+      {fresh.state === "previous" && (
+        <span className="stale-note">
+          {" "}Last book before the market closed; bidding resumes at 10:00 am IST.
+        </span>
+      )}
+      {fresh.state === "final" && (
+        <span className="stale-note"> Final figures: bidding has closed.</span>
+      )}
+      {view.other && SCOPE_LABEL[view.other.scope] && (
+        <span className="sub-other">
+          {" "}For comparison, {SCOPE_LABEL[view.other.scope]}:{" "}
+          <strong>{times(view.other.times)}</strong>
+          {view.other.at ? ` (${view.other.at})` : ""}.
+        </span>
+      )}
+    </p>
   );
 }
 
@@ -1023,6 +1142,10 @@ export default async function IpoDetailPage({ params }) {
   // markup describing answers the reader cannot see would be a violation.
   const faq = buildFaq(ipo, hideGmp);
 
+  // One reading of the subscription for the whole page (lib/subscription.js).
+  const sub = subscriptionView(ipo);
+  const subFresh = freshness(ipo, sub);
+
   // The page had a breadcrumb and an FAQ and no subject: nothing said what
   // this document is ABOUT, so the strongest entity signal on the site's
   // money pages was absent. The issuing company is modelled here as the
@@ -1053,8 +1176,10 @@ export default async function IpoDetailPage({ params }) {
           : {}),
       },
     },
-    organizationLd(),
-    webSiteLd(),
+    // Each node in a bare array is its own document and needs its own
+    // context; without it Search Console reported both as invalid.
+    { "@context": "https://schema.org", ...organizationLd() },
+    { "@context": "https://schema.org", ...webSiteLd() },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -1063,7 +1188,7 @@ export default async function IpoDetailPage({ params }) {
           "@type": "ListItem",
           position: 1,
           name: "IPOs",
-          item: SITE.url,
+          item: `${SITE.url}/ipo`,
         },
         {
           "@type": "ListItem",
@@ -1092,7 +1217,7 @@ export default async function IpoDetailPage({ params }) {
       />
 
       <div className="container">
-      <Link href="/" className="back-link">
+      <Link href="/ipo" className="back-link">
         ← All IPOs
       </Link>
 
@@ -1115,11 +1240,22 @@ export default async function IpoDetailPage({ params }) {
         <p className="subtitle subtitle-flush">
           {fmtDate(ipo.open_date, true)} – {fmtDate(ipo.close_date, true)}
         </p>
+        {ipo.details?.coverage?.source === "secondary" && (
+          <p className="note-box" role="note">
+            <strong>BSE SME issue · secondary source.</strong> The dates,
+            price and lot size on this page are taken from a public IPO
+            listing, not from the exchange, because BSE does not make its
+            issue data available to us. Check the offer document before
+            relying on any of them.
+          </p>
+        )}
         <AdminIpoHide slug={ipo.slug} name={ipo.short_name || ipo.name} />
 
         <Reveal className="hero-stats-detail" count>
           {hideGmp ? (
-            <Stat label="Subscription">{times(ipo.subscription_total)}</Stat>
+            <Stat label={sub.scope ? `Subscription (${SCOPE_LABEL[sub.scope]})` : "Subscription"}>
+              {times(sub.total)}
+            </Stat>
           ) : (
             <div className="stat-gmp">
               <Stat label="GMP">
@@ -1229,59 +1365,58 @@ export default async function IpoDetailPage({ params }) {
           {/* Gate on ANY figure being present. Category-wise numbers often
               arrive before the total, and gating on the total alone would
               hide QIB/NII/Retail data we already have. */}
-          {[
-            ipo.subscription_qib,
-            ipo.subscription_nii,
-            ipo.subscription_retail,
-            ipo.subscription_emp,
-            ipo.subscription_total,
-          ].every((value) => value == null) ? (
+          {ipo.details?.coverage?.source === "secondary" ? (
+            <p className="subtitle subtitle-flush">
+              This issue is offered on BSE&apos;s SME platform only. We do not
+              have an exchange subscription feed for BSE, so no subscription
+              figure is shown rather than one borrowed from a third party.
+            </p>
+          ) : !sub.any ? (
             <p className="subtitle subtitle-flush">
               Subscription figures appear once bidding opens.
             </p>
           ) : (
             <>
+              <SubscriptionSource view={sub} fresh={subFresh} />
               <Reveal className="sub-bars" count>
-              <SubscriptionBar label="QIB" value={ipo.subscription_qib} />
-              <SubscriptionBar label="NII / HNI" value={ipo.subscription_nii} />
-              <SubscriptionBar label="Retail" value={ipo.subscription_retail} />
-              <SubscriptionBar label="Employee" value={ipo.subscription_emp} />
-              <SubscriptionBar label="Total" value={ipo.subscription_total} />
+              <SubscriptionBar label="QIB" value={sub.qib} />
+              <SubscriptionBar label="NII / HNI" value={sub.nii} />
+              <SubscriptionBar label="Retail" value={sub.retail} />
+              <SubscriptionBar label="Employee" value={sub.emp} />
+              <SubscriptionBar label="Total" value={sub.total} />
               </Reveal>
-              {/* Only a total, because NSE's category endpoint had nothing in
-                  it. Saying so beats leaving four categories silently absent,
-                  and it certainly beats the 0.00x that used to stand in their
-                  place — the exchange publishes the overall figure live and
-                  the category split on its own schedule, sometimes days
-                  behind and sometimes not at all.
-
-                  There are two different reasons the bars can be bare, and
-                  one sentence covered both until a table appeared underneath
-                  it saying the opposite. On an SME issue NSE publishes the
-                  bids category by category and puts a zero against every
-                  reservation, so the split is right there and only the
-                  multiple is unobtainable — telling that reader the split has
-                  not been published is a plain contradiction of the next
-                  thing on the page. */}
-              {ipo.subscription_total != null &&
-                [
-                  ipo.subscription_qib,
-                  ipo.subscription_nii,
-                  ipo.subscription_retail,
-                  ipo.subscription_emp,
-                ].every((value) => value == null) && (
+              {/* There are two different reasons the bars can be bare. On an
+                  SME issue NSE publishes the bids category by category and
+                  puts a zero against every reservation, so the split is
+                  right there and only the multiple is unobtainable; on
+                  others it has published the headline and nothing else. */}
+              {sub.total != null &&
+                [sub.qib, sub.nii, sub.retail, sub.emp].every((value) => value == null) && (
                   <p className="subtitle subtitle-flush">
                     {categoryRows(details).some((row) => row.bid != null)
                       ? "NSE publishes what each category bid for on this issue but not how many shares were reserved for it, so the bids below stand without a multiple against them."
                       : "NSE has published the overall figure but not the category-wise split for this issue yet."}
                   </p>
                 )}
+              {sub.total == null && (
+                <p className="subtitle subtitle-flush">
+                  No overall figure is shown: the exchange&apos;s book does not
+                  give every category&apos;s reserved shares, and a total
+                  worked out from part of the issue would overstate it.
+                </p>
+              )}
             </>
           )}
-          <AllotmentChance ipo={ipo} />
+          <AllotmentOutlook ipo={ipo} view={sub} fresh={subFresh} />
           <CategoryBook ipo={ipo} />
           <SubscriptionHistory history={subscriptionHistory} />
         </section>
+
+        {/* One slot per IPO page, between two cards, full width so it is not
+            mistaken for one of them. Nothing clickable of ours touches it. */}
+        <div className="card-wide">
+          <AdSlot placement="detail" />
+        </div>
 
         {/* Straight after the demand, because they answer the question the
             demand raises. Subscription says how many people want the issue;

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/features.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/remote_image.dart';
@@ -628,9 +629,11 @@ class _GmpArt extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                'GMP',
-                style: TextStyle(
+              Text(
+                Features.gmp
+                    ? 'GMP'
+                    : AppLocalizations.of(context).labelSubscription,
+                style: const TextStyle(
                   color: _Ink.ink,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,

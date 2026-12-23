@@ -46,7 +46,14 @@ def scrub(text):
         flags=re.I,
     )
     text = re.sub(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", "[email]", text)
-    text = re.sub(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b", "[PAN]", text, flags=re.I)
+    # Not \b: "_" is a word character, so \b never fires inside
+    # "some-slug_ABCDE1234F" — which is exactly how an allotment document is
+    # named, and the one place a PAN is most likely to turn up in an error.
+    text = re.sub(
+        r"(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])", "[PAN]", text, flags=re.I
+    )
+    text = re.sub(r"\busers/[A-Za-z0-9_-]{6,}", "users/[uid]", text)
+    text = re.sub(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", "[phone]", text)
     text = re.sub(r"\b\d{10,}\b", "[number]", text)
     return text
 
