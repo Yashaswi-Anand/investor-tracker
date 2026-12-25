@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { FEATURES, SITE } from "../../lib/config";
 
-// The disclaimers here are not decoration. This site publishes grey market
-// premium, which is an unregulated number, next to listing gains a reader may
-// act on. If the site ever starts taking money, carrying ads, or making
-// "apply / avoid" calls, have a lawyer read this page first — those change
-// what it has to say.
+// The disclaimers here are not decoration: readers act on what this site
+// shows. If the site ever starts taking money or making "apply / avoid"
+// calls, have a lawyer read this page first — those change what it has to say.
 
 // Static content, but not for a year.
 //
@@ -24,7 +22,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "23 December 2026";
+const EFFECTIVE_DATE = "25 December 2026";
 
 export default function TermsPage() {
   const host = SITE.url.replace("https://", "");
@@ -52,37 +50,13 @@ export default function TermsPage() {
           adviser, research analyst, merchant banker or broker, and we have no
           relationship with any issuer, registrar, lead manager or exchange
           whose information appears on this site. We do not tell you what to
-          apply for, and we publish no &quot;apply or avoid&quot; verdict.
+          apply for, and we publish no &quot;apply or avoid&quot; verdict and
+          no prediction of a listing price or gain.
         </p>
         <p>
           IPO investing carries risk, including the loss of capital. Decide for
           yourself, on the prospectus and your own circumstances, and consult a
           SEBI-registered adviser if you want advice.
-        </p>
-
-        <h2>Grey market premium is not published here</h2>
-        <p>
-          The grey market is an <strong>unofficial and unregulated</strong>{" "}
-          market. No exchange, regulator or issuer publishes a grey market
-          premium, a figure of that kind cannot be audited, and SEBI has
-          advised that publishing it creates misleading expectations about
-          listing prices and returns (press release PR No. 75/2026 of 23
-          November 2026, and its advisory of 16 December 2026).
-        </p>
-        <p>
-          This site published grey market premium and an &quot;estimated
-          listing price&quot; until 23 December 2026. Both were removed on
-          that date, from the website, the app and the news archive. From 17
-          December 2026 the figures shown had also been wrong: the issue price
-          was being recorded as the premium, which made every affected issue
-          appear to promise a listing at double its price. If you saw such a
-          figure here, it was an error and not a market reading.
-        </p>
-        <p>
-          We do not publish any prediction of a listing price or gain, do not
-          trade in the grey market, do not deal in &quot;subject to&quot;
-          applications or Kostak rates, and have no connection to anyone who
-          does.
         </p>
 
         <h2>Accuracy, and where the data comes from</h2>
