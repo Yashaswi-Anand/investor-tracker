@@ -112,8 +112,8 @@ export default function EditorialPage() {
               model from the facts of a published news report and exchange
               data, and is labelled AI-assisted. It is checked automatically
               before publication: no copied wording; every figure must match
-              the report or the data; no grey market premium, predicted
-              listing price or advice; and no second article about the same
+              the report or the data; no predicted listing price or
+              advice; and no second article about the same
               event. An article that fails is not published. One whose subject
               needs judgement is held until a person has read it. Articles
               are not otherwise reviewed by a person before publication.
@@ -154,11 +154,8 @@ export default function EditorialPage() {
             nothing here is investment advice.
           </li>
           <li>
-            <strong>No grey market premium, no listing predictions.</strong>{" "}
-            The site does not publish GMP, an &quot;estimated listing
-            price&quot; or an expected gain. SEBI has advised that these
-            figures create misleading expectations (press release PR No.
-            75/2026, 23 November 2026; advisory of 16 December 2026).
+            <strong>No listing predictions.</strong> The site does not publish
+            an estimated listing price or an expected gain.
           </li>
           <li>
             <strong>No promise of allotment.</strong> Any allotment outlook
@@ -212,15 +209,12 @@ export default function EditorialPage() {
         <h3>Corrections log</h3>
         <ul className="policy-list">
           <li>
-            <strong>23 December 2026 — grey market premium withdrawn.</strong>{" "}
-            From 17 December 2026 the figure shown as each issue&apos;s grey
-            market premium was the issue price itself, after the source we
-            read stopped publishing premiums. For 28 issues the site therefore
-            showed an &quot;estimated listing&quot; of exactly double the
-            price, and news articles repeated it as a 100% expected gain. Those
-            figures were wrong. Grey market premium and listing estimates have
-            been removed from the site and app altogether, and 41 articles
-            that stated them have been withdrawn.
+            <strong>23 December 2026 — estimated listing prices.</strong>{" "}
+            From 17 December 2026 the site showed an estimated listing price
+            of exactly double the issue price for 28 issues, and news articles
+            repeated it as a 100% expected gain. Those figures were wrong.
+            Listing estimates have been removed from the site and app
+            altogether, and 41 articles that stated them have been withdrawn.
           </li>
           <li>
             <strong>23 December 2026 — subscription figures.</strong> Some

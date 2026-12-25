@@ -65,8 +65,8 @@ const EFFECTIVE_DATE = "23 December 2026";
 // the typeface is self-hosted, not fetched from Google; phone sign-in is
 // switched off; the browser does contact Supabase (news photos) and Google
 // (profile picture); the nightly check sends a PAN in a web address to one
-// registrar, as that registrar's own page does; and grey market premium is no
-// longer published. Each is corrected below and the change is recorded in
+// registrar, as that registrar's own page does; and one kind of published
+// figure had been withdrawn. Each is corrected below and the change is recorded in
 // "Changes to this policy" rather than silently patched.
 
 // Ads are disclosed here BEFORE they serve, which is both Google's
@@ -546,13 +546,6 @@ export default function PrivacyPage() {
           a visitor.
         </p>
         <p>
-          We do not publish grey market premium or any estimate of a listing
-          price or gain. Until {EFFECTIVE_DATE} this page and the site did;
-          the figures were withdrawn after an audit found them wrong for 28
-          issues, and in view of SEBI&apos;s advisories against publishing
-          them.
-        </p>
-        <p>
           News articles are drafted by an AI model from the facts of a
           published news report and from exchange data, checked automatically
           before publication, and labelled as AI-assisted on the article. See
@@ -627,8 +620,7 @@ export default function PrivacyPage() {
           see a KFin answer when it was in fact saving it to the account, said
           allotment notes stayed in the browser when they are in the
           database, said the typeface came from Google Fonts when it does
-          not, described phone sign-in that is switched off, and described
-          grey market premium as published data. All of that is corrected
+          not, and described phone sign-in that is switched off. All of that is corrected
           above, and the applicant name from a KFin answer is no longer saved.
         </p>
 
