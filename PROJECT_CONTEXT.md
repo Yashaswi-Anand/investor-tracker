@@ -621,8 +621,9 @@ for secrets and personal emails (public repo).
   names them differently (`oravel-stays-limited` vs "OYO").
 - Never remove a git worktree that has a junction into `web/node_modules`:
   `git worktree remove --force` follows it and empties the real folder.
-- `.well-known/assetlinks.json` still has `REPLACE_WITH_…` fingerprints (App
-  Links can't verify).
+- `.well-known/assetlinks.json` lists four public fingerprints: Play's current
+  signing key, its post-quantum key, the previous signing key (older installs
+  are still signed with it) and the upload key. Keep all four if a key changes.
 - `global-error.jsx` uses the pre-teal palette; `web/scripts/make_icons.py` is a
   superseded duplicate of `tools/make_icons.py`.
 - `news_images.py` docstring mentions an "AI image" label that was removed.

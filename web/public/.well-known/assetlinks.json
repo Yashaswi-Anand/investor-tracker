@@ -5,8 +5,10 @@
       "namespace": "android_app",
       "package_name": "com.socialriser.investor",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_LOCAL_UPLOAD_KEY_SHA256",
-        "REPLACE_WITH_GOOGLE_PLAY_APP_SIGNING_SHA256"
+        "28:C7:D1:24:24:EE:38:1A:E8:15:1A:1B:E1:79:96:13:B5:E1:E9:F9:F2:71:7B:8A:B6:FA:27:42:FB:3B:A3:D3",
+        "BE:BF:C1:87:47:9D:29:A3:AF:50:71:88:D6:F2:03:BB:69:7F:A0:B6:F5:4B:4E:4B:1A:FC:47:56:CD:2D:72:63",
+        "07:2D:D3:CE:4E:B3:F6:37:10:B1:36:41:8E:F4:05:37:04:9C:92:E1:37:18:4E:78:57:45:E2:6C:AC:9A:5F:3E",
+        "84:A3:66:D6:54:B5:06:C0:C2:38:46:5B:3A:A9:60:52:70:94:09:5F:2F:2E:C8:B4:C8:2B:EA:68:B1:F7:0B:5C"
       ]
     }
   }
