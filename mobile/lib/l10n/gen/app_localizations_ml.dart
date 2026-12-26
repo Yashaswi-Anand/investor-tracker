@@ -600,6 +600,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get seeMore => 'കൂടുതൽ കാണുക';
 
   @override
+  String get seeLess => 'കുറച്ച് കാണുക';
+
+  @override
   String get homeOpenNow => 'ഇപ്പോൾ തുറന്നത്';
 
   @override
@@ -621,6 +624,20 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'ഏറ്റവും കൂടുതൽ സബ്സ്ക്രൈബ് ചെയ്തത്';
+
+  @override
+  String get homeAllotment => 'വരാനിരിക്കുന്ന അലോട്ട്മെന്റ്';
+
+  @override
+  String get allotToday => 'ഇന്ന്';
+
+  @override
+  String get allotTomorrow => 'നാളെ';
+
+  @override
+  String allotInDays(int count) {
+    return '$count ദിവസത്തിൽ';
+  }
 
   @override
   String get homeLiveTitle => 'ലൈവും വരാനിരിക്കുന്നതും';

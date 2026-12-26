@@ -597,6 +597,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get seeMore => 'আরও দেখুন';
 
   @override
+  String get seeLess => 'কম দেখুন';
+
+  @override
   String get homeOpenNow => 'এখন খোলা';
 
   @override
@@ -618,6 +621,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'সবচেয়ে বেশি সাবস্ক্রাইব্ড';
+
+  @override
+  String get homeAllotment => 'আসন্ন অ্যালটমেন্ট';
+
+  @override
+  String get allotToday => 'আজ';
+
+  @override
+  String get allotTomorrow => 'আগামীকাল';
+
+  @override
+  String allotInDays(int count) {
+    return '$count দিনে';
+  }
 
   @override
   String get homeLiveTitle => 'লাইভ ও আসন্ন';

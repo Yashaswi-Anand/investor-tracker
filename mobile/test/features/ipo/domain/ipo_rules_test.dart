@@ -287,6 +287,53 @@ void main() {
     });
   });
 
+  group('UpcomingAllotments', () {
+    Ipo waiting(
+      String slug,
+      String? allotment, {
+      IpoStatus status = IpoStatus.closed,
+    }) => Ipo(
+      slug: slug,
+      name: slug,
+      status: status,
+      allotmentDate: allotment == null ? null : d(allotment),
+    );
+    const pick = UpcomingAllotments();
+
+    test('today and later, soonest first, then by name', () {
+      final picks = pick([
+        waiting('later', '2026-11-12'),
+        waiting('b', '2026-11-09'),
+        waiting('yesterday', '2026-11-07'),
+        waiting('a', '2026-11-09'),
+        waiting('today', '2026-11-08', status: IpoStatus.allotment),
+        waiting('done', '2026-11-06', status: IpoStatus.allotment),
+        waiting('undated', null),
+      ], today);
+      expect(slugs(picks), ['today', 'a', 'b', 'later']);
+    });
+
+    test('only issues whose bidding is over', () {
+      final picks = pick([
+        for (final status in IpoStatus.values)
+          waiting(status.name, '2026-11-10', status: status),
+      ], today);
+      expect(slugs(picks), ['allotment', 'closed']);
+    });
+
+    test('the day turns at midnight in India, not on the phone', () {
+      final ipos = [waiting('x', '2026-12-28')];
+      List<Ipo> at(DateTime utc) => pick(ipos, CalendarDate.istOf(utc));
+      // 23:59 IST on the 28th, then 00:00 IST on the 29th.
+      expect(at(DateTime.utc(2026, 12, 28, 18, 29)), hasLength(1));
+      expect(at(DateTime.utc(2026, 12, 28, 18, 30)), isEmpty);
+      // Across the year's end.
+      final january = [waiting('y', '2027-01-01')];
+      expect(pick(january, d('2026-12-31')), hasLength(1));
+      expect(pick(january, d('2027-01-02')), isEmpty);
+    });
+  });
+
   group('CarouselIpos', () {
     test('only open and upcoming issues, however few there are', () {
       final picks = const CarouselIpos()([

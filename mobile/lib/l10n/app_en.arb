@@ -307,6 +307,7 @@
   "actionRegistrar": "Registrar website",
   "seeAll": "See all",
   "seeMore": "See more",
+  "seeLess": "See less",
   "homeOpenNow": "Open now",
   "homeUpcoming": "Upcoming",
   "homeNoneOpen": "No issue open today",
@@ -321,6 +322,17 @@
   },
   "homeTopGmp": "Top GMP",
   "homeTopSubscribed": "Top subscribed",
+  "homeAllotment": "Upcoming allotment",
+  "allotToday": "Today",
+  "allotTomorrow": "Tomorrow",
+  "allotInDays": "In {count} days",
+  "@allotInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeLiveTitle": "Live and upcoming",
   "ipoNotFound": "This IPO isn't in our list.",
   "loading": "Loading",

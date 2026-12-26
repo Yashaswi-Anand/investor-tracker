@@ -339,7 +339,7 @@ Code flag `lib/core/constants/features.dart`: `Features.allotmentCheck = false`
 ### 6.6 Screens
 
 Home (banners, hero carousel of open and upcoming IPOs only (`CarouselIpos`), Open now/Upcoming tiles, Top
-subscribed, live list, latest 5 news, See more buttons) · IPO list (filters,
+subscribed (open only), Upcoming allotment (closed, allotment today or later), live list, latest 5 news, See more buttons) · IPO list (filters,
 sorts, search; cards with countdown ring, Fresh/OFS issue bar, blinking LIVE
 pill) · IPO detail (hero, KPIs, charts, subscription, application sizes,
 registrar "Check allotment" button that opens the registrar's own page from the

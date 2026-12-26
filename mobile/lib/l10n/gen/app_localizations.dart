@@ -1152,6 +1152,12 @@ abstract class AppLocalizations {
   /// **'See more'**
   String get seeMore;
 
+  /// No description provided for @seeLess.
+  ///
+  /// In en, this message translates to:
+  /// **'See less'**
+  String get seeLess;
+
   /// No description provided for @homeOpenNow.
   ///
   /// In en, this message translates to:
@@ -1193,6 +1199,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top subscribed'**
   String get homeTopSubscribed;
+
+  /// No description provided for @homeAllotment.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming allotment'**
+  String get homeAllotment;
+
+  /// No description provided for @allotToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get allotToday;
+
+  /// No description provided for @allotTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get allotTomorrow;
+
+  /// No description provided for @allotInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'In {count} days'**
+  String allotInDays(int count);
 
   /// No description provided for @homeLiveTitle.
   ///

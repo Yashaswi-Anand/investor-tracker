@@ -599,6 +599,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get seeMore => 'మరిన్ని చూడండి';
 
   @override
+  String get seeLess => 'తక్కువ చూడండి';
+
+  @override
   String get homeOpenNow => 'ఇప్పుడు ఓపెన్';
 
   @override
@@ -620,6 +623,20 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'ఎక్కువ సబ్‌స్క్రైబ్ అయినవి';
+
+  @override
+  String get homeAllotment => 'రాబోయే అలాట్‌మెంట్';
+
+  @override
+  String get allotToday => 'ఈ రోజు';
+
+  @override
+  String get allotTomorrow => 'రేపు';
+
+  @override
+  String allotInDays(int count) {
+    return '$count రోజుల్లో';
+  }
 
   @override
   String get homeLiveTitle => 'లైవ్ మరియు రాబోయేవి';

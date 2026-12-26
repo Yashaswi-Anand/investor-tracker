@@ -598,6 +598,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeMore => 'See more';
 
   @override
+  String get seeLess => 'See less';
+
+  @override
   String get homeOpenNow => 'Open now';
 
   @override
@@ -619,6 +622,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'Top subscribed';
+
+  @override
+  String get homeAllotment => 'Upcoming allotment';
+
+  @override
+  String get allotToday => 'Today';
+
+  @override
+  String get allotTomorrow => 'Tomorrow';
+
+  @override
+  String allotInDays(int count) {
+    return 'In $count days';
+  }
 
   @override
   String get homeLiveTitle => 'Live and upcoming';

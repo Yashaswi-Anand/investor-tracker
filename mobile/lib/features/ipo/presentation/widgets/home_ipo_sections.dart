@@ -134,7 +134,230 @@ class MarketSummarySection extends ConsumerWidget {
               ),
             ),
           ],
+          const UpcomingAllotmentCard(),
         ],
+      ),
+    );
+  }
+}
+
+/// Issues that have closed for bidding and are waiting for allotment, with
+/// the day it is due. Nothing at all while no issue is waiting.
+class UpcomingAllotmentCard extends ConsumerStatefulWidget {
+  const UpcomingAllotmentCard({super.key});
+
+  /// Rows shown until the arrow is tapped.
+  static const int collapsed = 2;
+
+  @override
+  ConsumerState<UpcomingAllotmentCard> createState() =>
+      _UpcomingAllotmentCardState();
+}
+
+class _UpcomingAllotmentCardState extends ConsumerState<UpcomingAllotmentCard> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ipos = ref.watch(upcomingAllotmentsProvider);
+    if (ipos.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final market = MarketColors.of(context);
+    final today = ref.watch(istTodayProvider);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final hidden = ipos.length - UpcomingAllotmentCard.collapsed;
+    final shown = _all ? ipos : ipos.take(UpcomingAllotmentCard.collapsed);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Row(
+                children: [
+                  Icon(Icons.event_note_rounded, size: 20, color: market.warn),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.homeAllotment,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            AnimatedSize(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final ipo in shown)
+                    ListTile(
+                      key: ValueKey('allotment-${ipo.slug}'),
+                      title: Text(
+                        ipo.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(
+                        [
+                          boardLabel(l10n, ipo.board),
+                          if (ipo.closeDate != null)
+                            '${l10n.statusClosed} ${Fmt.date(ipo.closeDate)}',
+                        ].join(' · '),
+                      ),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            Fmt.weekday(ipo.allotmentDate),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            switch (today.daysUntil(ipo.allotmentDate!)) {
+                              0 => l10n.allotToday,
+                              1 => l10n.allotTomorrow,
+                              final days => l10n.allotInDays(days),
+                            },
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: ipo.allotmentDate == today
+                                  ? market.up
+                                  : muted,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      onTap: () => context.push(RoutePaths.ipoDetail(ipo.slug)),
+                    ),
+                ],
+              ),
+            ),
+            if (hidden > 0)
+              _ExpandRow(
+                hidden: hidden,
+                expanded: _all,
+                onTap: () => setState(() => _all = !_all),
+              )
+            else
+              const SizedBox(height: 4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The foot of a shortened list: "See more" and how many on the left, a
+/// round arrow on the right that turns over once the list is open.
+class _ExpandRow extends StatelessWidget {
+  const _ExpandRow({
+    required this.hidden,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final int hidden;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final label = expanded ? l10n.seeLess : l10n.seeMore;
+    return Semantics(
+      button: true,
+      expanded: expanded,
+      label: expanded ? label : '$label, +$hidden',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: scheme.primary.withValues(alpha: 0.07),
+        child: InkWell(
+          key: const ValueKey('allotment-expand'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (!expanded) ...[
+                  const SizedBox(width: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      child: Text(
+                        '+$hidden',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: BrandColors.gradient(scheme),
+                    ),
+                  ),
+                  child: AnimatedRotation(
+                    turns: expanded ? 0.5 : 0,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: scheme.onPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

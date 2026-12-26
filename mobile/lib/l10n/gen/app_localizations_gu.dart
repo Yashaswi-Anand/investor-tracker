@@ -598,6 +598,9 @@ class AppLocalizationsGu extends AppLocalizations {
   String get seeMore => 'વધુ જુઓ';
 
   @override
+  String get seeLess => 'ઓછું જુઓ';
+
+  @override
   String get homeOpenNow => 'હમણાં ખુલ્લા';
 
   @override
@@ -619,6 +622,20 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'સૌથી વધુ સબ્સ્ક્રાઇબ્ડ';
+
+  @override
+  String get homeAllotment => 'આવનારા એલોટમેન્ટ';
+
+  @override
+  String get allotToday => 'આજે';
+
+  @override
+  String get allotTomorrow => 'આવતીકાલે';
+
+  @override
+  String allotInDays(int count) {
+    return '$count દિવસમાં';
+  }
 
   @override
   String get homeLiveTitle => 'લાઇવ અને આવનારા';

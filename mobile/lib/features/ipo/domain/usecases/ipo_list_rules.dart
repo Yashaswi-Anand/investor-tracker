@@ -124,6 +124,29 @@ final class HighRatedIpos {
   }
 }
 
+/// Issues whose bidding is over and whose allotment is still to come, for
+/// Home's "Upcoming allotment" card: the soonest first.
+///
+/// Today counts as still to come. Only a date is published, never an hour,
+/// so nothing says during the day whether the result is out. The scraper
+/// moves an issue to [IpoStatus.allotment] as that day begins, which is why
+/// both statuses are read and the date decides. An issue with no allotment
+/// date is left out rather than guessed at.
+final class UpcomingAllotments {
+  const UpcomingAllotments();
+
+  List<Ipo> call(Iterable<Ipo> ipos, CalendarDate today) => [
+    for (final ipo in ipos)
+      if (ipo.status == IpoStatus.closed || ipo.status == IpoStatus.allotment)
+        if (ipo.allotmentDate case final date? when !date.isBefore(today)) ipo,
+  ]..sort(_byDate);
+
+  static int _byDate(Ipo a, Ipo b) {
+    final byDate = a.allotmentDate!.compareTo(b.allotmentDate!);
+    return byDate != 0 ? byDate : a.displayName.compareTo(b.displayName);
+  }
+}
+
 /// The issues a reader can still apply for, for Home's carousel while GMP is
 /// hidden (see `hideGmpCarouselProvider`): open and upcoming ones, never a
 /// closed, allotment or listed one.

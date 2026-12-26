@@ -597,6 +597,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get seeMore => 'மேலும் பார்';
 
   @override
+  String get seeLess => 'குறைவாகப் பார்க்க';
+
+  @override
   String get homeOpenNow => 'இப்போது திறந்துள்ளது';
 
   @override
@@ -618,6 +621,20 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'அதிக சந்தா';
+
+  @override
+  String get homeAllotment => 'வரவிருக்கும் அலாட்மென்ட்';
+
+  @override
+  String get allotToday => 'இன்று';
+
+  @override
+  String get allotTomorrow => 'நாளை';
+
+  @override
+  String allotInDays(int count) {
+    return '$count நாட்களில்';
+  }
 
   @override
   String get homeLiveTitle => 'நேரடி மற்றும் வரவிருக்கும்';

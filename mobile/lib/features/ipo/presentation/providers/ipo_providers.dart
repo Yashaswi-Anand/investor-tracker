@@ -177,6 +177,14 @@ final hotIposProvider = Provider<List<Ipo>>((ref) {
       : const HotIpos()(ipos);
 });
 
+/// Bidding over, allotment today or later. Recomputed at IST midnight.
+final upcomingAllotmentsProvider = Provider<List<Ipo>>(
+  (ref) => const UpcomingAllotments()(
+    ref.watch(sortedIposProvider),
+    ref.watch(istTodayProvider),
+  ),
+);
+
 final marketSummaryProvider = Provider<MarketSummary>(
   (ref) => MarketSummary.of(ref.watch(sortedIposProvider)),
 );

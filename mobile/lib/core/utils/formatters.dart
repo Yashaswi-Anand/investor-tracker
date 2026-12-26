@@ -63,6 +63,11 @@ abstract final class Fmt {
     return pattern.format(date.toUtcDateTime());
   }
 
+  /// "Mon, 2 Nov": the weekday too, for a day the reader has to wait for.
+  static String weekday(CalendarDate? date, {String? locale}) => date == null
+      ? dash
+      : DateFormat('EEE, d MMM', locale).format(date.toUtcDateTime());
+
   /// "5 Nov, 8:11 am" for a timestamp, in IST.
   static String stamp(DateTime? instant, {String? locale}) {
     if (instant == null) return dash;

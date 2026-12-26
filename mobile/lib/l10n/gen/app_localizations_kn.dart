@@ -599,6 +599,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get seeMore => 'ಇನ್ನಷ್ಟು ನೋಡಿ';
 
   @override
+  String get seeLess => 'ಕಡಿಮೆ ನೋಡಿ';
+
+  @override
   String get homeOpenNow => 'ಈಗ ತೆರೆದಿದೆ';
 
   @override
@@ -620,6 +623,20 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get homeTopSubscribed => 'ಹೆಚ್ಚು ಚಂದಾದಾರಿಕೆ';
+
+  @override
+  String get homeAllotment => 'ಮುಂಬರುವ ಅಲಾಟ್‌ಮೆಂಟ್';
+
+  @override
+  String get allotToday => 'ಇಂದು';
+
+  @override
+  String get allotTomorrow => 'ನಾಳೆ';
+
+  @override
+  String allotInDays(int count) {
+    return '$count ದಿನಗಳಲ್ಲಿ';
+  }
 
   @override
   String get homeLiveTitle => 'ಲೈವ್ ಮತ್ತು ಮುಂಬರುವ';
