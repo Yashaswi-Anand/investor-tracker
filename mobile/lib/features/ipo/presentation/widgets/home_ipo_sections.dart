@@ -52,37 +52,41 @@ class MarketSummarySection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _CountTile(
-                  icon: Icons.bolt_rounded,
-                  tint: MarketColors.of(context).up,
-                  label: l10n.homeOpenNow,
-                  count: summary.open.length,
-                  caption: summary.open.isEmpty
-                      ? l10n.homeNoneOpen
-                      : summary.open
-                            .take(2)
-                            .map((ipo) => ipo.displayName)
-                            .join(' · '),
-                  onTap: () => openList(IpoStatus.open),
+          // As tall as the taller one: a caption may take one line or two.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _CountTile(
+                    icon: Icons.bolt_rounded,
+                    tint: MarketColors.of(context).up,
+                    label: l10n.homeOpenNow,
+                    count: summary.open.length,
+                    caption: summary.open.isEmpty
+                        ? l10n.homeNoneOpen
+                        : summary.open
+                              .take(2)
+                              .map((ipo) => ipo.displayName)
+                              .join(' · '),
+                    onTap: () => openList(IpoStatus.open),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _CountTile(
-                  icon: Icons.event_available_rounded,
-                  tint: Theme.of(context).colorScheme.primary,
-                  label: l10n.homeUpcoming,
-                  count: summary.upcoming.length,
-                  caption: summary.upcoming.isEmpty
-                      ? l10n.homeNoneUpcoming
-                      : l10n.homeNext(summary.upcoming.first.displayName),
-                  onTap: () => openList(IpoStatus.upcoming),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _CountTile(
+                    icon: Icons.event_available_rounded,
+                    tint: Theme.of(context).colorScheme.primary,
+                    label: l10n.homeUpcoming,
+                    count: summary.upcoming.length,
+                    caption: summary.upcoming.isEmpty
+                        ? l10n.homeNoneUpcoming
+                        : l10n.homeNext(summary.upcoming.first.displayName),
+                    onTap: () => openList(IpoStatus.upcoming),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (tops.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -265,7 +269,7 @@ class _UpcomingAllotmentCardState extends ConsumerState<UpcomingAllotmentCard> {
 }
 
 /// The foot of a shortened list: "See more" and how many on the left, a
-/// round arrow on the right that turns over once the list is open.
+/// down arrow at the right edge that turns over once the list is open.
 class _ExpandRow extends StatelessWidget {
   const _ExpandRow({
     required this.hidden,
@@ -298,60 +302,57 @@ class _ExpandRow extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: Row(
               children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                if (!expanded) ...[
-                  const SizedBox(width: 8),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      child: Text(
-                        '+$hidden',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w800,
+                // Takes all the width the arrow leaves, so the arrow is at
+                // the edge. A Spacer would share it with the label instead.
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                    ),
+                      if (!expanded) ...[
+                        const SizedBox(width: 8),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              '+$hidden',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-                const Spacer(),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: BrandColors.gradient(scheme),
-                    ),
-                  ),
-                  child: AnimatedRotation(
-                    turns: expanded ? 0.5 : 0,
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: scheme.onPrimary,
-                    ),
+                ),
+                const SizedBox(width: 8),
+                AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  child: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 28,
+                    color: scheme.primary,
                   ),
                 ),
               ],

@@ -103,17 +103,14 @@ void main() {
     ];
     expect(names(), ['Co 1', 'Co 2']);
     expect(inCard(find.text('+3')), findsOneWidget);
-    // The words on the left, the arrow at the right edge.
+    // The words start at the left edge, the arrow ends at the right one.
+    final row = tester.getRect(arrow);
+    final icon = inCard(find.byIcon(Icons.keyboard_arrow_down_rounded));
     expect(
-      tester.getCenter(inCard(find.text('See more'))).dx,
-      lessThan(tester.getCenter(arrow).dx),
+      tester.getRect(inCard(find.text('See more'))).left - row.left,
+      closeTo(16, 1),
     );
-    expect(
-      tester
-          .getCenter(inCard(find.byIcon(Icons.keyboard_arrow_down_rounded)))
-          .dx,
-      greaterThan(tester.getCenter(arrow).dx),
-    );
+    expect(row.right - tester.getRect(icon).right, closeTo(16, 1));
 
     await tester.tap(arrow);
     await tester.pumpAndSettle();
@@ -133,6 +130,26 @@ void main() {
     ]);
     expect(inCard(find.byType(ListTile)), findsNWidgets(2));
     expect(find.byKey(const ValueKey('allotment-expand')), findsNothing);
+  });
+
+  testWidgets('Open now and Upcoming are equally tall', (tester) async {
+    // One caption fits a line, the other needs two.
+    const long = 'Conceptia Information Technologies';
+    await show(tester, [
+      waiting(long, '2026-11-18', status: IpoStatus.upcoming),
+    ]);
+    Rect tile(String caption) => tester.getRect(
+      find.ancestor(of: find.text(caption), matching: find.byType(Card)).first,
+    );
+    final open = tile('No issue open today');
+    final upcoming = tile('Next: $long');
+    expect(
+      tester.getSize(find.text('No issue open today')).height,
+      isNot(tester.getSize(find.text('Next: $long')).height),
+    );
+    expect(open.height, upcoming.height);
+    expect(open.top, upcoming.top);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a row opens the IPO', (tester) async {
