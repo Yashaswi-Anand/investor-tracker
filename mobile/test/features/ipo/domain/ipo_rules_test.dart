@@ -262,38 +262,73 @@ void main() {
   });
 
   group('HighRatedIpos', () {
-    test('open issues first, by total subscription', () {
+    test('open issues only, by total subscription', () {
       final picks = const HighRatedIpos()([
         subscribed('low', IpoStatus.open, 1.5),
         subscribed('high', IpoStatus.open, 40),
-        subscribed('mid', IpoStatus.open, 12.4),
-        subscribed('closed-huge', IpoStatus.closed, 300),
-      ]);
-      // Three open issues meet the minimum: no top-up from closed ones.
-      expect(slugs(picks), ['high', 'mid', 'low']);
-    });
-
-    test('tops up with closed and allotment issues, never others', () {
-      final picks = const HighRatedIpos()([
-        subscribed('open', IpoStatus.open, 2),
-        subscribed('closed', IpoStatus.closed, 80),
+        subscribed('upcoming', IpoStatus.upcoming, null),
+        subscribed('closed', IpoStatus.closed, 300),
         subscribed('allotment', IpoStatus.allotment, 150),
         subscribed('listed', IpoStatus.listed, 500),
-        subscribed('upcoming', IpoStatus.upcoming, 9),
       ]);
-      expect(slugs(picks), ['open', 'allotment', 'closed']);
+      expect(slugs(picks), ['high', 'low']);
     });
 
     test('only a positive subscription counts, and the limit holds', () {
       final picks = const HighRatedIpos(limit: 2)([
         subscribed('none', IpoStatus.open, null),
         subscribed('zero', IpoStatus.open, 0),
-        subscribed('a', IpoStatus.closed, 3),
-        subscribed('b', IpoStatus.closed, 5),
-        subscribed('c', IpoStatus.allotment, 4),
+        subscribed('a', IpoStatus.open, 3),
+        subscribed('b', IpoStatus.open, 5),
+        subscribed('c', IpoStatus.open, 4),
       ]);
       expect(slugs(picks), ['b', 'c']);
       expect(const HighRatedIpos()([listedIpo(), upcomingSme()]), isEmpty);
+    });
+  });
+
+  group('CarouselIpos', () {
+    test('only open and upcoming issues, however few there are', () {
+      final picks = const CarouselIpos()([
+        subscribed('closed', IpoStatus.closed, 300),
+        subscribed('allotment', IpoStatus.allotment, 150),
+        subscribed('listed', IpoStatus.listed, 500),
+        subscribed('upcoming', IpoStatus.upcoming, null),
+        subscribed('open', IpoStatus.open, 2),
+      ]);
+      expect(slugs(picks), ['open', 'upcoming']);
+      expect(const CarouselIpos()([listedIpo()]), isEmpty);
+    });
+
+    test('open by subscription, one with no figure after a zero', () {
+      final picks = const CarouselIpos()([
+        subscribed('none', IpoStatus.open, null),
+        subscribed('zero', IpoStatus.open, 0),
+        subscribed('low', IpoStatus.open, 1.5),
+        subscribed('high', IpoStatus.open, 40),
+      ]);
+      expect(slugs(picks), ['high', 'low', 'zero', 'none']);
+    });
+
+    test('many open issues still leave room for upcoming ones', () {
+      final open = [
+        for (var i = 9; i > 0; i--)
+          subscribed('o$i', IpoStatus.open, i.toDouble()),
+      ];
+      final upcoming = [
+        for (var i = 1; i < 4; i++) subscribed('u$i', IpoStatus.upcoming, null),
+      ];
+      const pick = CarouselIpos();
+      expect(slugs(pick([...upcoming, ...open])), [
+        'o9',
+        'o8',
+        'o7',
+        'o6',
+        'u1',
+        'u2',
+      ]);
+      expect(pick(open), hasLength(6));
+      expect(pick(upcoming), hasLength(3));
     });
   });
 
@@ -405,10 +440,10 @@ void main() {
       subscribed('allot-sme', IpoStatus.allotment, 30, board: IpoBoard.sme),
       subscribed('listed-sme', IpoStatus.listed, 400, board: IpoBoard.sme),
     ]);
-    // An open issue wins its board; with none open, the most subscribed
-    // of the just-closed ones fills in.
+    // A board with nothing open has no leader; closed ones never fill in.
     expect(summary.topSubscribedMainboard!.slug, 'open-main');
-    expect(summary.topSubscribedSme!.slug, 'allot-sme');
+    expect(summary.topSubscribedSme, isNull);
+    expect(slugs(summary.subscriptionLeaders), ['open-main']);
     expect(MarketSummary.of([listedIpo()]).topSubscribedMainboard, isNull);
   });
 

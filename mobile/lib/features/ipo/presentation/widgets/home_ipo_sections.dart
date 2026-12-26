@@ -21,7 +21,8 @@ import 'ipo_ui.dart';
 
 /// Open now, upcoming, and the best GMP per board: the three things people
 /// open the app to check. While the site owner has GMP hidden, the most
-/// subscribed issue per board takes the GMP card's place.
+/// subscribed open issue per board takes the GMP card's place; the card is
+/// left out while nothing is open.
 class MarketSummarySection extends ConsumerWidget {
   const MarketSummarySection({super.key});
 

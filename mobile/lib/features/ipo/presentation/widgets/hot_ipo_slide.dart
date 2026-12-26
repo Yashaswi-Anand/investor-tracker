@@ -20,7 +20,7 @@ const _mint = Color(0xFF5EE6A8);
 const _amber = Color(0xFFFFC56B);
 
 /// One high-GMP issue as a carousel slide for Home — or, while the site
-/// owner has GMP hidden ([hideGmp]), one highly subscribed issue.
+/// owner has GMP hidden ([hideGmp]), one open or upcoming issue.
 CarouselSlide hotIpoSlide(
   BuildContext context,
   Ipo ipo,
@@ -35,9 +35,10 @@ CarouselSlide hotIpoSlide(
     title: [
       ipo.displayName,
       statusLabel(l10n, ipo.status),
-      if (hideGmp)
-        '${l10n.labelSubscription} ${Fmt.times(ipo.subscriptionTotal)}'
-      else
+      if (hideGmp) ...[
+        if (_hasFigure(ipo))
+          '${l10n.labelSubscription} ${Fmt.times(ipo.subscriptionTotal)}',
+      ] else
         '${l10n.labelGmp} ${Fmt.inr(ipo.gmp)}'
             '${percent == null ? '' : ' (${Fmt.percent(percent)})'}',
       ?countdown,
@@ -46,6 +47,11 @@ CarouselSlide hotIpoSlide(
     child: HotIpoCard(ipo: ipo, countdown: countdown, hideGmp: hideGmp),
   );
 }
+
+/// Bidding has not started on an upcoming issue, and an open one may have no
+/// figure yet: neither has a subscription to show.
+bool _hasFigure(Ipo ipo) =>
+    ipo.status == IpoStatus.open && ipo.subscriptionTotal != null;
 
 class HotIpoCard extends StatelessWidget {
   const HotIpoCard({
@@ -58,7 +64,7 @@ class HotIpoCard extends StatelessWidget {
   final Ipo ipo;
   final String? countdown;
 
-  /// Rated by subscription instead of GMP, and showing that figure.
+  /// Showing subscription, where there is one, instead of GMP.
   final bool hideGmp;
 
   @override
@@ -66,6 +72,8 @@ class HotIpoCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final percent = ipo.gmpPercent;
+    // Only an issue with bids on it is "rated"; any other says its status.
+    final rated = _hasFigure(ipo) && ipo.subscriptionTotal! > 0;
     final dates = ipo.openDate == null
         ? null
         : '${Fmt.date(ipo.openDate)} – ${Fmt.date(ipo.closeDate)}';
@@ -106,17 +114,25 @@ class HotIpoCard extends StatelessWidget {
                   Row(
                     children: [
                       _Tag(
-                        icon: hideGmp
+                        icon: !hideGmp
+                            ? Icons.local_fire_department_rounded
+                            : rated
                             ? Icons.star_rounded
-                            : Icons.local_fire_department_rounded,
-                        label: hideGmp ? l10n.hotRated : l10n.hotGmp,
+                            : Icons.event_rounded,
+                        label: !hideGmp
+                            ? l10n.hotGmp
+                            : rated
+                            ? l10n.hotRated
+                            : statusLabel(l10n, ipo.status),
                         color: _amber,
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       if (countdown != null)
-                        Flexible(
+                        // All the room beside the tag: a Spacer here would
+                        // take half of it and cut the countdown short.
+                        Expanded(
                           child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               const Icon(
                                 Icons.schedule_rounded,
@@ -169,7 +185,26 @@ class HotIpoCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      if (hideGmp)
+                      if (hideGmp && !_hasFigure(ipo))
+                        // No bids to show; the size of the issue is known.
+                        if (ipo.issueSizeCrore == null)
+                          const SizedBox.shrink()
+                        else
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _Caption(l10n.labelIssueSize),
+                              Text(
+                                issueSize(ipo),
+                                style: text.titleSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          )
+                      else if (hideGmp)
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,

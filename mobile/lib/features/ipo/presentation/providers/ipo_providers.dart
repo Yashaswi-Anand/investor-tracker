@@ -168,12 +168,12 @@ final filteredIposProvider = Provider<FilteredIpos>(
   ),
 );
 
-/// Home's carousel slides: the highest-GMP upcoming issues, or the most
-/// subscribed ones while GMP is hidden.
+/// Home's carousel slides: open and upcoming issues only. Ranked by GMP, or
+/// by [CarouselIpos] while GMP is hidden.
 final hotIposProvider = Provider<List<Ipo>>((ref) {
   final ipos = ref.watch(sortedIposProvider);
   return ref.watch(hideGmpCarouselProvider)
-      ? const HighRatedIpos()(ipos)
+      ? const CarouselIpos()(ipos)
       : const HotIpos()(ipos);
 });
 

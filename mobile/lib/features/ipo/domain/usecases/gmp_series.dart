@@ -99,8 +99,8 @@ final class MarketSummary {
   final Ipo? topMainboard;
   final Ipo? topSme;
 
-  /// The most subscribed issue per board — open, else just closed — shown
-  /// in place of the GMP leaders while GMP is hidden.
+  /// The most subscribed open issue per board, shown in place of the GMP
+  /// leaders while GMP is hidden. Null when none is open with bids on it.
   final Ipo? topSubscribedMainboard;
   final Ipo? topSubscribedSme;
 
@@ -142,10 +142,9 @@ final class MarketSummary {
       return top;
     }
 
-    Ipo? mostSubscribed(IpoBoard board) => const HighRatedIpos(
-      limit: 1,
-      minimum: 1,
-    )(sorted.where((ipo) => ipo.board == board)).firstOrNull;
+    Ipo? mostSubscribed(IpoBoard board) => const HighRatedIpos(limit: 1)(
+      sorted.where((ipo) => ipo.board == board),
+    ).firstOrNull;
 
     return MarketSummary(
       open: [

@@ -120,8 +120,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final l10n = AppLocalizations.of(context);
     final sections = ref.watch(visibleHomeSectionsProvider);
     final banners = ref.watch(activeBannersProvider);
-    // The highest-GMP upcoming issues ride in the same carousel, after the
-    // server's banners — the most subscribed ones while GMP is hidden.
+    // Open and upcoming issues ride in the same carousel, after the server's
+    // banners.
     final today = ref.watch(istTodayProvider);
     final hideGmp = ref.watch(hideGmpCarouselProvider);
     final hot = [

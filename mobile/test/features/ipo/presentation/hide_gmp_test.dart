@@ -77,8 +77,8 @@ void main() {
   ) async {
     await pumpWith(tester, GmpVisibility.all);
 
-    // The carousel: rated by subscription, labelled "High Rated".
-    expect(find.byType(HotIpoCard), findsOneWidget);
+    // The carousel: the open issue is rated by subscription.
+    expect(find.byType(HotIpoCard), findsWidgets);
     expect(find.text('HIGH RATED'), findsOneWidget);
     expect(find.text('HIGH GMP'), findsNothing);
     expect(
@@ -101,6 +101,53 @@ void main() {
     expect(find.textContaining('since yesterday'), findsNothing);
     expect(find.byType(SubscriptionValue), findsWidgets);
   });
+
+  testWidgets('the carousel holds open and upcoming issues only', (
+    tester,
+  ) async {
+    await pumpWith(tester, GmpVisibility.all);
+    final slides = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(hotIposProvider);
+    expect(slides.map((ipo) => ipo.status).toSet(), {
+      IpoStatus.open,
+      IpoStatus.upcoming,
+    });
+  });
+
+  testWidgets('an upcoming slide says so, with no rating or subscription', (
+    tester,
+  ) async {
+    await pumpWith(
+      tester,
+      GmpVisibility.all,
+      ipos: FakeIpoRepository(ipos: [upcomingSme(), listedIpo()]),
+    );
+    Finder onSlide(Finder f) =>
+        find.descendant(of: find.byType(HotIpoCard), matching: f);
+    expect(find.byType(HotIpoCard), findsOneWidget);
+    expect(onSlide(find.text('UPCOMING')), findsOneWidget);
+    expect(onSlide(find.text('HIGH RATED')), findsNothing);
+    expect(onSlide(find.text('SUBSCRIPTION')), findsNothing);
+    expect(onSlide(find.text('—')), findsNothing);
+  });
+
+  for (final width in [360.0, 412.0]) {
+    testWidgets('an upcoming slide fits a ${width.toInt()} px phone', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, 900);
+      await pumpWith(
+        tester,
+        GmpVisibility.all,
+        ipos: FakeIpoRepository(ipos: [upcomingSme()]),
+      );
+      expect(find.byType(HotIpoCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('every switch off: home still shows GMP', (tester) async {
     await pumpWith(tester, GmpVisibility.none);

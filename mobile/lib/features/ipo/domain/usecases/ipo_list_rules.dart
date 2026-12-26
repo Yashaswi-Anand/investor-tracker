@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../../../core/constants/features.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../entities/ipo.dart';
@@ -97,35 +99,74 @@ final class HotIpos {
   }
 }
 
-/// The most subscribed issues, for Home's carousel when the site owner has
-/// GMP switched off for it (see `hideGmpCarouselProvider`).
+/// The most subscribed open issues, for Home's "Top subscribed" card.
 ///
-/// Ranked by total subscription. Open issues first, since that is where
-/// bidding is happening; when fewer than [minimum] qualify, issues that
-/// have just closed (bidding over, allotment pending or out) top it up.
-/// Only a positive figure counts: an issue with no bids yet says nothing.
+/// Open ones only: bidding on an upcoming issue has not started, and a
+/// closed or allotted one can no longer be applied for. Only a positive
+/// figure counts: an issue with no bids yet says nothing.
 final class HighRatedIpos {
-  const HighRatedIpos({this.limit = 4, this.minimum = 3});
+  const HighRatedIpos({this.limit = 4});
 
   final int limit;
-  final int minimum;
 
   List<Ipo> call(Iterable<Ipo> ipos) {
-    List<Ipo> rated(Set<IpoStatus> statuses) => [
+    final rated = [
       for (final ipo in ipos)
-        if (statuses.contains(ipo.status) && (ipo.subscriptionTotal ?? 0) > 0)
+        if (ipo.status == IpoStatus.open && (ipo.subscriptionTotal ?? 0) > 0)
           ipo,
     ]..sort(_bySubscription);
-    final picks = rated({IpoStatus.open});
-    if (picks.length < minimum) {
-      picks.addAll(rated({IpoStatus.closed, IpoStatus.allotment}));
-    }
-    return picks.take(limit).toList();
+    return rated.take(limit).toList();
   }
 
   static int _bySubscription(Ipo a, Ipo b) {
     final byTotal = b.subscriptionTotal!.compareTo(a.subscriptionTotal!);
     return byTotal != 0 ? byTotal : a.displayName.compareTo(b.displayName);
+  }
+}
+
+/// The issues a reader can still apply for, for Home's carousel while GMP is
+/// hidden (see `hideGmpCarouselProvider`): open and upcoming ones, never a
+/// closed, allotment or listed one.
+///
+/// Open issues lead, the most subscribed first; one with no figure yet sinks
+/// below those that have one. Upcoming issues follow, soonest first. When
+/// many are open, [upcomingSlots] places are still kept for upcoming ones.
+final class CarouselIpos {
+  const CarouselIpos({this.limit = 6, this.upcomingSlots = 2});
+
+  final int limit;
+  final int upcomingSlots;
+
+  List<Ipo> call(Iterable<Ipo> ipos) {
+    final open = [
+      for (final ipo in ipos)
+        if (ipo.status == IpoStatus.open) ipo,
+    ]..sort(_bySubscription);
+    final upcoming = [
+      for (final ipo in ipos)
+        if (ipo.status == IpoStatus.upcoming) ipo,
+    ]..sort(_byOpenDate);
+    final kept = min(upcoming.length, upcomingSlots);
+    final picks = open.take(limit - kept).toList();
+    return picks..addAll(upcoming.take(limit - picks.length));
+  }
+
+  static int _bySubscription(Ipo a, Ipo b) {
+    final byTotal = (b.subscriptionTotal ?? -1).compareTo(
+      a.subscriptionTotal ?? -1,
+    );
+    return byTotal != 0 ? byTotal : a.displayName.compareTo(b.displayName);
+  }
+
+  static int _byOpenDate(Ipo a, Ipo b) {
+    final aOpen = a.openDate;
+    final bOpen = b.openDate;
+    if (aOpen != bOpen) {
+      if (aOpen == null) return 1;
+      if (bOpen == null) return -1;
+      return aOpen.compareTo(bOpen);
+    }
+    return a.displayName.compareTo(b.displayName);
   }
 }
 
