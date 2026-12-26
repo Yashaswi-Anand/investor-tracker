@@ -208,9 +208,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     width: i == _page ? 18 : 6,
                     height: 6,
                     decoration: BoxDecoration(
+                      // Not the outline colour: on the light page that is
+                      // the background's own shade, and the dots vanish.
                       color: i == _page
                           ? scheme.primary
-                          : scheme.outlineVariant,
+                          : scheme.primary.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:investor/core/providers/core_providers.dart';
+import 'package:investor/core/theme/app_theme.dart';
 import 'package:investor/features/app_config/domain/entities/app_banner.dart';
+import 'package:investor/features/app_config/domain/entities/theme_spec.dart';
 import 'package:investor/features/app_config/presentation/widgets/banner_carousel.dart';
 import 'package:investor/l10n/gen/app_localizations.dart';
 
@@ -26,10 +28,12 @@ Future<void> pumpCarousel(
   List<AppBanner> items = banners,
   Duration? autoAdvance,
   void Function(AppBanner)? onOpen,
+  ThemeData? theme,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [networkImagesEnabledProvider.overrideWithValue(false)],
     child: MaterialApp(
+      theme: theme,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -48,6 +52,33 @@ void main() {
     await pumpCarousel(tester);
     expect(find.text('Check allotment'), findsOneWidget);
   });
+
+  // The page behind the dots, as measured on a phone in the light theme.
+  for (final (name, theme, page) in [
+    (
+      'light',
+      AppTheme.light(const ThemeSpec(), remoteFonts: false),
+      0xFFC4D6DD,
+    ),
+    ('dark', AppTheme.dark(const ThemeSpec(), remoteFonts: false), 0xFF0B0F12),
+  ]) {
+    testWidgets('every dot stands out from the $name page', (tester) async {
+      await pumpCarousel(tester, theme: theme);
+      final dots = [
+        for (final dot in tester.widgetList<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        ))
+          (dot.decoration! as BoxDecoration).color!,
+      ];
+      expect(dots, hasLength(banners.length));
+      final behind = Color(page);
+      for (final dot in dots) {
+        final a = Color.alphaBlend(dot, behind).computeLuminance() + 0.05;
+        final b = behind.computeLuminance() + 0.05;
+        expect(a > b ? a / b : b / a, greaterThan(1.8));
+      }
+    });
+  }
 
   testWidgets('tapping a banner with a link opens it', (tester) async {
     AppBanner? opened;
