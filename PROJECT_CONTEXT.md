@@ -274,7 +274,7 @@ json_serializable (`dart run build_runner build`), shared_preferences,
 cached_network_image, google_fonts, firebase_core / cloud_firestore /
 firebase_messaging / firebase_remote_config, in_app_update, share_plus,
 url_launcher, intl. `firebase_auth` and `google_sign_in` are declared but
-**unused — the app has no sign-in.** Version in `pubspec.yaml` (now `1.3.1+5`).
+**unused — the app has no sign-in.** Version in `pubspec.yaml` (now `1.4.0+6`).
 
 Flutter is **not on PATH** on the owner's PC: use `C:\src\flutter\bin\flutter`.
 
@@ -643,7 +643,7 @@ for secrets and personal emails (public repo).
 3. Veritas GMP data bug (offered, not started).
 4. The small SEO fixes in §12; refresh stale docs.
 
-**Owner's own tasks:** build/upload release 1.3.1 (Closed testing) and then set
+**Owner's own tasks:** build/upload release 1.4.0 (Closed testing) and then set
 `latest_app_version`; native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.
