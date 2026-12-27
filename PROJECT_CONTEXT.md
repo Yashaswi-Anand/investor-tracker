@@ -644,8 +644,8 @@ for secrets and personal emails (public repo).
 3. Veritas GMP data bug (offered, not started).
 4. The small SEO fixes in §12; refresh stale docs.
 
-**Owner's own tasks:** build/upload release 1.4.0 (Closed testing) and then set
-`latest_app_version`; native-speaker review of new strings in 9 languages; send
+**Owner's own tasks:** send the Play store listing and Data safety drafts for
+review (1.4.0 is live in Closed testing since 27 Dec 2026); native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.
 
