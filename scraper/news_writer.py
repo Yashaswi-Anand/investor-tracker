@@ -137,12 +137,26 @@ def fetch_feed():
 
 
 # --------------------------------------------------------------------------
-# Matching a story to an IPO (same rules as web/lib/news.js nameTokens)
+# Matching a story to an IPO (same rules as web/lib/news-match.js)
 # --------------------------------------------------------------------------
 _STOPWORDS = {
     "limited", "ltd", "india", "indian", "private", "pvt", "company", "co",
     "industries", "enterprises", "group", "the", "and", "of", "services",
     "solutions", "technologies", "tech", "projects", "international",
+}
+
+
+# Places and everyday words that also start a company's name. "Plants in
+# Gujarat" is not a story about Gujarat Victory Forgings, and "National Stock
+# Exchange" in passing is not one about its IPO. Same list in
+# web/lib/news-match.js and the app's news_matching.dart.
+_COMMON_LEADS = {
+    "ahmedabad", "andhra", "bengal", "bharat", "bombay", "chennai", "deccan",
+    "delhi", "gujarat", "himalayan", "hyderabad", "karnataka", "kerala", "kolkata",
+    "madras", "maharashtra", "mumbai", "punjab", "rajasthan", "asset", "bench",
+    "cloud", "crystal", "digital", "energy", "finance", "global", "german",
+    "glass", "green", "mother", "national", "orient", "power", "priority",
+    "purple", "shree", "shriram", "social", "steel",
 }
 
 
@@ -160,25 +174,33 @@ def _whole(word):
     return re.compile(rf"(^|[^a-z0-9]){re.escape(word)}([^a-z0-9]|$)", re.I)
 
 
+def _names(story, tokens):
+    if not tokens:
+        return False
+    title = story["title"]
+    hay = f"{title} {story['summary']}"
+    lead = _whole(tokens[0])
+    if len(tokens) == 1:
+        return bool(lead.search(hay))
+    second = _whole(tokens[1])
+    if tokens[0] in _COMMON_LEADS:
+        return bool(lead.search(title) and second.search(title))
+    if lead.search(hay) and second.search(hay):
+        return True
+    return len(tokens[0]) >= 6 and bool(lead.search(title))
+
+
 def match_ipo(story, ipos):
     """The IPO this story is about, or None.
 
     The company's leading distinctive word must appear as a whole word, and
-    its second one too where the name has one (unless the first is long
-    enough to be unambiguous). A wrong match would put another company's
-    figures into an article, so ambiguity means no match.
+    its second one too where the name has one. The first is enough alone only
+    if it is long, not an everyday word, and in the HEADLINE: a summary also
+    names places, rivals and lead managers. A name that starts with a place or
+    an everyday word needs both words in the headline. A wrong match would put
+    another company's figures into an article, so ambiguity means no match.
     """
-    hay = f"{story['title']} {story['summary']}"
-    hits = []
-    for ipo in ipos:
-        tokens = name_tokens(ipo)
-        if not tokens or not _whole(tokens[0]).search(hay):
-            continue
-        if len(tokens) > 1 and not (
-            _whole(tokens[1]).search(hay) or len(tokens[0]) >= 6
-        ):
-            continue
-        hits.append(ipo)
+    hits = [ipo for ipo in ipos if _names(story, name_tokens(ipo))]
     return hits[0] if len(hits) == 1 else None
 
 

@@ -85,6 +85,28 @@ def test_match_ipo_whole_words_and_ambiguity():
     assert nw.match_ipo(s, [ACME, twin]) is None
 
 
+def test_match_ipo_place_name_in_passing_is_not_a_match():
+    # Published 26 Dec 2026 under Gujarat Victory Forgings.
+    gujarat = {"slug": "gvf", "name": "Gujarat Victory Forgings Limited"}
+    nse = {"slug": "nse", "name": "National Stock Exchange of India Limited"}
+    jakson = {
+        "title": "Diesel generator manufacturer Jakson Powergen confidentially files IPO papers",
+        "summary": "Plants in Gujarat and Maharashtra support production. "
+                   "Shares will list on the National Stock Exchange.",
+    }
+    assert nw.match_ipo(jakson, [gujarat, nse]) is None
+    own = {"title": "Gujarat Victory Forgings IPO opens", "summary": ""}
+    assert nw.match_ipo(own, [gujarat, nse]) is gujarat
+
+
+def test_match_ipo_long_lead_alone_must_be_in_the_headline():
+    sagar = {"slug": "sagar", "name": "Sagarika Defence Engineering Limited"}
+    assert nw.match_ipo({"title": "Sagarika IPO opens", "summary": ""}, [sagar]) is sagar
+    assert nw.match_ipo({"title": "Zeta IPO opens", "summary": "Rival Sagarika fell."}, [sagar]) is None
+    assert nw.match_ipo(
+        {"title": "SME issue opens", "summary": "Sagarika Defence opens today."}, [sagar]) is sagar
+
+
 def test_ipo_facts_drops_empty_fields():
     facts = nw.ipo_facts(ACME)
     assert facts["price_band_rupees"] == "260 to 274"

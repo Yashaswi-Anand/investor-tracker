@@ -2,8 +2,8 @@ import '../../../ipo/domain/entities/ipo.dart';
 import '../entities/news_article.dart';
 
 /// Which headlines are about which IPO — a port of `nameTokens`,
-/// `matchNews` and `companiesInTheNews` in web/lib/news.js and
-/// web/app/news/page.jsx. Change one, change the other.
+/// `matchNews` and `companiesInTheNews` in web/lib/news-match.js
+/// and web/app/news/page.jsx. Change one, change the other.
 
 /// Words too common to identify a company on their own.
 const Set<String> _stopwords = {
@@ -29,6 +29,52 @@ const Set<String> _stopwords = {
   'international',
 };
 
+/// Places and everyday words that also start a company's name. "Plants in
+/// Gujarat" is not a story about Gujarat Victory Forgings. Same list in
+/// web/lib/news-match.js and scraper/news_writer.py.
+const Set<String> _commonLeads = {
+  'ahmedabad',
+  'andhra',
+  'bengal',
+  'bharat',
+  'bombay',
+  'chennai',
+  'deccan',
+  'delhi',
+  'gujarat',
+  'himalayan',
+  'hyderabad',
+  'karnataka',
+  'kerala',
+  'kolkata',
+  'madras',
+  'maharashtra',
+  'mumbai',
+  'punjab',
+  'rajasthan',
+  'asset',
+  'bench',
+  'cloud',
+  'crystal',
+  'digital',
+  'energy',
+  'finance',
+  'global',
+  'german',
+  'glass',
+  'green',
+  'mother',
+  'national',
+  'orient',
+  'power',
+  'priority',
+  'purple',
+  'shree',
+  'shriram',
+  'social',
+  'steel',
+};
+
 /// The distinctive words in a company's name, in order.
 ///
 /// "Hy-Tech Engineers Limited" → ["hy-tech", "engineers"]. Legal suffixes
@@ -51,8 +97,10 @@ List<String> nameTokens(Ipo ipo) {
 /// The leading distinctive word must appear as a whole word — substring
 /// matching put "ABH" inside "abhi", and a story filed under the wrong
 /// company is worse than none on a page people read before spending money.
-/// A second token, where the name has one, must appear too, unless the
-/// first is long enough (six letters) to be distinctive alone.
+/// A second token, where the name has one, must appear too. The first is
+/// enough alone only if it is long (six letters), not an everyday word, and
+/// in the headline. A name that starts with a place or an everyday word
+/// needs both words in the headline.
 List<NewsArticle> matchNews(Iterable<NewsArticle> articles, Ipo ipo) {
   final tokens = nameTokens(ipo);
 
@@ -67,21 +115,25 @@ List<NewsArticle> matchNews(Iterable<NewsArticle> articles, Ipo ipo) {
     for (final article in articles)
       if (article.ipoSlug != null
           ? article.ipoSlug == ipo.slug
-          : lead != null &&
-                _matches(
-                  '${article.title} ${article.summary}',
-                  lead,
-                  second,
-                  tokens,
-                ))
+          : lead != null && _matches(article, lead, second, tokens.first))
         article,
   ];
 }
 
-bool _matches(String hay, RegExp lead, RegExp? second, List<String> tokens) {
-  if (!lead.hasMatch(hay)) return false;
-  if (second == null) return true;
-  return second.hasMatch(hay) || tokens.first.length >= 6;
+bool _matches(
+  NewsArticle article,
+  RegExp lead,
+  RegExp? second,
+  String leadWord,
+) {
+  final title = article.title;
+  final hay = '$title ${article.summary}';
+  if (second == null) return lead.hasMatch(hay);
+  if (_commonLeads.contains(leadWord)) {
+    return lead.hasMatch(title) && second.hasMatch(title);
+  }
+  if (lead.hasMatch(hay) && second.hasMatch(hay)) return true;
+  return leadWord.length >= 6 && lead.hasMatch(title);
 }
 
 /// A company with stories, for the news filter.

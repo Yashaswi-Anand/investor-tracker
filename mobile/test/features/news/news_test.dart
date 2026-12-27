@@ -135,6 +135,20 @@ void main() {
       expect(matchNews([story('Sitaram files papers')], ipo), hasLength(1));
     });
 
+    test('a place named in passing is not the company', () {
+      const ipo = Ipo(slug: 'gvf', name: 'Gujarat Victory Forgings Limited');
+      const jakson = NewsArticle(
+        title: 'Jakson Powergen files papers',
+        summary: 'Plants in Gujarat support production.',
+        link: 'https://x.com/3',
+      );
+      expect(matchNews([jakson, story('Gujarat IPOs grow')], ipo), isEmpty);
+      expect(
+        matchNews([story('Gujarat Victory Forgings IPO opens')], ipo),
+        hasLength(1),
+      );
+    });
+
     test('companies in the news: live issues only, most covered first', () {
       final companies = companiesInTheNews(
         [
