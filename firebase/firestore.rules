@@ -12,6 +12,8 @@ rules_version = '2';
 //   site_config/hidden_ipos              IPOs an admin hid (public read)
 //   error_logs/{id}                      what went wrong, for admins (no
 //                                        personal data; see web/lib/error-log.js)
+//   private/error_log                    the key that may write to it (no
+//                                        client access at all)
 //
 // A PAN is a government identifier, so these rules are the guarantee, not the
 // client. The client's checks are a convenience; anything that reaches the
@@ -187,19 +189,28 @@ service cloud.firestore {
     // The error log (web/lib/error-log.js), read on /configuration?tab=errors.
     // One document per kind of error; the id is a hash of where it came
     // from, its message and its route, so repeats add to `count` instead of
-    // piling up. Browsers, the website's server and the app write here
-    // without signing in — an error on a signed-out page is still an error —
-    // so the shape is pinned and every field is capped. The scraper and
-    // GitHub Actions write with the service account, which these rules do
-    // not govern (sources "backend" and "action").
+    // piling up.
     //
-    // Anyone may add one to a count: same source and message, the count
-    // exactly one more, the time the server's. Recurring reopens an entry
-    // (resolved back to false). Only an admin may read, mark fixed or delete.
+    // Only the website's server writes here through these rules, for itself
+    // and for its visitors' browsers (web/app/api/error-log). It proves who
+    // it is with `key`, which must equal the one in private/error_log: a
+    // document made by hand in the console, matched by no rule below and so
+    // readable by no client. No such document, or no key: no write. The
+    // scraper and GitHub Actions write with the service account, which these
+    // rules do not govern (sources "backend" and "action"). The app reports
+    // to Crashlytics; versions up to 1.4.0 tried here and are now refused.
+    //
+    // A repeat adds exactly one to the count and reopens the entry (resolved
+    // back to false). Only an admin may read, mark fixed or delete.
+    function hasLogKey(d) {
+      return d.key is string && d.key.size() >= 24
+        && d.key == get(/databases/$(database)/documents/private/error_log).data.key;
+    }
+
     function validLog(d) {
       return d.keys().hasOnly(['source', 'level', 'message', 'where', 'detail',
-                               'version', 'count', 'lastAt', 'resolved'])
-        && d.source in ['web', 'server', 'app']
+                               'version', 'count', 'lastAt', 'resolved', 'key'])
+        && d.source in ['web', 'server']
         && d.level in ['error', 'warning']
         && d.message is string && d.message.size() > 0 && d.message.size() <= 500
         && d.where is string && d.where.size() <= 300
@@ -207,12 +218,13 @@ service cloud.firestore {
         && d.version is string && d.version.size() <= 60
         && d.count is int
         && d.lastAt == request.time
-        && d.resolved == false;
+        && d.resolved == false
+        && hasLogKey(d);
     }
 
     match /error_logs/{id} {
       allow get, list, delete: if isAdmin();
-      allow create: if id.matches('^(web|server|app)-[0-9a-f]{16}$')
+      allow create: if id.matches('^(web|server)-[0-9a-f]{16}$')
         && validLog(request.resource.data)
         && request.resource.data.count == 1;
       allow update: if (validLog(request.resource.data)
@@ -220,7 +232,7 @@ service cloud.firestore {
           && request.resource.data.message == resource.data.message
           && request.resource.data.count == resource.data.count + 1
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['count', 'lastAt', 'where', 'detail', 'version', 'level', 'resolved']))
+               .hasOnly(['count', 'lastAt', 'where', 'detail', 'version', 'level', 'resolved', 'key']))
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])
           && request.resource.data.resolved is bool);

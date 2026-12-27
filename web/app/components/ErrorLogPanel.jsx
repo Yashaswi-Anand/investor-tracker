@@ -2,10 +2,11 @@
 
 /**
  * The Errors tab of /configuration: everything that went wrong on the
- * website, its server, the app, the scraper and GitHub Actions, newest first
+ * website, its server, the scraper and GitHub Actions, newest first
  * (lib/error-log.js explains how it is collected). The same failure is one
  * row with a count. "Mark fixed" puts a row away; if it happens again it
- * comes back by itself.
+ * comes back by itself. "App" holds reports from versions up to 1.4.0; newer
+ * ones are in Firebase Crashlytics.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -16,7 +17,7 @@ const SOURCES = [
   { key: "all", label: "All" },
   { key: "web", label: "Website" },
   { key: "server", label: "Web server" },
-  { key: "app", label: "App" },
+  { key: "app", label: "App (old)" },
   { key: "backend", label: "Scraper" },
   { key: "action", label: "GitHub Actions" },
 ];
