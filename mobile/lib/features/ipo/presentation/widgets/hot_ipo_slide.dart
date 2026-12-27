@@ -71,7 +71,6 @@ class HotIpoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final percent = ipo.gmpPercent;
     // Only an issue with bids on it is "rated"; any other says its status.
     final rated = _hasFigure(ipo) && ipo.subscriptionTotal! > 0;
     final dates = ipo.openDate == null
@@ -185,118 +184,42 @@ class HotIpoCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      if (hideGmp && !_hasFigure(ipo))
-                        // No bids to show; the size of the issue is known.
-                        if (ipo.issueSizeCrore == null)
-                          const SizedBox.shrink()
-                        else
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _Caption(l10n.labelIssueSize),
-                              Text(
-                                issueSize(ipo),
-                                style: text.titleSmall?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          )
-                      else if (hideGmp)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _Caption(l10n.labelSubscription),
-                            Text(
-                              Fmt.times(ipo.subscriptionTotal),
-                              style: text.headlineSmall?.copyWith(
-                                color: _mint,
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                        )
-                      else
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _Caption(l10n.labelGmp),
-                            Row(
+                      // Each side has half the row and shrinks to fit it: in
+                      // a long language on a narrow phone the two labels
+                      // together are wider than the slide.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.bottomStart,
+                          child: _headline(context),
+                        ),
+                      ),
+                      if (ipo.minInvestment != null) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.bottomEnd,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                _Caption(l10n.labelMinInvestment),
                                 Text(
-                                  Fmt.inr(ipo.gmp),
-                                  style: text.headlineSmall?.copyWith(
-                                    color: _mint,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.1,
+                                  Fmt.inr(ipo.minInvestment),
+                                  style: text.titleSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
-                                if (percent != null) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: _mint.withValues(alpha: 0.18),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.trending_up_rounded,
-                                          size: 14,
-                                          color: _mint,
-                                        ),
-                                        const SizedBox(width: 3),
-                                        Text(
-                                          Fmt.percent(percent),
-                                          style: text.labelMedium?.copyWith(
-                                            color: _mint,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
                               ],
                             ),
-                          ],
+                          ),
                         ),
-                      const Spacer(),
-                      if (ipo.minInvestment != null)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _Caption(l10n.labelMinInvestment),
-                            Text(
-                              Fmt.inr(ipo.minInvestment),
-                              style: text.titleSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                      ],
                     ],
                   ),
                 ],
@@ -305,6 +228,98 @@ class HotIpoCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// The slide's one big figure, bottom left.
+  Widget _headline(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final percent = ipo.gmpPercent;
+    if (hideGmp && !_hasFigure(ipo)) {
+      // No bids to show; the size of the issue is known.
+      if (ipo.issueSizeCrore == null) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Caption(l10n.labelIssueSize),
+          Text(
+            issueSize(ipo),
+            style: text.titleSmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+    }
+    if (hideGmp) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Caption(l10n.labelSubscription),
+          Text(
+            Fmt.times(ipo.subscriptionTotal),
+            style: text.headlineSmall?.copyWith(
+              color: _mint,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Caption(l10n.labelGmp),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              Fmt.inr(ipo.gmp),
+              style: text.headlineSmall?.copyWith(
+                color: _mint,
+                fontWeight: FontWeight.w800,
+                height: 1.1,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (percent != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: _mint.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.trending_up_rounded,
+                      size: 14,
+                      color: _mint,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      Fmt.percent(percent),
+                      style: text.labelMedium?.copyWith(
+                        color: _mint,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }

@@ -659,72 +659,75 @@ class _MetricPicker extends StatelessWidget {
             for (final (key, label, icon) in options)
               Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Semantics(
-                  button: true,
+                child: RevealWhenSelected(
                   selected: key == active,
-                  child: Pressable(
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => onSelect(key),
-                        child: AnimatedContainer(
-                          duration: duration,
-                          curve: Motion.enter,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            gradient: key == active
-                                ? LinearGradient(
-                                    colors: [
-                                      scheme.primary,
-                                      Color.lerp(
+                  child: Semantics(
+                    button: true,
+                    selected: key == active,
+                    child: Pressable(
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => onSelect(key),
+                          child: AnimatedContainer(
+                            duration: duration,
+                            curve: Motion.enter,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              gradient: key == active
+                                  ? LinearGradient(
+                                      colors: [
                                         scheme.primary,
-                                        const Color(0xFF52B2D5),
-                                        0.55,
-                                      )!,
-                                    ],
-                                  )
-                                : null,
-                            boxShadow: key == active
-                                ? [
-                                    BoxShadow(
-                                      color: scheme.primary.withValues(
-                                        alpha: 0.35,
+                                        Color.lerp(
+                                          scheme.primary,
+                                          const Color(0xFF52B2D5),
+                                          0.55,
+                                        )!,
+                                      ],
+                                    )
+                                  : null,
+                              boxShadow: key == active
+                                  ? [
+                                      BoxShadow(
+                                        color: scheme.primary.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
                                       ),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                icon,
-                                size: 16,
-                                color: key == active
-                                    ? Colors.white
-                                    : scheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 6),
-                              AnimatedDefaultTextStyle(
-                                duration: duration,
-                                style: theme.textTheme.labelLarge!.copyWith(
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  icon,
+                                  size: 16,
                                   color: key == active
                                       ? Colors.white
                                       : scheme.onSurfaceVariant,
-                                  fontWeight: key == active
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
                                 ),
-                                child: Text(label),
-                              ),
-                            ],
+                                const SizedBox(width: 6),
+                                AnimatedDefaultTextStyle(
+                                  duration: duration,
+                                  style: theme.textTheme.labelLarge!.copyWith(
+                                    color: key == active
+                                        ? Colors.white
+                                        : scheme.onSurfaceVariant,
+                                    fontWeight: key == active
+                                        ? FontWeight.w800
+                                        : FontWeight.w600,
+                                  ),
+                                  child: Text(label),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

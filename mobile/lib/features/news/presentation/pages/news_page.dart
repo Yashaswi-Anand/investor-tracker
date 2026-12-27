@@ -115,19 +115,25 @@ class _NewsList extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Row(
                   children: [
-                    _CompanyPill(
-                      label: l10n.newsAll,
+                    RevealWhenSelected(
                       selected: selected == null,
-                      onTap: () => filter.select(null),
+                      child: _CompanyPill(
+                        label: l10n.newsAll,
+                        selected: selected == null,
+                        onTap: () => filter.select(null),
+                      ),
                     ),
                     for (final company in companies) ...[
                       const SizedBox(width: 8),
-                      _CompanyPill(
-                        label: company.ipo.displayName,
-                        count: company.articles.length,
-                        monogram: true,
+                      RevealWhenSelected(
                         selected: selected == company.ipo.slug,
-                        onTap: () => filter.select(company.ipo.slug),
+                        child: _CompanyPill(
+                          label: company.ipo.displayName,
+                          count: company.articles.length,
+                          monogram: true,
+                          selected: selected == company.ipo.slug,
+                          onTap: () => filter.select(company.ipo.slug),
+                        ),
                       ),
                     ],
                   ],

@@ -439,11 +439,14 @@ class _StatusToggle extends ConsumerWidget {
             children: [
               for (final (index, status) in _toggleStatuses.indexed) ...[
                 if (index > 0) const SizedBox(width: 8),
-                _StatusPill(
-                  label: statusLabel(l10n, status),
+                RevealWhenSelected(
                   selected: index == selected,
-                  onTap: () =>
-                      ref.read(ipoFilterProvider.notifier).setStatus(status),
+                  child: _StatusPill(
+                    label: statusLabel(l10n, status),
+                    selected: index == selected,
+                    onTap: () =>
+                        ref.read(ipoFilterProvider.notifier).setStatus(status),
+                  ),
                 ),
               ],
             ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:investor/core/router/app_router.dart';
+import 'package:investor/core/widgets/arrow_scroller.dart';
 import 'package:investor/core/widgets/skeleton.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
 import 'package:investor/features/ipo/domain/entities/ipo.dart';
@@ -336,8 +337,6 @@ void main() {
       ipoRepository: repo(),
     );
     await go(tester, '/ipo');
-    // Narrowed once the list is on screen: Home's carousel has an overflow
-    // of its own at this width, which is not what this test is about.
     tester.view.physicalSize = const Size(320, 700);
     tester.view.devicePixelRatio = 1;
     await tester.pumpAndSettle();
@@ -354,6 +353,34 @@ void main() {
       find.descendant(of: toggle, matching: find.byType(Scrollable)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the chosen status slides fully into view', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    await pumpInvestorApp(
+      tester,
+      config: const AppConfig(),
+      now: now,
+      ipoRepository: repo(),
+    );
+    await go(tester, '/ipo');
+    final toggle = find.byKey(const ValueKey('ipo-status-toggle'));
+    final row = find.descendant(of: toggle, matching: find.byType(Scrollable));
+    for (final status in ['Upcoming', 'Allotment', 'Listed', 'Open']) {
+      final label = find.descendant(of: toggle, matching: find.text(status));
+      await tester.ensureVisible(label);
+      await tester.pumpAndSettle();
+      await tester.tap(label);
+      await tester.pumpAndSettle();
+      final seen = tester.getRect(row);
+      final pill = tester.getRect(
+        find.ancestor(of: label, matching: find.byType(RevealWhenSelected)),
+      );
+      expect(pill.left, greaterThanOrEqualTo(seen.left), reason: status);
+      expect(pill.right, lessThanOrEqualTo(seen.right), reason: status);
+    }
   });
 
   testWidgets('the list says when it is the saved copy', (tester) async {

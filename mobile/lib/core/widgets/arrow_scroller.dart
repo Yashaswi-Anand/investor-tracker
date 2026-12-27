@@ -111,6 +111,69 @@ class _ArrowScrollerState extends State<ArrowScroller> {
   }
 }
 
+/// Keeps the chosen item of an [ArrowScroller] in full view: when [selected]
+/// turns true, the row slides until the item is in the middle, or as near to
+/// it as the row's ends allow. Only the row moves, never the page around it.
+class RevealWhenSelected extends StatefulWidget {
+  const RevealWhenSelected({
+    required this.selected,
+    required this.child,
+    super.key,
+  });
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<RevealWhenSelected> createState() => _RevealWhenSelectedState();
+}
+
+class _RevealWhenSelectedState extends State<RevealWhenSelected> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _schedule();
+  }
+
+  @override
+  void didUpdateWidget(RevealWhenSelected oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) _schedule();
+  }
+
+  void _schedule() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_reveal());
+  });
+
+  Future<void> _reveal() async {
+    await _slide(Motion.medium);
+    // Sliding can bring in an arrow, which takes room from the row and would
+    // cut the item at its end again. By now the arrow is there: settle once
+    // more against the room that is left.
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    await _slide(Motion.quick);
+  }
+
+  Future<void> _slide(Duration duration) async {
+    if (!mounted || !widget.selected) return;
+    final box = context.findRenderObject();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (box == null || !box.attached || position == null) return;
+    // A finger on the row wins.
+    if (position.isScrollingNotifier.value) return;
+    await position.ensureVisible(
+      box,
+      alignment: 0.5,
+      duration: Motion.reduced(context) ? Duration.zero : duration,
+      curve: Motion.enter,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// A round arrow at one end of an [ArrowScroller]; folds away when there is
 /// nothing more that way.
 class _Arrow extends StatelessWidget {
