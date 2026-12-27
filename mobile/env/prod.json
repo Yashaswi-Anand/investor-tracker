@@ -18,5 +18,10 @@
   "FIREBASE_IOS_API_KEY": "",
   "FIREBASE_IOS_APP_ID": "",
   "FIREBASE_IOS_BUNDLE_ID": "com.socialriser.investor",
-  "GOOGLE_SERVER_CLIENT_ID": ""
+  "GOOGLE_SERVER_CLIENT_ID": "",
+  "ADMOB_ENABLED": false,
+  "ADMOB_APP_ID": "",
+  "ADMOB_UNIT_LIST": "",
+  "ADMOB_UNIT_DETAIL": "",
+  "ADMOB_UNIT_ARTICLE": ""
 }

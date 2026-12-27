@@ -45,6 +45,7 @@
     "show_news": true,
     "show_quick_links": true,
     "show_onboarding": true,
+    "show_ads": true,
     "maintenance": false
   },
   "min_app_version": "1.0.0",

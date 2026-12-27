@@ -1281,4 +1281,10 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get playUpdateReadyMessage =>
       'இன்ஸ்டால் முடிக்க ரீஸ்டார்ட் செய்யுங்கள்.';
+
+  @override
+  String get adLabel => 'விளம்பரம்';
+
+  @override
+  String get adChoices => 'விளம்பர விருப்பங்கள்';
 }

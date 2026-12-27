@@ -12,6 +12,8 @@ import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../ads/ad_rules.dart';
+import '../../../ads/ad_slot.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
@@ -320,15 +322,24 @@ class _ListBodyState extends ConsumerState<_ListBody> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             sliver: SliverList.separated(
-              itemCount: filtered.ipos.length,
+              // The list, then the ad slot (nothing at all while ads are off).
+              itemCount: filtered.ipos.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) => ContentWidth(
-                child: EntranceFade(
-                  // Keyed by IPO, so a new filter replays the entrance.
-                  key: ValueKey(filtered.ipos[index].slug),
-                  index: index,
-                  child: IpoCard(ipo: filtered.ipos[index], hideGmp: hideGmp),
-                ),
+                child: index == filtered.ipos.length
+                    ? const AdSlot(
+                        placement: AdPlacement.ipoList,
+                        clearance: 140,
+                      )
+                    : EntranceFade(
+                        // Keyed by IPO, so a new filter replays the entrance.
+                        key: ValueKey(filtered.ipos[index].slug),
+                        index: index,
+                        child: IpoCard(
+                          ipo: filtered.ipos[index],
+                          hideGmp: hideGmp,
+                        ),
+                      ),
               ),
             ),
           ),

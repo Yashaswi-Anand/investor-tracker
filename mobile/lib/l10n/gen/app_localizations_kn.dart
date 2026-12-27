@@ -1282,4 +1282,10 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get playUpdateReadyMessage =>
       'ಇನ್‌ಸ್ಟಾಲ್ ಪೂರ್ಣಗೊಳಿಸಲು ರೀಸ್ಟಾರ್ಟ್ ಮಾಡಿ.';
+
+  @override
+  String get adLabel => 'ಜಾಹೀರಾತು';
+
+  @override
+  String get adChoices => 'ಜಾಹೀರಾತು ಆಯ್ಕೆಗಳು';
 }

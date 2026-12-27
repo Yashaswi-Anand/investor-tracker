@@ -1279,4 +1279,10 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get playUpdateReadyMessage =>
       'ఇన్‌స్టాల్ పూర్తి చేయడానికి రీస్టార్ట్ చేయండి.';
+
+  @override
+  String get adLabel => 'ప్రకటన';
+
+  @override
+  String get adChoices => 'ప్రకటనల ఎంపికలు';
 }

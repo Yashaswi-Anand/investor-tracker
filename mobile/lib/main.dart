@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'config/env.dart';
 import 'config/firebase_setup.dart';
 import 'core/errors/error_reporter.dart';
 import 'core/providers/core_providers.dart';
@@ -21,11 +22,11 @@ Future<void> main() async {
     initFirebase(),
   ).wait;
 
-  // Uncaught errors go to the admin error log on the website
-  // (/configuration?tab=errors). Release builds only, and only with Firebase.
-  ErrorReporter.install(
+  // Uncaught errors go to Firebase Crashlytics. Release builds only, and only
+  // with Firebase.
+  await ErrorReporter.install(
     firebaseReady: firebaseReady,
-    version: '${packageInfo.version}+${packageInfo.buildNumber}',
+    flavor: Env.flavor.name,
   );
 
   runApp(

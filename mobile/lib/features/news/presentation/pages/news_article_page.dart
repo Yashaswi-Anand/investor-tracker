@@ -11,6 +11,8 @@ import '../../../../core/router/route_paths.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../ads/ad_rules.dart';
+import '../../../ads/ad_slot.dart';
 import '../../domain/entities/news_article.dart';
 import '../providers/news_providers.dart';
 import '../widgets/news_tile.dart';
@@ -212,6 +214,7 @@ class _ArticleBody extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
+                const AdSlot(placement: AdPlacement.article),
               ],
             ),
           ),

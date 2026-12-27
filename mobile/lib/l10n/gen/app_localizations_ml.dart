@@ -1284,4 +1284,10 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get playUpdateReadyMessage =>
       'ഇൻസ്റ്റാൾ പൂർത്തിയാക്കാൻ റീസ്റ്റാർട്ട് ചെയ്യുക.';
+
+  @override
+  String get adLabel => 'പരസ്യം';
+
+  @override
+  String get adChoices => 'പരസ്യ ഓപ്ഷനുകൾ';
 }

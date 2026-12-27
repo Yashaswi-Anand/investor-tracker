@@ -43,6 +43,8 @@ dependencies:
   share_plus: ^13.3.1
   firebase_messaging: ^17.1.0
   in_app_update: ^5.0.0
+  firebase_crashlytics: ^6.2.0
+  google_mobile_ads: ^9.3.0
 
 dev_dependencies:
   flutter_test:

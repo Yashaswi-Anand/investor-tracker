@@ -377,5 +377,7 @@
   "updatePointQuick": "ਇੱਕ ਮਿੰਟ ਤੋਂ ਘੱਟ ਸਮਾਂ ਲੱਗਦਾ ਹੈ",
   "updatePointSafe": "ਤੁਹਾਡੇ ਅਲਰਟ ਅਤੇ ਸੈਟਿੰਗਾਂ ਉਵੇਂ ਹੀ ਰਹਿਣਗੀਆਂ",
   "updatePointFree": "Google Play ਤੇ ਮੁਫ਼ਤ",
-  "playUpdateReadyMessage": "ਇੰਸਟਾਲ ਪੂਰਾ ਕਰਨ ਲਈ ਰੀਸਟਾਰਟ ਕਰੋ।"
+  "playUpdateReadyMessage": "ਇੰਸਟਾਲ ਪੂਰਾ ਕਰਨ ਲਈ ਰੀਸਟਾਰਟ ਕਰੋ।",
+  "adLabel": "ਇਸ਼ਤਿਹਾਰ",
+  "adChoices": "ਇਸ਼ਤਿਹਾਰ ਵਿਕਲਪ"
 }

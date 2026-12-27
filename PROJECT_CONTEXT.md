@@ -302,7 +302,7 @@ full-screen `/ipo/:slug`, `/news/:slug`; `/onboarding`, `/settings`,
 - Alert history: Supabase `notification_events` (status sent).
 - News: website `/api/news`. Quotes: `/api/quote/{symbol}`. Documents: `/api/doc/{slug}/{kind}`.
 - Firestore reads: `site_config/display` (GMP visibility), `site_config/hidden_ipos`.
-  Writes: `push_devices/{deviceId}`, `error_logs`.
+  Writes: `push_devices/{deviceId}`. Errors go to Crashlytics (§9.4).
 - Offline: network-first, last copy cached in prefs with a stale notice.
 
 ### 6.4 Flavors and env
@@ -439,7 +439,7 @@ app (Firestore) and `notify.py`.
 `label`, server-time `consentAt`, opt-in `nightly` + `nightlyAt`);
 `settings/notifications`; `allotments/{slug}_{PAN}` (PAN must be saved;
 validated result) · `admins/{uid}` read-own · `site_config/*` public read, admin
-write · `error_logs` create/increment with pinned shape, admin read ·
+write · `error_logs` create/increment only with the server's key, admin read ·
 `push_devices/{id}` write-only. Deploy: `firebase deploy --only firestore:rules`
 from `firebase/` (owner does this).
 
@@ -545,10 +545,23 @@ Every Python workflow ends with `error_log.py action-failed` on failure.
 
 ### 9.4 Error log
 
-One place for failures from website (browser), server (`instrumentation.js`),
-app (`ErrorReporter`), scraper and Actions: Firestore `error_logs`, deduped by
-hash with a count, PII scrubbed (PANs, emails, tokens). Viewed at
-`/configuration?tab=errors` by admins.
+Failures from the website (browser and `instrumentation.js`), the scraper and
+Actions go to Firestore `error_logs`, deduped by hash with a count, PII scrubbed
+(PANs, emails, tokens). Viewed at `/configuration?tab=errors` by admins.
+
+Browsers do not write there. They post to `/api/error-log`, which checks the
+origin, caps reports per address and per hour, and writes with `ERROR_LOG_KEY`
+(hPanel, secret). The rules compare it with the `key` field of Firestore
+`private/error_log`; without a match nobody can write.
+
+The **app** reports to **Firebase Crashlytics** (`ErrorReporter`), after 1.4.0.
+There is no Crashlytics Gradle plugin: Firebase starts from Dart, so
+`build.gradle.kts` sets `com.crashlytics.RequireBuildId` to false and
+`res/raw/keep.xml` stops the shrinker dropping it. Remove either and release
+builds stop reporting.
+
+A crash before Firebase starts from Dart (the first moments of a launch) never
+reaches Crashlytics; look for those in Play Console, Android vitals.
 
 ### 9.5 Databases
 
@@ -616,7 +629,7 @@ for secrets and personal emails (public repo).
 - NSE requests present a browser User-Agent and Referer (`scraper/config.py`
   `NSE_HEADERS`, `web/lib/config.js` `NSE.headers`), which contradicts hard
   boundary 9 as written. Predates the audit; needs an owner decision.
-- `error_logs` takes unlimited unauthenticated writes (wants App Check); no CSP.
+- The website sends no Content-Security-Policy.
 - Issues can stick at `closed` with no listing date when the timetable source
   names them differently (`oravel-stays-limited` vs "OYO").
 - Never remove a git worktree that has a junction into `web/node_modules`:
@@ -644,8 +657,9 @@ for secrets and personal emails (public repo).
 3. Veritas GMP data bug (offered, not started).
 4. The small SEO fixes in §12; refresh stale docs.
 
-**Owner's own tasks:** send the Play store listing and Data safety drafts for
-review (1.4.0 is live in Closed testing since 27 Dec 2026); native-speaker review of new strings in 9 languages; send
+**Owner's own tasks:** set `ERROR_LOG_KEY` (§9.4); AdMob account and ids
+(`ADMOB.md`; ads are built and off); wait for production access, applied for
+27 Dec 2026 (1.4.0 is live in Closed testing); native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.
 

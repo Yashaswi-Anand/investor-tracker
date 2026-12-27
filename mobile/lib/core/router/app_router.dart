@@ -18,6 +18,7 @@ import '../../features/notifications/presentation/notification_history_page.dart
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../errors/error_reporter.dart';
 import '../widgets/animated_nav_bar.dart';
 import '../widgets/motion.dart';
 import '../widgets/nav_glyphs.dart';
@@ -126,6 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ),
   );
+
+  // An error report says which screen it happened on.
+  void noteScreen() => ErrorReporter.currentScreen =
+      router.routerDelegate.currentConfiguration.uri.path;
+  router.routerDelegate.addListener(noteScreen);
 
   void reevaluate(Object? _, Object? _) => router.refresh();
   ref

@@ -1277,4 +1277,10 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get playUpdateReadyMessage => 'ઇન્સ્ટોલ પૂરું કરવા રીસ્ટાર્ટ કરો.';
+
+  @override
+  String get adLabel => 'જાહેરાત';
+
+  @override
+  String get adChoices => 'જાહેરાતના વિકલ્પો';
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crashlytics looks this up by name at run time, so the resource shrinker
+     sees no use of it and would drop it. See android/app/build.gradle.kts. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@bool/com_crashlytics_RequireBuildId" />

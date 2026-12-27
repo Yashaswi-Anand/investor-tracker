@@ -1,42 +1,36 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
-/// Sends the app's uncaught errors to the admin error log: the Firestore
-/// `error_logs` collection, read on the website at /configuration?tab=errors.
+/// Sends the app's uncaught errors to Firebase Crashlytics (Firebase console,
+/// Release & Monitor, Crashlytics), which also catches native crashes that
+/// Dart never sees. Up to version 1.4.0 they went to the website's error log.
 ///
-/// The website's copy of these rules is web/lib/error-log.js, which explains
-/// the collection. In short: one document per kind of error (its id a hash
-/// of the message and screen with numbers blanked out), so the same crash on
-/// a thousand phones is one entry whose `count` goes up. PANs, email
-/// addresses, long numbers and tokens are masked before anything is sent.
+/// The message is passed through [scrub] first: PANs, email addresses, long
+/// numbers and tokens are masked. No user id is ever set.
 ///
 /// Debug builds only print. Nothing here ever throws: reporting an error must
 /// not become the error.
 class ErrorReporter {
   ErrorReporter._();
 
-  static const _collection = 'error_logs';
   static const _perLaunch = 10;
   static const _maxMessage = 500;
-  static const _maxWhere = 300;
-  static const _maxDetail = 4000;
-  static const _maxVersion = 60;
 
   static bool _enabled = false;
-  static String _version = '';
-  static int _sent = 0;
-  static final Set<String> _sentIds = <String>{};
+  static final Set<String> _sent = <String>{};
 
-  /// The screen the user is on, kept up to date by the router (optional).
+  /// The path the user is on, kept up to date by the router.
   static String currentScreen = '';
 
   /// Hooks Flutter's and the platform's error handlers. Call once, after
   /// Firebase has started; without Firebase nothing is sent.
-  static void install({required bool firebaseReady, required String version}) {
+  static Future<void> install({
+    required bool firebaseReady,
+    required String flavor,
+  }) async {
     _enabled = firebaseReady && !kDebugMode;
-    _version = version;
 
     final previousFlutter = FlutterError.onError;
     FlutterError.onError = (details) {
@@ -50,9 +44,18 @@ class ErrorReporter {
 
     final previousPlatform = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = (error, stack) {
-      report(error, stack, context: 'Uncaught (platform)');
+      report(error, stack, context: 'Uncaught (platform)', fatal: true);
       return previousPlatform?.call(error, stack) ?? true;
     };
+
+    if (!firebaseReady) return;
+    try {
+      final crashlytics = FirebaseCrashlytics.instance;
+      await crashlytics.setCrashlyticsCollectionEnabled(_enabled);
+      await crashlytics.setCustomKey('flavor', flavor);
+    } on Object catch (e) {
+      debugPrint('crashlytics: could not start ($e)');
+    }
   }
 
   /// Report one error. Safe to call from a catch block, too.
@@ -60,56 +63,38 @@ class ErrorReporter {
     Object error,
     StackTrace? stack, {
     String context = '',
-    bool warning = false,
+    bool fatal = false,
   }) {
     if (!_enabled) {
       debugPrint('error (not reported): $error');
       return;
     }
-    unawaited(_send(error, stack, context, warning));
+    unawaited(_send(error, stack, context, fatal));
   }
 
   static Future<void> _send(
     Object error,
     StackTrace? stack,
     String context,
-    bool warning,
+    bool fatal,
   ) async {
     try {
       final message = _clip(_messageOf(error), _maxMessage);
-      final where = _clip(currentScreen, _maxWhere);
-      final id = logId(
-        'app',
+      // The same failure on the same screen once per launch, and a widget
+      // that throws on every frame cannot flood the report.
+      final repeat = !_sent.add('$currentScreen|$message');
+      if (!fatal && (repeat || _sent.length > _perLaunch)) return;
+      final crashlytics = FirebaseCrashlytics.instance;
+      await crashlytics.setCustomKey('screen', scrub(currentScreen));
+      await crashlytics.recordError(
         message.isEmpty ? 'Unknown error' : message,
-        where,
+        stack,
+        reason: context.isEmpty ? null : scrub(context),
+        fatal: fatal,
+        printDetails: false,
       );
-      if (_sentIds.contains(id) || _sent >= _perLaunch) return;
-      _sentIds.add(id);
-      _sent += 1;
-
-      final platform = defaultTargetPlatform.name;
-      final detail = _clip(
-        [
-          if (context.isNotEmpty) context,
-          if (stack != null) stack.toString(),
-          'Platform: $platform',
-        ].join('\n\n'),
-        _maxDetail,
-      );
-
-      await FirebaseFirestore.instance.collection(_collection).doc(id).set({
-        'source': 'app',
-        'level': warning ? 'warning' : 'error',
-        'message': message.isEmpty ? 'Unknown error' : message,
-        'where': where,
-        'detail': detail,
-        'version': _clip(_version, _maxVersion),
-        'resolved': false,
-        'count': FieldValue.increment(1),
-        'lastAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
     } on Object catch (e) {
-      debugPrint('error-log: could not send ($e)');
+      debugPrint('crashlytics: could not send ($e)');
     }
   }
 
@@ -156,23 +141,5 @@ class ErrorReporter {
   static String _clip(String text, int max) {
     final value = scrub(text).trim();
     return value.length > max ? '${value.substring(0, max - 1)}…' : value;
-  }
-
-  /// Same failure, same id; numbers do not make it a different failure.
-  /// Matches the shape web/lib/error-log.js gives its ids.
-  @visibleForTesting
-  static String logId(String source, String message, String where) {
-    final shape = '$source|$message|$where'
-        .toLowerCase()
-        .replaceAll(RegExp(r'[0-9a-f]{8,}'), '#')
-        .replaceAll(RegExp(r'\d+'), '#');
-    var a = 0x811c9dc5;
-    var b = 0x01000193 ^ 0x5bd1e995;
-    for (final c in shape.codeUnits) {
-      a = ((a ^ c) * 0x01000193) & 0xffffffff;
-      b = ((b ^ c) * (0x01000193 + 2)) & 0xffffffff;
-    }
-    String hex(int v) => v.toRadixString(16).padLeft(8, '0');
-    return '$source-${hex(a)}${hex(b)}';
   }
 }

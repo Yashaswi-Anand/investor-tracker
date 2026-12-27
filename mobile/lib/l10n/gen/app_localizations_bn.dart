@@ -1275,4 +1275,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get playUpdateReadyMessage => 'ইনস্টল শেষ করতে রিস্টার্ট করুন।';
+
+  @override
+  String get adLabel => 'বিজ্ঞাপন';
+
+  @override
+  String get adChoices => 'বিজ্ঞাপনের পছন্দ';
 }

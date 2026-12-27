@@ -96,6 +96,19 @@ abstract final class Env {
     'GOOGLE_SERVER_CLIENT_ID',
   );
 
+  /// AdMob. Off unless a build says otherwise; the rules are in
+  /// lib/features/ads/ad_rules.dart and the steps in ADMOB.md. The app id is
+  /// also read by android/app/build.gradle.kts for the manifest.
+  static const bool adsEnabled = bool.fromEnvironment('ADMOB_ENABLED');
+  static const String admobAppId = String.fromEnvironment('ADMOB_APP_ID');
+  static const String admobUnitList = String.fromEnvironment('ADMOB_UNIT_LIST');
+  static const String admobUnitDetail = String.fromEnvironment(
+    'ADMOB_UNIT_DETAIL',
+  );
+  static const String admobUnitArticle = String.fromEnvironment(
+    'ADMOB_UNIT_ARTICLE',
+  );
+
   static Flavor get flavor => Flavor.values.firstWhere(
     (flavor) => flavor.name == _flavorName,
     orElse: () => Flavor.dev,

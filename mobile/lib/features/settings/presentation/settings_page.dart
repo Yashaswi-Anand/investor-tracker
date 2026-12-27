@@ -12,6 +12,8 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/message_view.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../ads/ad_service.dart';
+import '../../ads/ad_slot.dart';
 import '../../app_config/presentation/providers/app_config_providers.dart';
 import '../../app_config/presentation/providers/remote_text.dart';
 import '../../app_config/presentation/widgets/remote_logo.dart';
@@ -489,11 +491,11 @@ class _HelpCard extends ConsumerWidget {
 /// The privacy policy and terms (the website's pages, in an in-app
 /// browser tab), and the way in to deleting what we hold, which Google
 /// Play requires to be reachable from inside the app.
-class _PrivacyCard extends StatelessWidget {
+class _PrivacyCard extends ConsumerWidget {
   const _PrivacyCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     Widget link(
@@ -531,6 +533,25 @@ class _PrivacyCard extends StatelessWidget {
             '/terms',
           ),
           const Divider(height: 1, indent: 16, endIndent: 16),
+          // Only where the law gives the reader this choice, and only while
+          // the app shows ads at all.
+          if (ref.watch(adChoicesRequiredProvider).value ?? false) ...[
+            ListTile(
+              key: const ValueKey('settings-ad-choices'),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 4,
+              ),
+              leading: Icon(Icons.ads_click_rounded, color: scheme.primary),
+              title: Text(
+                l10n.adChoices,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => unawaited(AdService.showChoices()),
+            ),
+            const Divider(height: 1, indent: 16, endIndent: 16),
+          ],
           ListTile(
             key: const ValueKey('settings-delete-data'),
             contentPadding: const EdgeInsets.symmetric(

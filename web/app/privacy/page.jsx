@@ -57,7 +57,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "23 December 2026";
+const EFFECTIVE_DATE = "27 December 2026";
 
 // REWRITTEN 23 DEC 2026 after an audit compared every claim here with the
 // code. Seven were wrong: the KFin answer IS saved to the account (with the
@@ -495,10 +495,11 @@ export default function PrivacyPage() {
           you to us.
         </p>
         <p>
-          <strong>Google,</strong> in three cases only: if you sign in
+          <strong>Google,</strong> in four cases only: if you sign in
           (Firebase Authentication, and your profile picture, which is loaded
           from Google&apos;s servers); if you save a PAN or turn on
-          notifications in the app (Firebase); and, if you allow advertising,
+          notifications in the app (Firebase); if the app fails (Crashlytics,
+          see Error reports); and, if you allow advertising,
           Google&apos;s ad servers. The sections above say what each sends.
         </p>
         <p>
@@ -531,8 +532,18 @@ export default function PrivacyPage() {
           account, IP address or anything you typed, and before it is sent any
           PAN, email address, phone number, account id or access token in it
           is replaced with a placeholder. Only site admins can read these
-          reports. There is no automatic expiry: an admin deletes them by
-          hand once the fault is fixed.
+          reports. The website&apos;s reports have no automatic expiry: an
+          admin deletes them by hand once the fault is fixed.
+        </p>
+        <p>
+          The Android app, in versions after 1.4.0, sends its reports through{" "}
+          <strong>Firebase Crashlytics</strong>, a Google service. Besides the
+          details above, Crashlytics records the phone&apos;s state at the
+          time (such as Android version and free memory) and a random id for
+          that installation of the app, which counts how many phones a fault
+          affects and is not linked to your name or account. If the app itself
+          is brought down by Android, the technical trace is sent as it is.
+          Google keeps these reports for 90 days.
         </p>
 
         <h2>The data we publish is not about you</h2>

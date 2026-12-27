@@ -16,13 +16,4 @@ void main() {
     expect(out, contains('Bearer [hidden]'));
     expect(out, contains('slug=a'));
   });
-
-  test('the same failure with different numbers is one entry', () {
-    final a = ErrorReporter.logId('app', 'Timeout after 30s', '/ipo');
-    final b = ErrorReporter.logId('app', 'Timeout after 45s', '/ipo');
-    final c = ErrorReporter.logId('app', 'Connection refused', '/ipo');
-    expect(a, b);
-    expect(a, isNot(c));
-    expect(a, matches(RegExp(r'^app-[0-9a-f]{16}$')));
-  });
 }

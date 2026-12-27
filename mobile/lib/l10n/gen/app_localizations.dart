@@ -2381,6 +2381,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart to finish installing.'**
   String get playUpdateReadyMessage;
+
+  /// No description provided for @adLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertisement'**
+  String get adLabel;
+
+  /// No description provided for @adChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertising choices'**
+  String get adChoices;
 }
 
 class _AppLocalizationsDelegate

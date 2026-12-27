@@ -656,5 +656,7 @@
   "updatePointQuick": "Takes less than a minute",
   "updatePointSafe": "Your alerts and settings stay as they are",
   "updatePointFree": "Free on Google Play",
-  "playUpdateReadyMessage": "Restart to finish installing."
+  "playUpdateReadyMessage": "Restart to finish installing.",
+  "adLabel": "Advertisement",
+  "adChoices": "Advertising choices"
 }

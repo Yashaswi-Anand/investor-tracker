@@ -377,5 +377,7 @@
   "updatePointQuick": "एक मिनिटापेक्षा कमी वेळ लागतो",
   "updatePointSafe": "तुमचे अलर्ट आणि सेटिंग्ज आहेत तसेच राहतील",
   "updatePointFree": "Google Play वर मोफत",
-  "playUpdateReadyMessage": "इन्स्टॉल पूर्ण करण्यासाठी रीस्टार्ट करा."
+  "playUpdateReadyMessage": "इन्स्टॉल पूर्ण करण्यासाठी रीस्टार्ट करा.",
+  "adLabel": "जाहिरात",
+  "adChoices": "जाहिरात पर्याय"
 }

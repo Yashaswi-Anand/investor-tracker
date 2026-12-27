@@ -1276,4 +1276,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get playUpdateReadyMessage =>
       'इंस्टॉल पूरा करने के लिए रीस्टार्ट करें।';
+
+  @override
+  String get adLabel => 'विज्ञापन';
+
+  @override
+  String get adChoices => 'विज्ञापन विकल्प';
 }

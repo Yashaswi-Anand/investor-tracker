@@ -1277,4 +1277,10 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get playUpdateReadyMessage => 'ਇੰਸਟਾਲ ਪੂਰਾ ਕਰਨ ਲਈ ਰੀਸਟਾਰਟ ਕਰੋ।';
+
+  @override
+  String get adLabel => 'ਇਸ਼ਤਿਹਾਰ';
+
+  @override
+  String get adChoices => 'ਇਸ਼ਤਿਹਾਰ ਵਿਕਲਪ';
 }

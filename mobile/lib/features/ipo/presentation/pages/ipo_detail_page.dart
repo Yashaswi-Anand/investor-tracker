@@ -16,6 +16,8 @@ import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../ads/ad_rules.dart';
+import '../../../ads/ad_slot.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../../news/presentation/widgets/news_sections.dart';
 import '../../domain/entities/ipo.dart';
@@ -171,6 +173,7 @@ class IpoDetailPage extends ConsumerWidget {
                   EntranceFade(child: _Subscription(ipo: ipo)),
                   EntranceFade(child: AllotmentChanceCard(ipo: ipo)),
                   EntranceFade(child: KeyIndicatorsCard(ipo: ipo)),
+                  const AdSlot(placement: AdPlacement.ipoDetail),
                   if (ipo.details.about != null) ...[
                     const SizedBox(height: 12),
                     EntranceFade(child: _About(ipo: ipo)),

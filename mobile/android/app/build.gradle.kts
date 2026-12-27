@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -13,6 +14,16 @@ val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+
+// The values from --dart-define-from-file, which Flutter hands to Gradle as
+// base64 pairs. Used for the AdMob app id, which must be in the manifest.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.map { String(Base64.getDecoder().decode(it)) }
+        ?.filter { "=" in it }
+        ?.associate { it.substringBefore("=") to it.substringAfter("=") }
+        ?: emptyMap()
 
 android {
     namespace = "com.socialriser.investor"
@@ -36,6 +47,19 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // The ad SDK stops the app at launch if this is missing, even with
+        // ads off, so a build with no id carries Google's published sample
+        // id. It shows and earns nothing: see lib/features/ads/ad_rules.dart.
+        manifestPlaceholders["admobAppId"] =
+            dartDefines["ADMOB_APP_ID"].orEmpty()
+                .ifEmpty { "ca-app-pub-3940256099942544~3347511713" }
+
+        // Crashlytics normally stops the app when its Gradle plugin has not
+        // stamped a build id. That plugin needs google-services.json, which
+        // this app does without (Firebase starts from Dart). Dart traces are
+        // readable anyway: release builds are not obfuscated.
+        resValue("bool", "com.crashlytics.RequireBuildId", "false")
     }
 
     // Each flavour installs side by side with the others, under its own

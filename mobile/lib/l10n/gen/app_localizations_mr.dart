@@ -1277,4 +1277,10 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get playUpdateReadyMessage =>
       'इन्स्टॉल पूर्ण करण्यासाठी रीस्टार्ट करा.';
+
+  @override
+  String get adLabel => 'जाहिरात';
+
+  @override
+  String get adChoices => 'जाहिरात पर्याय';
 }

@@ -1281,4 +1281,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playUpdateReadyMessage => 'Restart to finish installing.';
+
+  @override
+  String get adLabel => 'Advertisement';
+
+  @override
+  String get adChoices => 'Advertising choices';
 }

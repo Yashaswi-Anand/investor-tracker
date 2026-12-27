@@ -377,5 +377,7 @@
   "updatePointQuick": "ஒரு நிமிடத்துக்கும் குறைவான நேரம்",
   "updatePointSafe": "உங்கள் அலர்ட்களும் செட்டிங்ஸும் அப்படியே இருக்கும்",
   "updatePointFree": "Google Play-இல் இலவசம்",
-  "playUpdateReadyMessage": "இன்ஸ்டால் முடிக்க ரீஸ்டார்ட் செய்யுங்கள்."
+  "playUpdateReadyMessage": "இன்ஸ்டால் முடிக்க ரீஸ்டார்ட் செய்யுங்கள்.",
+  "adLabel": "விளம்பரம்",
+  "adChoices": "விளம்பர விருப்பங்கள்"
 }
