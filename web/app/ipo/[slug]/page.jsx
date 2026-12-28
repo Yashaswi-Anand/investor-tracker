@@ -19,6 +19,7 @@ import {
   fmtTime,
   inr,
   gmpPercent,
+  datesAnswer,
   istToday,
   minLotsLabel,
   priceBand,
@@ -31,7 +32,7 @@ import { documentsFor, documentUrl } from "../../../lib/documents";
 import AdminIpoHide from "../../components/AdminIpoHide";
 import Financials from "../../components/Financials";
 import LiveChart from "../../components/LiveChart";
-import { dailyBars } from "../../../lib/bars";
+import { dailyBars, hasSharePrice } from "../../../lib/bars";
 import {
   applicationCount,
   categoryRows,
@@ -1055,14 +1056,7 @@ function buildFaq(ipo, hideGmp = false) {
     },
     {
       question: `When does ${ipo.name} IPO open and close?`,
-      answer: `The issue opens on ${fmtDate(
-        ipo.open_date,
-        true
-      )} and closes on ${fmtDate(ipo.close_date, true)}${
-        ipo.listing_date
-          ? `. Listing is expected on ${fmtDate(ipo.listing_date, true)}`
-          : ""
-      }.`,
+      answer: datesAnswer(ipo),
     },
   ];
 
@@ -1293,7 +1287,7 @@ export default async function IpoDetailPage({ params }) {
             and the premium history the market has already answered. It sits
             outside the cluster below because it wants the full width, not a
             column shared with a short list of facts. */}
-        {ipo.status === "listed" && ipo.symbol && (
+        {hasSharePrice(ipo, istToday()) && (
           <section className="card card-wide">
             <h2>Share Price</h2>
             {/* Live from NSE through our server, with the daily candles from

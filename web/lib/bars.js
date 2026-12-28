@@ -35,6 +35,25 @@ export function dailyBars(ipo) {
     .sort((a, b) => (a.d < b.d ? -1 : 1));
 }
 
+// Bars arrive the evening of listing day. A week covers holidays and a late
+// scraper.
+const BARS_DUE_DAYS = 7;
+
+/**
+ * Whether we have, or can still expect, NSE prices for a listed issue.
+ *
+ * NSE's own shares trade only on BSE. Its page promised daily prices "in the
+ * evening" that can never come, because every price here is read from NSE.
+ * An issue listed over a week ago with no bar at all is in that position.
+ */
+export function hasSharePrice(ipo, today) {
+  if (ipo?.status !== "listed" || !ipo.symbol) return false;
+  if (dailyBars(ipo).length) return true;
+  if (!ipo.listing_date) return true;
+  const age = (Date.parse(today) - Date.parse(String(ipo.listing_date).slice(0, 10))) / 86400000;
+  return age <= BARS_DUE_DAYS;
+}
+
 /** The Monday of the ISO week an ISO date falls in, as 'YYYY-MM-DD'. */
 export function weekStart(iso) {
   const d = new Date(`${iso}T00:00:00Z`);

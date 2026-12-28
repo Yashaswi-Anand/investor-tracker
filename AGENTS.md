@@ -54,7 +54,7 @@ cd web; npm run dev
 ```
 
 Run the tests for what you touch before and after a change (app 340 tests,
-scraper 396; website 52 via `cd web; npm test`, pure modules only).
+scraper 396; website 55 via `cd web; npm test`, pure modules only).
 
 ## Conventions
 

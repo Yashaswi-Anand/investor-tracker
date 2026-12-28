@@ -8,6 +8,28 @@ export const inr = (n) =>
 
 export const times = (n) => (n == null ? "—" : `${Number(n).toFixed(2)}x`);
 
+/**
+ * "When does it open and close?", in the tense the dates are in.
+ *
+ * It was always written in the future, so an issue three months on the
+ * market still said "Listing is expected on 24 Sept".
+ */
+export function datesAnswer(ipo, today = istToday()) {
+  const day = (d) => String(d).slice(0, 10);
+  const { open_date: open, close_date: close, listing_date: listing, status } = ipo;
+  const opened = open && day(open) <= today ? "opened" : "opens";
+  // On the closing day itself bidding is still on until 5 pm.
+  const closed =
+    close && (day(close) < today || ["closed", "allotment", "listed"].includes(status))
+      ? "closed"
+      : "closes";
+  const base = `The issue ${opened} on ${fmtDate(open, true)} and ${closed} on ${fmtDate(close, true)}`;
+  if (!listing) return `${base}.`;
+  return status === "listed"
+    ? `${base}. The shares listed on ${fmtDate(listing, true)}.`
+    : `${base}. Listing is expected on ${fmtDate(listing, true)}.`;
+}
+
 export function fmtDate(d, withYear = false) {
   if (!d) return "—";
   // Parse as UTC midnight and print in UTC: the value is a calendar date with
