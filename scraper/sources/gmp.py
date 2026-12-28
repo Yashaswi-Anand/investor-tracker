@@ -207,11 +207,26 @@ def _parse_premium(cell):
     return -abs(magnitude) if negative else magnitude
 
 
+# Companies a source lists under a brand that shares nothing with the legal
+# name. No rule can find these, so they are written down: ours -> theirs.
+KNOWN_AS = {
+    "oravel-stays-limited": "oyo",
+}
+
+_LEGAL_TAIL = re.compile(r"(-(limited|ltd|private|pvt))+$")
+
+
+def _joined(slug):
+    """'eco-fuel-systems-india-limited' and 'ecofuel-systems-india' -> one key."""
+    return _LEGAL_TAIL.sub("", slug).replace("-", "")
+
+
 def match_to_ipos(gmp_by_slug, ipo_rows, label="GMP"):
     """Map values scraped from a source onto our IPO rows, keyed by slug.
 
     Site names rarely match NSE names exactly ('Acme Ltd' vs 'Acme Limited'),
-    so an exact slug match is tried first, then a prefix match on the first
+    so an exact slug match is tried first, then the same name spaced
+    differently ('Eco Fuel' vs 'Ecofuel'), then a prefix match on the first
     three words.
 
     An ambiguous prefix is skipped rather than guessed: if two listed
@@ -224,6 +239,16 @@ def match_to_ipos(gmp_by_slug, ipo_rows, label="GMP"):
         slug = row["slug"]
         if slug in gmp_by_slug:
             matched[slug] = gmp_by_slug[slug]
+            continue
+
+        alias = KNOWN_AS.get(slug)
+        if alias in gmp_by_slug:
+            matched[slug] = gmp_by_slug[alias]
+            continue
+
+        same = [other for other in gmp_by_slug if _joined(other) == _joined(slug)]
+        if len(same) == 1:
+            matched[slug] = gmp_by_slug[same[0]]
             continue
 
         key = "-".join(slug.split("-")[:3])

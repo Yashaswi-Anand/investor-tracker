@@ -99,6 +99,19 @@ def is_share_offering(raw):
     return not (_NOT_EQUITY.search(symbol) or re.search(r"\bZCZP\b|\bNCDs?\b", name, re.I))
 
 
+def is_debt_issue(row):
+    """True when NSE's own Issue Size sentence describes debentures.
+
+    SMCG04 was a bond whose symbol and name gave no sign of it. Only the
+    issue detail says so, and only a sentence that offers no equity counts.
+    """
+    text = str(row.get("issue_size") or "")
+    return bool(
+        re.search(r"non[\s-]*convertible\s+debentures?|zero\s+coupon\s+zero\s+principal", text, re.I)
+        and not re.search(r"equity\s+shares?", text, re.I)
+    )
+
+
 def normalize_list_item(raw):
     """Normalize one row of the upcoming / current issue list."""
     name = raw.get("companyName")
@@ -828,4 +841,4 @@ def fetch():
             + (" ..." if len(failures) > 8 else "")
         )
 
-    return rows, failures
+    return [row for row in rows if not is_debt_issue(row)], failures

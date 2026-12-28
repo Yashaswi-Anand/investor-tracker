@@ -170,6 +170,33 @@ def bars_last(bars):
     return max(dates) if dates else None
 
 
+# Issues list three working days after they close; ten calendar days leaves
+# room for holidays and a delayed listing.
+MAX_DAYS_TO_LIST = 10
+
+
+def first_traded(bars, close_date):
+    """The day this issue began trading, read off its own daily bars, or None.
+
+    The timetable source may know a company by another name (OYO for Oravel
+    Stays), and then nothing ever supplies a listing date and the issue sits
+    at 'closed' while its price chart fills up. The exchange's archive is the
+    better witness anyway: a share that has traded has listed.
+
+    A bar on or before the close means the symbol was trading already, so the
+    bars say nothing about this issue. A first bar long after the close means
+    the early days were never read (or fell off the front at MAX_BARS), so it
+    is not the listing day. Neither is guessed at.
+    """
+    days = [b["d"] for b in bars or [] if isinstance(b, dict) and b.get("d")]
+    close = util.to_date(close_date)
+    if not days or not close:
+        return None
+    first = min(days)
+    gap = (datetime.date.fromisoformat(first) - datetime.date.fromisoformat(close)).days
+    return first if 0 < gap <= MAX_DAYS_TO_LIST else None
+
+
 def fetch(rows, existing=None, today=None):
     """{slug: [bar, ...]} — daily OHLC for every IPO that has listed.
 

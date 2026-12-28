@@ -93,6 +93,26 @@ def effective_listing_date(row, existing_row):
     return util.to_date(row.get("listing_date")) or stored
 
 
+def fill_listing_dates(rows, existing):
+    """Give rows with no listing date the day their shares first traded.
+
+    Only fills a gap: a date from the timetable, or one an editor has locked
+    (an empty one included), stands. Returns {slug: date} for what it filled.
+    """
+    filled = {}
+    for row in rows:
+        stored = existing.get(row["slug"]) or {}
+        if effective_listing_date(row, stored) or "listing_date" in (stored.get("locked") or ()):
+            continue
+        day = prices_source.first_traded(
+            (stored.get("details") or {}).get("prices"),
+            row.get("close_date") or stored.get("close_date"),
+        )
+        if day:
+            row["listing_date"] = filled[row["slug"]] = day
+    return filled
+
+
 def apply_status(row, existing_row, today=None):
     """Recompute status from the timetable, every row, every run.
 
@@ -371,6 +391,11 @@ def run():
                 merged["nse_bid"] = True
                 row["details"] = merged
         print(f"      {len(nse_bid_by_slug)} issues are covered by NSE bid verification")
+
+        # An issue already trading has listed, whatever the timetable source
+        # did or did not say. Here, so the listing price below can be read too.
+        for slug, day in fill_listing_dates(rows, existing).items():
+            print(f"      {slug}: listed {day}, from its first trading day")
 
         # After the timetable, because it needs listing_date, and before the
         # derive step, because apply_listing_status reads the same column.

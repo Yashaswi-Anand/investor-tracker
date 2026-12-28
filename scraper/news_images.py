@@ -24,7 +24,6 @@ The picture is a realistic photo of a generic scene: the company's line of
 business, or the market moment. Never the company's real product, logo or
 people, and nothing with writing on it: image models misspell names and
 invent logos, which on a financial site reads as a fact that is not one.
-The site labels it "AI image".
 """
 
 import base64

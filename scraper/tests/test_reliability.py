@@ -461,6 +461,15 @@ def test_debt_and_zczp_issues_are_not_stored_as_ipos():
     assert nse.normalize_list_item({**base, "companyName": "Some Finance Limited NCD", "symbol": "SOMEFIN"}) is None
 
 
+def test_a_bond_is_recognised_by_its_issue_size_when_the_symbol_is_silent():
+    # SMCG04, October 2026.
+    assert nse.is_debt_issue({"issue_size": "Public Issue of secured, rated, listed, redeemable, non-convertible debentures of face value of Rs.1,000 each"})
+    assert nse.is_debt_issue({"issue_size": "Zero Coupon Zero Principal (ZCZP) NPO of Rs. 10 each"})
+    assert not nse.is_debt_issue({"issue_size": "Fresh Issue of upto 28,19,200 Equity Shares"})
+    assert not nse.is_debt_issue({"issue_size": "Offer of Equity Shares; proceeds repay non-convertible debentures"})
+    assert not nse.is_debt_issue({})
+
+
 def test_ordinary_issues_are_kept_including_lookalike_names():
     base = {"issueStartDate": "22-Dec-2026", "issueEndDate": "24-Dec-2026", "issuePrice": "Rs.93 to Rs.98", "series": "EQ"}
     for name, symbol in (

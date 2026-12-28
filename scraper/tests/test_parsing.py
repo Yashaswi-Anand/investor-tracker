@@ -377,6 +377,58 @@ def test_match_to_ipos_exact_slug_wins_over_prefix():
     assert gmp.match_to_ipos(scraped, rows) == {"acme-industries-limited": 12.0}
 
 
+def test_match_to_ipos_sees_through_word_spacing():
+    # As published on 28 Dec 2026: "Ecofuel Systems India".
+    scraped = {"ecofuel-systems-india": "eco", "ecoline-exports": "other"}
+    rows = [{"slug": "eco-fuel-systems-india-limited"}]
+    assert gmp.match_to_ipos(scraped, rows) == {"eco-fuel-systems-india-limited": "eco"}
+
+
+def test_match_to_ipos_knows_a_company_by_its_brand():
+    scraped = {"oyo": "oyo", "oravel-foods": "other"}
+    rows = [{"slug": "oravel-stays-limited"}, {"slug": "royo-tech-limited"}]
+    assert gmp.match_to_ipos(scraped, rows) == {"oravel-stays-limited": "oyo"}
+
+
+# --------------------------------------------------------------------------
+# A share that has traded has listed
+# --------------------------------------------------------------------------
+OYO_BARS = [{"d": "2026-12-21", "c": 15.1}, {"d": "2026-12-18", "c": 14.68}]
+
+
+def test_first_traded_is_the_earliest_bar_after_the_close():
+    assert prices.first_traded(OYO_BARS, "2026-12-15") == "2026-12-18"
+
+
+def test_first_traded_does_not_guess():
+    assert prices.first_traded([], "2026-12-15") is None
+    assert prices.first_traded(None, "2026-12-15") is None
+    assert prices.first_traded(OYO_BARS, None) is None
+    # Trading before the issue closed: an already listed company.
+    assert prices.first_traded(OYO_BARS, "2026-12-18") is None
+    # The first weeks were never read.
+    assert prices.first_traded(OYO_BARS, "2026-10-05") is None
+
+
+def test_an_issue_stuck_at_closed_is_listed_by_its_own_trading():
+    row = {"slug": "oravel-stays-limited", "status": "closed", "close_date": "2026-12-15"}
+    existing = {"oravel-stays-limited": {"locked": [], "details": {"prices": OYO_BARS}}}
+    assert pipeline.fill_listing_dates([row], existing) == {"oravel-stays-limited": "2026-12-18"}
+    pipeline.apply_status(row, existing["oravel-stays-limited"], today="2026-12-29")
+    assert (row["listing_date"], row["status"]) == ("2026-12-18", "listed")
+
+
+def test_trading_never_replaces_a_date_we_have_or_one_that_is_locked():
+    bars = {"details": {"prices": OYO_BARS}, "close_date": "2026-12-15"}
+    for stored in (
+        {**bars, "listing_date": "2026-12-17"},
+        {**bars, "locked": ["listing_date"]},
+    ):
+        row = {"slug": "a"}
+        assert pipeline.fill_listing_dates([row], {"a": stored}) == {}
+        assert "listing_date" not in row
+
+
 def test_match_to_ipos_unique_prefix_still_matches():
     scraped = {"gaja-alternative-asset-management": 62.0}
     rows = [{"slug": "gaja-alternative-asset-management-limited"}]
