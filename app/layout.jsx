@@ -34,9 +34,10 @@ export const metadata = {
   openGraph: {
     siteName: SITE.name,
     type: "website",
-    url: SITE.url,
-    title: `${SITE.name} — Live IPO Tracker`,
-    description: SITE.description,
+    // No url, title or description: a page without its own openGraph object
+    // inherits this one whole, so /allotment shared itself as the homepage.
+    // Left out, Next fills each page's own title and description in.
+    images: [SITE.shareImage],
   },
   twitter: { card: "summary" },
   icons: {

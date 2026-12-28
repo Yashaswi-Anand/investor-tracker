@@ -31,7 +31,7 @@ const SWITCHES = [
     key: "carousel",
     title: "Top carousel",
     where: "App",
-    detail: "“High GMP” slides become “High Rated”, ranked by subscription, highest first.",
+    detail: "“High GMP” slides become open and upcoming IPOs, highest subscription first. The leading one says “Most subscribed”.",
   },
   {
     key: "ipoList",

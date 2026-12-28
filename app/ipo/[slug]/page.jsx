@@ -97,7 +97,7 @@ export async function generateMetadata({ params }) {
     open: `${label} IPO — Subscription Status Today`,
     closed: `${label} IPO — Subscription, Allotment Date`,
     allotment: `${label} IPO Allotment Status — Date & Listing`,
-    listed: `${label} IPO — Listing Price, Share Price & Gain`,
+    listed: `${label} IPO — Listing Price & Gain`,
   };
   const title = titles[ipo.status] || titles.upcoming;
 
@@ -120,8 +120,9 @@ export async function generateMetadata({ params }) {
       url: `${SITE.url}/ipo/${ipo.slug}`,
       type: "article",
       // A page-level openGraph object REPLACES the layout's rather than
-      // merging with it, so siteName has to be repeated here.
+      // merging with it, so these have to be repeated here.
       siteName: SITE.name,
+      images: [SITE.shareImage],
     },
   };
 }

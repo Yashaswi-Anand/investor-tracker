@@ -26,8 +26,8 @@ const wrap = {
   display: "grid",
   placeItems: "center",
   padding: "24px",
-  background: "#faf6f2",
-  color: "#2b1d16",
+  background: "#f2f6f7",
+  color: "#0f1c22",
   fontFamily:
     "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
 };
@@ -38,8 +38,8 @@ const card = {
   padding: "28px 24px",
   borderRadius: "18px",
   background: "#fff",
-  border: "1px solid #eadfd6",
-  boxShadow: "0 18px 48px -24px rgba(109, 50, 32, 0.45)",
+  border: "1px solid #c4dae2",
+  boxShadow: "0 18px 48px -24px rgba(11, 63, 83, 0.45)",
   textAlign: "center",
 };
 
@@ -48,7 +48,7 @@ const button = {
   padding: "12px 24px",
   border: "none",
   borderRadius: "999px",
-  background: "linear-gradient(120deg, #b4441f, #d97742)",
+  background: "linear-gradient(120deg, #2e728b 0%, #0f5d7a 48%, #0b3f53 100%)",
   color: "#fff",
   font: "inherit",
   fontWeight: 700,
@@ -67,7 +67,7 @@ export default function GlobalError({ error }) {
           <h1 style={{ margin: "0 0 8px", fontSize: "1.25rem" }}>
             The site failed to load
           </h1>
-          <p style={{ margin: 0, fontSize: "0.9rem", color: "#7a6559", lineHeight: 1.6 }}>
+          <p style={{ margin: 0, fontSize: "0.9rem", color: "#5a6468", lineHeight: 1.6 }}>
             This is on our side, not yours. Reloading usually fixes it.
           </p>
           <button

@@ -19,7 +19,7 @@ export const revalidate = 600;
 export const metadata = {
   // "About | Investor" was sixteen characters carrying no topic and no
   // entity, on the page that exists to establish both.
-  title: "About — Who Runs This IPO Tracker and Where the Data Comes From",
+  title: "About — Who Runs This and Where Data Comes From",
   description: `What ${SITE.name} is, where its IPO data comes from, how often it updates, and what it deliberately does not do.`,
   alternates: { canonical: "/about" },
   robots: { index: true, follow: true },

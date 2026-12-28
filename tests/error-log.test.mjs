@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { cleanReport, createLimiter, PER_ADDRESS, sameOrigin, SITE_WIDE } from "../lib/error-log-gate.js";
-import { commitBody } from "../lib/error-log.js";
+import { commitBody, sendErrorLog } from "../lib/error-log.js";
 
 test("only this site's own pages may report", () => {
   assert.equal(sameOrigin("https://investor.socialriser.com", "investor.socialriser.com"), true);
@@ -32,6 +32,28 @@ test("many addresses together meet the site-wide cap", () => {
   let ok = 0;
   for (let i = 0; i < SITE_WIDE.limit + 50; i += 1) ok += allow(`a${i}`, 1e7) ? 1 : 0;
   assert.equal(ok, SITE_WIDE.limit);
+});
+
+test("a development server reports nothing", async (t) => {
+  const { NODE_ENV } = process.env;
+  const realFetch = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = realFetch;
+    if (NODE_ENV === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = NODE_ENV;
+    delete globalThis.window;
+  });
+  let sent = 0;
+  globalThis.fetch = async () => ((sent += 1), { ok: true });
+  globalThis.window = {}; // the browser's path, which needs no project id
+  const report = { source: "web", message: "Boom", where: "/" };
+
+  process.env.NODE_ENV = "development";
+  assert.equal(await sendErrorLog(report), false);
+  assert.equal(sent, 0);
+  process.env.NODE_ENV = "production";
+  assert.equal(await sendErrorLog(report), true);
+  assert.equal(sent, 1);
 });
 
 test("the write carries the key only when there is one", () => {
