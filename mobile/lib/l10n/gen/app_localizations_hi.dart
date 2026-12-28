@@ -205,7 +205,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get hotGmp => 'ऊँचा GMP';
 
   @override
-  String get hotRated => 'टॉप रेटेड';
+  String get hotMostSubscribed => 'सबसे ज़्यादा सब्सक्राइब्ड';
 
   @override
   String get settingsPrivacy => 'प्राइवेसी और डेटा';

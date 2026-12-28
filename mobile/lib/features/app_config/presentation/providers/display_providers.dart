@@ -112,7 +112,7 @@ final hideGmpHomeProvider = Provider<bool>(
   (ref) => ref.watch(gmpVisibilityProvider.select((v) => v.home)),
 );
 
-/// Home's carousel: "High Rated" by subscription instead of "High GMP".
+/// Home's carousel: ranked by subscription instead of GMP.
 final hideGmpCarouselProvider = Provider<bool>(
   (ref) => ref.watch(gmpVisibilityProvider.select((v) => v.carousel)),
 );

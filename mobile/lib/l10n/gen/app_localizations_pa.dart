@@ -206,7 +206,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get hotGmp => 'ਉੱਚਾ GMP';
 
   @override
-  String get hotRated => 'ਟੌਪ ਰੇਟਡ';
+  String get hotMostSubscribed => 'ਸਭ ਤੋਂ ਵੱਧ ਸਬਸਕ੍ਰਾਈਬਡ';
 
   @override
   String get settingsPrivacy => 'ਪ੍ਰਾਈਵੇਸੀ ਅਤੇ ਡੇਟਾ';

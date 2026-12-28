@@ -206,7 +206,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get hotGmp => 'ಹೆಚ್ಚಿನ GMP';
 
   @override
-  String get hotRated => 'ಹೆಚ್ಚಿನ ರೇಟಿಂಗ್';
+  String get hotMostSubscribed => 'ಹೆಚ್ಚು ಚಂದಾದಾರಿಕೆ';
 
   @override
   String get settingsPrivacy => 'ಗೌಪ್ಯತೆ ಮತ್ತು ಡೇಟಾ';

@@ -66,12 +66,14 @@ class _ArrowScrollerState extends State<ArrowScroller> {
           0.0,
           position.maxScrollExtent,
         );
+    // Not animateTo with no duration: Flutter throws on that and the row
+    // stays where it is.
+    if (Motion.reduced(context)) {
+      _scroll.jumpTo(target);
+      return;
+    }
     unawaited(
-      _scroll.animateTo(
-        target,
-        duration: Motion.reduced(context) ? Duration.zero : Motion.slow,
-        curve: Motion.enter,
-      ),
+      _scroll.animateTo(target, duration: Motion.slow, curve: Motion.enter),
     );
   }
 
@@ -192,12 +194,11 @@ class _Arrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final duration = Motion.reduced(context) ? Duration.zero : Motion.quick;
-    return AnimatedSize(
-      duration: duration,
+    return MotionSize(
+      duration: Motion.quick,
       curve: Curves.easeOut,
       child: AnimatedOpacity(
-        duration: duration,
+        duration: Motion.reduced(context) ? Duration.zero : Motion.quick,
         opacity: visible ? 1 : 0,
         child: visible
             ? Padding(

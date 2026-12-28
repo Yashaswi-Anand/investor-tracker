@@ -77,7 +77,7 @@ void main() {
     expect(find.text('Top GMP'), findsNothing);
     // The carousel is ranked by subscription, not by premium.
     expect(find.byType(HotIpoCard), findsOneWidget);
-    expect(find.text('HIGH RATED'), findsOneWidget);
+    expect(find.text('MOST SUBSCRIBED'), findsOneWidget);
     expect(find.text('HIGH GMP'), findsNothing);
     // The GMP trend feed is not even asked for.
     expect(ipos.gmpSnapshotCalls, 0);

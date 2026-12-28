@@ -123,6 +123,21 @@ void main() {
     expect(names(), ['Co 1', 'Co 2']);
   });
 
+  testWidgets('the rest opens without error when animations are off', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await show(tester, [
+      for (var i = 1; i <= 5; i++) waiting('Co $i', '2026-11-09'),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('allotment-expand')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(inCard(find.byType(ListTile)), findsNWidgets(5));
+  });
+
   testWidgets('no arrow when two or fewer are waiting', (tester) async {
     await show(tester, [
       waiting('Co 1', '2026-11-09'),

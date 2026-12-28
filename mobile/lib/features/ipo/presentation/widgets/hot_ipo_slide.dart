@@ -20,12 +20,14 @@ const _mint = Color(0xFF5EE6A8);
 const _amber = Color(0xFFFFC56B);
 
 /// One high-GMP issue as a carousel slide for Home — or, while the site
-/// owner has GMP hidden ([hideGmp]), one open or upcoming issue.
+/// owner has GMP hidden ([hideGmp]), one open or upcoming issue. Then the
+/// slide leading on subscription ([mostSubscribed]) says so.
 CarouselSlide hotIpoSlide(
   BuildContext context,
   Ipo ipo,
   CalendarDate today, {
   bool hideGmp = false,
+  bool mostSubscribed = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final countdown = timelineLabel(l10n, ipo, today)?.text;
@@ -44,7 +46,12 @@ CarouselSlide hotIpoSlide(
       ?countdown,
     ].join(', '),
     onTap: () => context.push(RoutePaths.ipoDetail(ipo.slug)),
-    child: HotIpoCard(ipo: ipo, countdown: countdown, hideGmp: hideGmp),
+    child: HotIpoCard(
+      ipo: ipo,
+      countdown: countdown,
+      hideGmp: hideGmp,
+      mostSubscribed: mostSubscribed,
+    ),
   );
 }
 
@@ -58,6 +65,7 @@ class HotIpoCard extends StatelessWidget {
     required this.ipo,
     this.countdown,
     this.hideGmp = false,
+    this.mostSubscribed = false,
     super.key,
   });
 
@@ -67,12 +75,17 @@ class HotIpoCard extends StatelessWidget {
   /// Showing subscription, where there is one, instead of GMP.
   final bool hideGmp;
 
+  /// The most subscribed of the open issues. A fact about bids, not a rating:
+  /// the label must never read as a view on the issue.
+  final bool mostSubscribed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    // Only an issue with bids on it is "rated"; any other says its status.
-    final rated = _hasFigure(ipo) && ipo.subscriptionTotal! > 0;
+    // Needs bids to be true; every other slide says its status.
+    final leads =
+        mostSubscribed && _hasFigure(ipo) && ipo.subscriptionTotal! > 0;
     final dates = ipo.openDate == null
         ? null
         : '${Fmt.date(ipo.openDate)} – ${Fmt.date(ipo.closeDate)}';
@@ -113,15 +126,18 @@ class HotIpoCard extends StatelessWidget {
                   Row(
                     children: [
                       _Tag(
+                        // Some languages need more words than fit beside
+                        // the countdown.
+                        maxWidth: MediaQuery.sizeOf(context).width * 0.48,
                         icon: !hideGmp
                             ? Icons.local_fire_department_rounded
-                            : rated
-                            ? Icons.star_rounded
+                            : leads
+                            ? Icons.groups_rounded
                             : Icons.event_rounded,
                         label: !hideGmp
                             ? l10n.hotGmp
-                            : rated
-                            ? l10n.hotRated
+                            : leads
+                            ? l10n.hotMostSubscribed
                             : statusLabel(l10n, ipo.status),
                         color: _amber,
                       ),
@@ -367,15 +383,22 @@ class _RisingLines extends CustomPainter {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({required this.label, this.icon, this.color = Colors.white});
+  const _Tag({
+    required this.label,
+    this.icon,
+    this.color = Colors.white,
+    this.maxWidth = double.infinity,
+  });
 
   final String label;
   final IconData? icon;
   final Color color;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: BoxConstraints(maxWidth: maxWidth),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.12),
@@ -389,12 +412,16 @@ class _Tag extends StatelessWidget {
             Icon(icon, size: 13, color: color),
             const SizedBox(width: 3),
           ],
-          Text(
-            label.toUpperCase(),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
+          Flexible(
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
         ],

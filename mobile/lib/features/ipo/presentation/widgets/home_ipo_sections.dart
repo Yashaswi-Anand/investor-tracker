@@ -197,10 +197,8 @@ class _UpcomingAllotmentCardState extends ConsumerState<UpcomingAllotmentCard> {
                 ],
               ),
             ),
-            AnimatedSize(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
+            MotionSize(
+              duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: Column(

@@ -125,8 +125,15 @@ class _HomePageState extends ConsumerState<HomePage> {
     final today = ref.watch(istTodayProvider);
     final hideGmp = ref.watch(hideGmpCarouselProvider);
     final hot = [
-      for (final ipo in ref.watch(hotIposProvider))
-        hotIpoSlide(context, ipo, today, hideGmp: hideGmp),
+      // While GMP is hidden the most subscribed open issue comes first.
+      for (final (index, ipo) in ref.watch(hotIposProvider).indexed)
+        hotIpoSlide(
+          context,
+          ipo,
+          today,
+          hideGmp: hideGmp,
+          mostSubscribed: hideGmp && index == 0,
+        ),
     ];
     final stale =
         ref.watch(configSyncFailureProvider) != null &&

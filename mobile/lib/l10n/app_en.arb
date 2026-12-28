@@ -86,7 +86,7 @@
   "sortMinInvestment": "Min investment (low → high)",
   "sortName": "Company (A → Z)",
   "hotGmp": "High GMP",
-  "hotRated": "High Rated",
+  "hotMostSubscribed": "Most subscribed",
   "settingsPrivacy": "Privacy & data",
   "deleteDataTitle": "Delete account & data",
   "deleteDataSubtitle": "Remove what we hold about you",

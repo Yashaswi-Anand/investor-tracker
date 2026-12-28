@@ -62,7 +62,7 @@
   "sortMinInvestment": "കുറഞ്ഞ നിക്ഷേപം (കുറവ് → കൂടുതൽ)",
   "sortName": "കമ്പനി (A → Z)",
   "hotGmp": "ഉയർന്ന GMP",
-  "hotRated": "ടോപ്പ് റേറ്റഡ്",
+  "hotMostSubscribed": "ഏറ്റവും കൂടുതൽ സബ്സ്ക്രൈബ് ചെയ്തത്",
   "settingsPrivacy": "സ്വകാര്യതയും ഡാറ്റയും",
   "deleteDataTitle": "അക്കൗണ്ടും ഡാറ്റയും ഇല്ലാതാക്കുക",
   "deleteDataSubtitle": "ഞങ്ങളുടെ പക്കലുള്ള നിങ്ങളുടെ ഡാറ്റ നീക്കം ചെയ്യുക",

@@ -35,6 +35,33 @@ abstract final class Motion {
       ref.watch(ambientMotionProvider) && !reduced(context);
 }
 
+/// [AnimatedSize] that respects reduced motion. Giving AnimatedSize a zero
+/// duration makes it throw during layout, so here it is left out instead.
+class MotionSize extends StatelessWidget {
+  const MotionSize({
+    required this.duration,
+    required this.child,
+    this.curve = Curves.linear,
+    this.alignment = Alignment.center,
+    super.key,
+  });
+
+  final Duration duration;
+  final Curve curve;
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Motion.reduced(context)
+      ? child
+      : AnimatedSize(
+          duration: duration,
+          curve: curve,
+          alignment: alignment,
+          child: child,
+        );
+}
+
 /// Fades and lifts its child into place the first time it is shown.
 /// [index] staggers siblings in a list.
 class EntranceFade extends StatefulWidget {

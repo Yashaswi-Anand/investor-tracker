@@ -205,7 +205,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get hotGmp => 'ઊંચું GMP';
 
   @override
-  String get hotRated => 'ટોપ રેટેડ';
+  String get hotMostSubscribed => 'સૌથી વધુ સબ્સ્ક્રાઇબ્ડ';
 
   @override
   String get settingsPrivacy => 'પ્રાઇવસી અને ડેટા';

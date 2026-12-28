@@ -10,6 +10,7 @@ import 'package:investor/features/ipo/presentation/providers/ipo_providers.dart'
 import 'package:investor/features/ipo/presentation/widgets/hot_ipo_slide.dart';
 import 'package:investor/features/ipo/presentation/widgets/ipo_card.dart';
 import 'package:investor/features/ipo/presentation/widgets/ipo_ui.dart';
+import 'package:investor/l10n/gen/app_localizations.dart';
 
 import '../../../helpers/ipo_fixtures.dart';
 import '../../../helpers/test_app.dart';
@@ -77,9 +78,9 @@ void main() {
   ) async {
     await pumpWith(tester, GmpVisibility.all);
 
-    // The carousel: the open issue is rated by subscription.
+    // The carousel: the open issue leads on subscription.
     expect(find.byType(HotIpoCard), findsWidgets);
-    expect(find.text('HIGH RATED'), findsOneWidget);
+    expect(find.text('MOST SUBSCRIBED'), findsOneWidget);
     expect(find.text('HIGH GMP'), findsNothing);
     expect(
       find.descendant(
@@ -127,7 +128,7 @@ void main() {
         find.descendant(of: find.byType(HotIpoCard), matching: f);
     expect(find.byType(HotIpoCard), findsOneWidget);
     expect(onSlide(find.text('UPCOMING')), findsOneWidget);
-    expect(onSlide(find.text('HIGH RATED')), findsNothing);
+    expect(onSlide(find.text('MOST SUBSCRIBED')), findsNothing);
     expect(onSlide(find.text('SUBSCRIPTION')), findsNothing);
     expect(onSlide(find.text('—')), findsNothing);
   });
@@ -149,6 +150,61 @@ void main() {
     });
   }
 
+  testWidgets('only the leading slide says Most subscribed', (tester) async {
+    await pumpWith(
+      tester,
+      GmpVisibility.all,
+      ipos: FakeIpoRepository(ipos: [openMainboard(), busySme()]),
+    );
+    final pager = find.ancestor(
+      of: find.byType(HotIpoCard).first,
+      matching: find.byType(PageView),
+    );
+    final said = <String, bool>{};
+    for (var i = 0; i < 2; i++) {
+      for (final card in tester.widgetList<HotIpoCard>(
+        find.byType(HotIpoCard, skipOffstage: false),
+      )) {
+        said[card.ipo.slug] = card.mostSubscribed;
+      }
+      await tester.drag(pager, const Offset(-500, 0));
+      await tester.pumpAndSettle();
+    }
+    expect(said, {'delta-agro': true, 'alpha-tech': false});
+  });
+
+  // Every language, on narrow phones: the label is long in some of them.
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('the leading slide fits in $locale', (tester) async {
+      for (final width in [320.0, 360.0]) {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 700);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Center(
+              child: SizedBox(
+                width: width - 32,
+                height: 172,
+                child: HotIpoCard(
+                  ipo: busySme(),
+                  countdown: '2 days left',
+                  hideGmp: true,
+                  mostSubscribed: true,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$width');
+      }
+    });
+  }
+
   testWidgets('every switch off: home still shows GMP', (tester) async {
     await pumpWith(tester, GmpVisibility.none);
     expect(find.text('HIGH GMP'), findsWidgets);
@@ -159,7 +215,7 @@ void main() {
 
   testWidgets('the carousel switch changes the carousel only', (tester) async {
     await pumpWith(tester, const GmpVisibility(carousel: true));
-    expect(find.text('HIGH RATED'), findsOneWidget);
+    expect(find.text('MOST SUBSCRIBED'), findsOneWidget);
     expect(find.text('HIGH GMP'), findsNothing);
     // Top card and cards untouched.
     expect(find.text('Top GMP'), findsOneWidget);
@@ -179,7 +235,7 @@ void main() {
     expect(find.byType(Sparkline), findsNothing);
     // The carousel keeps GMP.
     expect(find.text('HIGH GMP'), findsWidgets);
-    expect(find.text('HIGH RATED'), findsNothing);
+    expect(find.text('MOST SUBSCRIBED'), findsNothing);
 
     // The IPO list's cards follow their own switch, which is off.
     await go(tester, '/ipo');

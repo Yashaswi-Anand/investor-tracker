@@ -62,7 +62,7 @@
   "sortMinInvestment": "குறைந்தபட்ச முதலீடு (குறைவு → அதிகம்)",
   "sortName": "நிறுவனம் (அ → ஃ)",
   "hotGmp": "அதிக GMP",
-  "hotRated": "உயர் மதிப்பீடு",
+  "hotMostSubscribed": "அதிக சந்தா",
   "settingsPrivacy": "தனியுரிமை & தரவு",
   "deleteDataTitle": "கணக்கு & தரவை நீக்கு",
   "deleteDataSubtitle": "எங்களிடம் உள்ள உங்கள் தரவை அகற்றுங்கள்",

@@ -205,7 +205,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hotGmp => 'উঁচু GMP';
 
   @override
-  String get hotRated => 'টপ রেটেড';
+  String get hotMostSubscribed => 'সবচেয়ে বেশি সাবস্ক্রাইব্ড';
 
   @override
   String get settingsPrivacy => 'প্রাইভেসি ও ডেটা';

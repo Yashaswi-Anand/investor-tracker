@@ -62,7 +62,7 @@
   "sortMinInvestment": "ন্যূনতম বিনিয়োগ (কম → বেশি)",
   "sortName": "কোম্পানি (A → Z)",
   "hotGmp": "উঁচু GMP",
-  "hotRated": "টপ রেটেড",
+  "hotMostSubscribed": "সবচেয়ে বেশি সাবস্ক্রাইব্ড",
   "settingsPrivacy": "প্রাইভেসি ও ডেটা",
   "deleteDataTitle": "অ্যাকাউন্ট ও ডেটা মুছুন",
   "deleteDataSubtitle": "আমাদের কাছে আপনার যা ডেটা আছে তা মুছুন",

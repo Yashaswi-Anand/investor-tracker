@@ -207,7 +207,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get hotGmp => 'ఎక్కువ GMP';
 
   @override
-  String get hotRated => 'హై రేటెడ్';
+  String get hotMostSubscribed => 'ఎక్కువ సబ్‌స్క్రైబ్ అయినవి';
 
   @override
   String get settingsPrivacy => 'ప్రైవసీ & డేటా';

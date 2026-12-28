@@ -205,7 +205,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get hotGmp => 'அதிக GMP';
 
   @override
-  String get hotRated => 'உயர் மதிப்பீடு';
+  String get hotMostSubscribed => 'அதிக சந்தா';
 
   @override
   String get settingsPrivacy => 'தனியுரிமை & தரவு';

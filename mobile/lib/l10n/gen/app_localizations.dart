@@ -486,11 +486,11 @@ abstract class AppLocalizations {
   /// **'High GMP'**
   String get hotGmp;
 
-  /// No description provided for @hotRated.
+  /// No description provided for @hotMostSubscribed.
   ///
   /// In en, this message translates to:
-  /// **'High Rated'**
-  String get hotRated;
+  /// **'Most subscribed'**
+  String get hotMostSubscribed;
 
   /// No description provided for @settingsPrivacy.
   ///
