@@ -1,6 +1,7 @@
 # IPO Investor — Flutter app
 
-Android and iOS app for investor.socialriser.com: live IPO tracking for India.
+The app for investor.socialriser.com: live IPO tracking for India. Released on
+Android; the iOS project is there but not set up for release (see the end).
 It replaces the Play Store TWA under the same package id
 (`com.socialriser.investor`), so it ships as an update to that listing.
 
@@ -35,8 +36,12 @@ lib/
     app_config/      the server-driven config: data → domain → presentation
     ipo/             IPO list and detail, read from Supabase
     home/            home screen, drawn from the config's section list
+    news/            our own articles, from the website
+    notifications/   push alerts and their settings
+    ads/             AdMob, built and switched off (ADMOB.md)
+    settings/        language, theme, alerts, about
     onboarding/      first-run slides
-  l10n/              app_en.arb, app_hi.arb (generated code in l10n/gen)
+  l10n/              app_en.arb and 9 more languages (generated code in l10n/gen)
 ```
 
 Each feature follows the same split: **data** (JSON models, data sources,
@@ -54,8 +59,9 @@ through PostgREST. The website's rules are ported, not re-invented, and
 each port names its source:
 
 - list order and countdowns: `web/lib/data.js`, `web/lib/format.js`
-- SME minimum of two lots, estimated listing, issue size: `web/lib/format.js`
-- one GMP point per IST day, day-over-day delta: `dailySeries`, `gmpDeltas`
+- SME minimum of two lots, issue size: `web/lib/format.js`
+
+GMP is switched off (`Features.gmp`), as on the website.
 
 Change one of those rules on the website and the matching file under
 `lib/features/ipo/domain/` needs the same change.
@@ -66,10 +72,8 @@ fills in the rest as it loads.
 
 ## News
 
-Headlines come from the website's `/api/news`, which is the Economic Times
-IPO feed behind the website's 15-minute cache — so the publisher's load does
-not grow with the number of phones. Only if the website is down does the app
-read the feed itself, and offline it shows the last headlines it saved.
+Articles come from the website's `/api/news`: IPO Investor's own, written by
+`scraper/news_writer.py`. Offline, the app shows the last ones it saved.
 Company matching ("In the news" on an IPO, the company chips) is a port of
 `matchNews` in `web/lib/news.js`.
 
@@ -126,18 +130,13 @@ add an `activity-alias` in `AndroidManifest.xml` and its map entry in
 
 ## Not done yet
 
-- **Firebase per-platform values**: `FIREBASE_ANDROID_API_KEY`/`APP_ID` and
-  `FIREBASE_IOS_API_KEY`/`APP_ID` in `env/*.json` are empty until the Android
-  and iOS apps are registered in the Firebase console
-  (`investor-ipo-tracker`). The app runs without them on the REST config.
+- **iOS Firebase values**: `FIREBASE_IOS_API_KEY`/`APP_ID` in `env/*.json` are
+  empty until an iOS app is registered in the Firebase console.
 - **iOS flavours** need Xcode schemes (`dev`, `staging`, `prod`) and
   per-configuration bundle ids, which have to be created on a Mac.
-- **Android release signing**: create `android/key.properties`
-  (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). It must be the
-  same upload key as the current TWA listing. Never commit it.
-- **App Links**: the manifest claims `/`, `/ipo` and `/ipo/*` on
-  investor.socialriser.com, but Android only opens them in the app once
-  `web/public/.well-known/assetlinks.json` carries the real SHA-256
-  fingerprints (upload key and Play app signing key) in place of its two
-  `REPLACE_WITH_...` placeholders. iOS Universal Links need an Apple team id
-  and an `apple-app-site-association` file.
+- **iOS Universal Links** need an Apple team id and an
+  `apple-app-site-association` file.
+
+Android release signing needs `android/key.properties` (the upload key), which
+is never committed. Android App Links work through
+`web/public/.well-known/assetlinks.json`.

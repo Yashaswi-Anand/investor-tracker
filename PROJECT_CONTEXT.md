@@ -16,11 +16,11 @@ file is the long one.
 | Written against | commit `23fe9ee` (App 1.3.1), 22 Dec 2026 · 214 commits |
 | Tests at that commit | scraper ≈325 (`pytest`), app 279 (`flutter test`), web none |
 | After the 23 Dec 2026 audit | scraper 380, app 288, web 43 (`npm test`) — see `AUDIT-2026-12-23.md` |
+| 29 Dec 2026 | scraper 396, app 340, web 52 |
 
-Older companion docs — **stale in places**, this file wins where they disagree:
-`README.md` (still describes the TWA app and an hourly cron), `DEPLOYMENT.md`
-(Hostinger steps; TWA-era Play advice), `NOTIFICATIONS.md` (accurate on push),
-`mobile/README.md` (lists only en/hi; describes a news feed fallback that is gone).
+Companion docs, refreshed 29 Dec 2026; this file wins where they disagree:
+`README.md` (short overview and setup), `DEPLOYMENT.md` (hosting and Play),
+`NOTIFICATIONS.md` (push), `mobile/README.md` (the app and its server config).
 
 ---
 
@@ -546,7 +546,7 @@ Every Python workflow ends with `error_log.py action-failed` on failure.
 ### 9.4 Error log
 
 Failures from the website (browser and `instrumentation.js`), the scraper and
-Actions go to Firestore `error_logs`, deduped by hash with a count, PII scrubbed
+Actions go to Firestore `error_logs` (never from `npm run dev`), deduped by hash with a count, PII scrubbed
 (PANs, emails, tokens). Viewed at `/configuration?tab=errors` by admins.
 
 Browsers do not write there. They post to `/api/error-log`, which checks the
@@ -630,21 +630,21 @@ for secrets and personal emails (public repo).
   `NSE_HEADERS`, `web/lib/config.js` `NSE.headers`), which contradicts hard
   boundary 9 as written. Predates the audit; needs an owner decision.
 - The website sends no Content-Security-Policy.
-- Issues can stick at `closed` with no listing date when the timetable source
-  names them differently (`oravel-stays-limited` vs "OYO").
+- (Fixed 29 Dec 2026: issues stuck at `closed`.) With no listing date from the
+  timetable, `pipeline.fill_listing_dates` uses the first day the share traded,
+  read off its stored daily bars. Name matching also ignores word spacing, and
+  `gmp.KNOWN_AS` maps brands (Oravel Stays → OYO). Still by hand: an issue
+  listed only on BSE (NSE's own), because the bars come from NSE.
 - Never remove a git worktree that has a junction into `web/node_modules`:
   `git worktree remove --force` follows it and empties the real folder.
 - `.well-known/assetlinks.json` lists four public fingerprints: Play's current
   signing key, its post-quantum key, the previous signing key (older installs
   are still signed with it) and the upload key. Keep all four if a key changes.
-- `global-error.jsx` uses the pre-teal palette; `web/scripts/make_icons.py` is a
-  superseded duplicate of `tools/make_icons.py`.
-- `news_images.py` docstring mentions an "AI image" label that was removed.
-- Scraper: `compute_derived` stored-value fallback is dead code;
+- Scraper: `compute_derived`'s stored-lot fallback never fires (`lot_size` is not
+  read back);
   `fetch_unfinished` has `limit=200` without pagination; history tables have no
   dedupe key; `details.demand` written, never read.
 - Copied About prose from aggregators on detail pages — needs an owner decision.
-- README / DEPLOYMENT / mobile README are stale (see top).
 
 ---
 
@@ -655,12 +655,11 @@ for secrets and personal emails (public repo).
    website flow). Then Mudra and Skyline registrars where allowed.
 2. #9 — Notifications inbox beyond the existing bell history.
 3. Veritas GMP data bug (offered, not started).
-4. The small SEO fixes in §12; refresh stale docs.
 
 **Owner's own tasks:** AdMob account and ids
 (`ADMOB.md`; ads are built and off); first production release, 1.4.1:
-access was granted 28 Dec 2026, no country is chosen on the track yet (1.4.0 is
-in Closed testing); native-speaker review of new strings in 9 languages; send
+sent for Google's review 29 Dec 2026, 178 countries (owner's decision, keep them); once live, set
+`latest_app_version` in `web/public/app-config.json`; native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.
 

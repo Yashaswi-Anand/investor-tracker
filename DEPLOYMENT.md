@@ -11,7 +11,7 @@ already own — zero extra cost). **Brand/app name:** IPO Investor.
 | Piece | Where | Why |
 |---|---|---|
 | Website (Next.js) | Hostinger **Node.js Web App** on your Business/Cloud plan | [Officially supported](https://docs.hostinger.com/node.js/creating-an-app): Git connect, auto-deploy on push, Node 18/20/22/24. `next start` runs as a real server, so per-request rendering works |
-| Scraper (hourly) | **GitHub Actions** (free) | Hostinger web hosting has no supported Python runtime ([Hostinger recommends VPS for Python](https://www.hostinger.com/tutorials/install-pip-in-ubuntu/)); Actions is always-on and already wired up in `.github/workflows/scrape.yml` |
+| Scraper (about every 2 hours) | **GitHub Actions** (free) | Hostinger web hosting has no supported Python runtime ([Hostinger recommends VPS for Python](https://www.hostinger.com/tutorials/install-pip-in-ubuntu/)); Actions is always-on and already wired up in `.github/workflows/scrape.yml` |
 | Database | Supabase (free tier) | Postgres + REST, row-level security already in `database/schema.sql` |
 | Domain + DNS | Hostinger | You already have the account |
 
@@ -25,7 +25,6 @@ a subdomain of socialriser.com, which you already own.)
 Everything is pre-configured for `investor.socialriser.com` with package id
 `com.socialriser.investor`:
 
-- `app/twa-manifest.reference.json` — host, icon URLs, package id ✅
 - `web/public/.well-known/assetlinks.json` — package name ✅
 - `web/lib/config.js` — brand name "IPO Investor" ✅
 
@@ -52,7 +51,7 @@ the web app in hPanel — nothing to buy, nothing to do now.
 | `anon` `public` key | Phase 3 env var (safe in browser) |
 | `service_role` key | Phase 2 secret ONLY — never in the website |
 
-> Free tier pauses after ~1 week without traffic. The 30-minute scraper
+> Free tier pauses after ~1 week without traffic. The scraper
 > keeps it permanently awake, so this stops mattering after Phase 2.
 
 ## Phase 2 — GitHub repo + scraper goes live (done ✅)
@@ -79,7 +78,7 @@ the web app in hPanel — nothing to buy, nothing to do now.
    `Done in …s — N IPOs, …`.
 6. Confirm in Supabase → **Table Editor → ipos** — rows are there.
 
-That's the scraper deployed: it now runs hourly forever, no
+That's the scraper deployed: it now runs about every two hours, no
 machine of yours involved. (`.github/workflows/scrape.yml` defines it.)
 
 ### Agar GitHub Actions se NSE block ho (403 / "NSE returned no records")
@@ -99,7 +98,7 @@ way, in order of preference:
    ```
    cd /home/YOUR_USER/scraper && SUPABASE_URL=... SUPABASE_SERVICE_KEY=... python3 run_once.py
    ```
-   Schedule: hourly, on the hour.
+   Schedule: every two hours.
 3. **Cheapest Hostinger KVM VPS** (~₹300/mo) — you said you're open to
    buying one; a system cron there is bulletproof. Ask and I'll write the
    exact VPS runbook.
@@ -146,17 +145,17 @@ and their [Next.js deploy guide](https://www.hostinger.com/support/how-to-deploy
 7. **Attach the domain:** in the web app's settings → Domains → assign
    `investor.socialriser.com` (bought at Hostinger, so DNS wires up automatically;
    SSL certificate is issued for you). Wait for HTTPS to go green.
-8. **PWA check (required before the app):** open
+8. **PWA check:** open
    `https://investor.socialriser.com` in desktop Chrome:
    - DevTools → Application → **Manifest**: no errors, icons load
    - DevTools → Application → **Service Workers**: `activated and running`
    - DevTools → **Lighthouse** → run the PWA/installability audit → pass
    - Address bar shows the install icon
-   These four must pass — the Android app cannot work otherwise
-   (details: [`app/README.md`](app/README.md) Step 0).
 
 After this phase: **every future change = edit code → `git push` → site
-auto-updates → app auto-updates.** No republishing, ever.
+auto-updates.** The Android app is a separate Flutter build with its own
+Play releases; only its server config (`web/public/app-config.json`) updates
+with the site.
 
 **Verified live on 20 Aug 2026:** all endpoints 200, service worker
 `activated` on HTTPS, manifest valid (3 icons, standalone), JSON-LD valid.
@@ -173,52 +172,36 @@ Registration therefore passes `updateViaCache: "none"` and calls
 question rather than relying on the header arriving. See
 `web/app/components/ServiceWorker.jsx`.
 
-## Phase 4 — Play Store app (1–3 days incl. Google review)
+## Phase 4 — Play Store app
 
-Full walkthrough with screenshots-level detail:
-[`app/README.md`](app/README.md). Condensed order:
+The app is Flutter, in [`mobile/`](mobile/README.md). It replaced the TWA
+wrapper described in `app/README.md` under the same package id.
 
-1. [Play Console](https://play.google.com/console) developer account —
-   ₹2,000 one-time, identity verification can take a day.
-2. On your PC:
-   ```bash
-   npm install -g @bubblewrap/cli
-   cd app
-   bubblewrap init --manifest https://investor.socialriser.com/manifest.webmanifest
-   bubblewrap build
+1. Raise `version` in `mobile/pubspec.yaml` (the number after `+` must grow).
+2. Build the bundle. Signing needs `mobile/android/key.properties`, which is
+   never committed:
+   ```powershell
+   cd mobile
+   C:\src\flutter\bin\flutter build appbundle --release --flavor prod --dart-define-from-file=env/prod.json
    ```
-   Use the package id chosen in Phase 0. **Back up `android.keystore` +
-   passwords immediately** — losing them permanently locks you out of
-   updating the app.
-3. Play Console → Create app → upload `app-release-bundle.aab` to
-   **Internal testing** → install on your own phone.
-4. **Digital Asset Links — the two-fingerprint step** (this is what removes
-   the browser bar; most-missed step):
-   - Local key: `keytool -list -v -keystore android.keystore -alias investor`
-   - Google's key: Play Console → Test and release → Setup → **App signing**
-   - Put BOTH SHA-256 values in
-     [`web/public/.well-known/assetlinks.json`](web/public/.well-known/assetlinks.json)
-     → `git push` (site redeploys itself).
-   - Verify: `https://investor.socialriser.com/.well-known/assetlinks.json`
-5. Store listing: title, descriptions, phone screenshots (screenshot the
-   live site), 512×512 icon (`web/public/icons/icon-512.png`), feature
-   graphic 1024×500.
-   - **Privacy policy URL:** `https://investor.socialriser.com/privacy` — the page
-     already exists on the site.
-   - **Data safety form:** declare *no data collected* (true for this app —
-     keep it true, or update both the form and `/privacy` together).
-6. Promote Internal testing → **Production** → submit for review.
+3. Play Console → create a release on the track → upload
+   `build/app/outputs/bundle/prodRelease/app-prod-release.aab` → send for review.
+4. Once Google has published it, set `latest_app_version` in
+   `web/public/app-config.json` and push, so older installs offer the update.
+
+**Privacy policy URL:** `https://investor.socialriser.com/privacy`. The **Data
+safety form** has to match what the app and `/privacy` really do (accounts,
+push tokens, crash reports); change them together. The app link fingerprints
+are in `web/public/.well-known/assetlinks.json`; keep all four.
 
 ## Phase 5 — Day-2 operations (roz ka kaam)
 
-- **GMP is automatic** (`GMP_SOURCE=ipowatch` in the scrape workflow) and
-  refreshes hourly; the site shows it with a day-over-day change and
-  a per-IPO history table. To override one IPO by hand:
+- **GMP is switched off** (`GMP_SOURCE=none`); see `PROJECT_CONTEXT.md` §1.
+- **To fix a figure by hand**, set it and lock the column, so the scraper
+  leaves it alone:
   ```sql
-  update ipos set gmp = 62, locked = '{gmp}' where slug = 'company-slug';
+  update ipos set lot_size = 1200, locked = '{lot_size}' where slug = 'company-slug';
   ```
-  `locked` guarantees the scraper never overwrites your value, and the
-  history keeps building from it automatically.
 - **Editorial content** (about/strengths/risks/financials): see the
   `manual` examples in [`README.md`](README.md).
 - **Health check** — is the scraper alive?
@@ -236,8 +219,8 @@ Full walkthrough with screenshots-level detail:
 - [ ] `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/privacy` all load
 - [ ] Chrome PWA installability audit passes
 - [ ] Google Search Console: add property, submit `sitemap.xml`
-- [ ] App installed from Internal testing, no address bar visible
-- [ ] `android.keystore` backed up in two places
+- [ ] App installed from a testing track and opens
+- [ ] Upload keystore and its passwords backed up in two places
 
 ### Roz 10:05 ka fixed run (Monday–Friday)
 
