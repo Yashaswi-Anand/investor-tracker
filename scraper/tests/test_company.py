@@ -313,6 +313,67 @@ def test_peers_include_the_issuer_marked_as_subject():
     assert peers[1]["subject"] is True
 
 
+def _peers_page(*cards):
+    """cards: (name, marked by the source, EPS or None)."""
+    out = '<div class="d-card" id="peers"><div class="peer-grid">'
+    for name, marked, eps in cards:
+        out += f'<div class="peer-card{" peer-card--subject" if marked else ""}">'
+        badge = '<span class="peer-subject-badge">Subject IPO</span>' if marked else ""
+        out += f'<div class="peer-company-name">{name}{badge}</div>'
+        if eps is not None:
+            out += (
+                '<span class="peer-chip-lbl">EPS Basic</span>'
+                f'<span class="peer-chip-val">{eps}</span>'
+            )
+        out += "</div>"
+    return out + "Compare on more parameters</div></div>"
+
+
+def _subjects(peers):
+    return [p["name"] for p in peers if p["subject"]]
+
+
+def test_the_issuer_is_found_by_name_when_the_source_marks_a_peer():
+    # As published for Conceptia Technologies in December 2026.
+    page = _peers_page(
+        ("Conceptia Technologies Ltd.", False, 8.57),
+        ("Axiscades Technologies Ltd.", False, 16.92),
+        ("Asm Technologies Ltd.", True, 51.06),
+    )
+    peers = company.parse_peers(page, "Conceptia Technologies Limited")
+    assert _subjects(peers) == ["Conceptia Technologies Ltd."]
+    # Only the label moves; every figure stays with its own company.
+    assert [p["eps_basic"] for p in peers] == [8.57, 16.92, 51.06]
+
+
+def test_issuer_name_match_ignores_suffix_case_and_punctuation():
+    page = _peers_page(("Acme &amp; Sons (India) Ltd.", False, 10), ("Other Ltd.", True, 20))
+    peers = company.parse_peers(page, "ACME AND SONS INDIA PRIVATE LIMITED")
+    assert _subjects(peers) == ["Acme & Sons (India) Ltd."]
+
+
+def test_the_source_mark_stands_when_no_name_matches():
+    # The source's own misspelling of Lalbaba Engineering.
+    page = _peers_page(("Goodluck India Ltd.", False, 20), ("Lalbababa Engineering", True, 15))
+    assert _subjects(company.parse_peers(page, "Lalbaba Engineering Limited")) == [
+        "Lalbababa Engineering"
+    ]
+
+
+def test_never_more_than_one_subject():
+    twice = _peers_page(("Acme Ltd.", False, 1), ("Acme Limited", True, 2), ("Other Ltd.", True, 3))
+    assert _subjects(company.parse_peers(twice, "Acme Limited")) == ["Acme Limited"]
+    # Two marks and no name to settle it: neither is taken on trust.
+    unclear = _peers_page(("One Ltd.", True, 1), ("Two Ltd.", True, 2))
+    assert _subjects(company.parse_peers(unclear, "Acme Limited")) == []
+
+
+def test_an_issuer_without_figures_does_not_pass_the_label_on():
+    page = _peers_page(("Acme Ltd.", False, None), ("Other Ltd.", True, 20))
+    peers = company.parse_peers(page, "Acme Limited")
+    assert [(p["name"], p["subject"]) for p in peers] == [("Other Ltd.", False)]
+
+
 def test_a_page_without_the_sections_yields_nothing():
     assert company.parse_kpis("<html></html>") is None
     assert company.parse_peers("<html></html>") is None

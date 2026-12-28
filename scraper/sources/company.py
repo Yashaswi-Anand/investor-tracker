@@ -382,12 +382,39 @@ _PEER_CHIP = re.compile(
 )
 
 
-def parse_peers(raw_html, limit=8):
+_LEGAL_SUFFIX = re.compile(r"(?:\s+(?:limited|ltd|private|pvt))+$")
+
+
+def _name_key(name):
+    """'Acme & Sons (India) Ltd.' and 'ACME AND SONS INDIA LIMITED' -> one key."""
+    text = (name or "").lower().replace("&", " and ")
+    text = " ".join(re.sub(r"[^\w\s]", " ", text).split())
+    return _LEGAL_SUFFIX.sub("", text).replace(" ", "")
+
+
+def _subject_index(cards, company_name):
+    """Which of [(name, marked by the source)] is the issuer, or None.
+
+    The name decides. The source has badged a listed peer as the subject
+    (Asm Technologies on Conceptia Technologies' page), which put "This IPO"
+    beside another company's P/E. Its mark counts only when no name matches,
+    as when it misspells the issuer, and only if it marked a single card.
+    """
+    key = _name_key(company_name)
+    marked = [i for i, (_, mark) in enumerate(cards) if mark]
+    named = [i for i, (name, _) in enumerate(cards) if key and _name_key(name) == key]
+    if named:
+        return next((i for i in named if i in marked), named[0])
+    return marked[0] if len(marked) == 1 else None
+
+
+def parse_peers(raw_html, company_name=None, limit=8):
     """[{"name", "basis", "subject", eps_basic, eps_diluted, nav, pe, ronw}]
 
     The listed companies the issuer compares itself with in its RHP, plus
     the issuer itself (subject: True) so a reader can line them up. Figures
-    are as the RHP states them; nothing here is ours.
+    are as the RHP states them; nothing here is ours. `company_name` is the
+    IPO's own name, which settles who the issuer is — see _subject_index.
     """
     section = _section(raw_html, "peers")
     if not section:
@@ -396,18 +423,25 @@ def parse_peers(raw_html, limit=8):
     if grid_end > 0:
         section = section[:grid_end]
 
-    peers = []
+    cards = []
     for match in _PEER_CARD.finditer(section):
         body = match.group("body")
         name_html = _PEER_NAME.search(body)
         if not name_html:
             continue
         raw_name = name_html.group(1)
-        subject = "subject" in match.group("cls") or "peer-subject-badge" in raw_name
+        marked = "subject" in match.group("cls") or "peer-subject-badge" in raw_name
         name = _clean(re.sub(r'<span class="peer-subject-badge">.*?</span>', "", raw_name))
-        if not name:
-            continue
-        peer = {"name": trim(name, 120), "subject": subject}
+        if name:
+            cards.append((name, marked, body))
+
+    # Settled over every card, before any is dropped below: an issuer with no
+    # figures of its own must not hand the label to a mis-marked peer.
+    subject = _subject_index([(name, marked) for name, marked, _ in cards], company_name)
+
+    peers = []
+    for index, (name, _, body) in enumerate(cards):
+        peer = {"name": trim(name, 120), "subject": index == subject}
         basis = _PEER_BASIS.search(body)
         if basis:
             text = _clean(basis.group(1))

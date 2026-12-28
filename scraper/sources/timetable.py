@@ -229,8 +229,11 @@ def _fetch_list(source, ipo_rows):
     return match_to_ipos(by_slug, ipo_rows, label="timetable")
 
 
-def _fetch_detail(source, path):
-    """One IPO's detail page -> {column: value} for whatever it publishes."""
+def _fetch_detail(source, path, company_name=None):
+    """One IPO's detail page -> {column: value} for whatever it publishes.
+
+    `company_name` is our name for the IPO, used to find it among its peers.
+    """
     # The path comes from a third-party payload, so it is checked before being
     # joined onto our base URL — an absolute or protocol-relative value would
     # otherwise send this request to a host of their choosing.
@@ -264,13 +267,13 @@ def _fetch_detail(source, path):
     if registrar_url:
         found["registrar_url"] = registrar_url
 
-    found_company = _company_blob(page, flight)
+    found_company = _company_blob(page, flight, company_name)
     if found_company:
         found["details"] = found_company
     return found
 
 
-def _company_blob(page, flight):
+def _company_blob(page, flight, company_name=None):
     """What the business is, what it earns, what it claims about itself.
 
     All of it comes out of the page already downloaded above, so none of it
@@ -303,7 +306,7 @@ def _company_blob(page, flight):
     kpis = company.parse_kpis(page)
     if kpis:
         blob["kpis"] = kpis
-    peers = company.parse_peers(page)
+    peers = company.parse_peers(page, company_name)
     if peers:
         blob["peers"] = peers
     # Remembered so a page without KPIs yet is not re-read on every run.
@@ -327,6 +330,7 @@ def fetch(ipo_rows, existing=None):
 
     existing = existing or {}
     needed = {}
+    names = {row["slug"]: row.get("name") for row in ipo_rows}
     for row in ipo_rows:
         existing_row = existing.get(row["slug"])
         missing = _missing_columns(existing_row)
@@ -368,7 +372,7 @@ def fetch(ipo_rows, existing=None):
             continue
         budget -= 1
         try:
-            detail = _fetch_detail(source, entry.get("path"))
+            detail = _fetch_detail(source, entry.get("path"), names.get(slug))
         except (requests.RequestException, ValueError) as error:
             print(f"  timetable: detail fetch failed for '{slug}': {error}")
             continue
