@@ -133,9 +133,14 @@ export function commitBody({ source, level, message, where, detail, version }, k
 /**
  * Send one report. `source` is "web" (a browser) or "server" (this site's
  * Node server). In a browser it goes to /api/error-log; on the server, to
- * Firestore. Resolves to true when it was taken.
+ * Firestore. Resolves to true when it was taken. Nothing is sent from a
+ * development server.
  */
 export async function sendErrorLog(report) {
+  // `npm run dev` breaks for its own reasons (a half-saved file, a stale
+  // .next) and used to file them beside the live site's errors. They are on
+  // the developer's screen already.
+  if (process.env.NODE_ENV !== "production") return false;
   try {
     if (typeof window !== "undefined") {
       const id = logId(report.source, report.message, report.where);

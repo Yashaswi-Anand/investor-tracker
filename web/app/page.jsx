@@ -17,9 +17,9 @@ import { AdSlot } from "./components/Ads";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Live IPO Tracker — Subscription, Price Band, Allotment & Listing Dates",
+  title: "Live IPO Tracker — Subscription, Allotment & Listing Dates",
   description:
-    "Track Mainboard and SME IPOs in India in one place: exchange subscription status (QIB/NII/Retail), price band, lot size, minimum investment, allotment and listing dates.",
+    "Track Mainboard and SME IPOs in India: exchange subscription status (QIB/NII/Retail), price band, lot size, allotment and listing dates.",
   alternates: { canonical: "/" },
 };
 

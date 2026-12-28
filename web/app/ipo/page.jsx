@@ -37,9 +37,9 @@ function pageFrom(raw) {
 export const dynamic = "force-dynamic";
 
 const BASE = {
-  title: "All IPOs — Open, Upcoming and Recently Listed in India",
+  title: "All IPOs in India — Open, Upcoming and Listed",
   description:
-    "Every Mainboard and SME IPO we track, in one list: open now, upcoming, awaiting allotment and recently listed — with price band, lot size, subscription and dates for each.",
+    "Every Mainboard and SME IPO we track: open, upcoming, awaiting allotment and listed, with price band, lot size, subscription and dates.",
 };
 
 /** Each page is its own URL, so each is its own canonical. */
