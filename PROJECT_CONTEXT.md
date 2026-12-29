@@ -657,9 +657,8 @@ for secrets and personal emails (public repo).
 3. Veritas GMP data bug (offered, not started).
 
 **Owner's own tasks:** AdMob account and ids
-(`ADMOB.md`; ads are built and off); first production release, 1.4.1:
-sent for Google's review 29 Dec 2026, 178 countries (owner's decision, keep them); once live, set
-`latest_app_version` in `web/public/app-config.json`; native-speaker review of new strings in 9 languages; send
+(`ADMOB.md`; ads are built and off); 1.4.1 went live on
+Google Play on 28 Dec 2026, in 178 countries (owner's decision, keep them); native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.
 
