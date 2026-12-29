@@ -9,6 +9,7 @@ import {
   consentRecord,
   mayServe,
   readConsent,
+  sellersFile,
   validPublisherId,
   validSlotId,
 } from "../lib/ads.js";
@@ -89,6 +90,14 @@ test("ads.txt carries exactly Google's line, or nothing", () => {
   assert.equal(adsTxtLine(""), null);
   assert.equal(adsTxtLine("pub-0000000000000000"), null);
   assert.equal(adsTxtLine("ca-pub-1234567890123456"), null);
+});
+
+test("ads.txt and app-ads.txt answer in plain text, or 404 with no id", async () => {
+  const real = sellersFile(adsTxtLine(PUB));
+  assert.equal(real.status, 200);
+  assert.match(real.headers.get("content-type"), /^text\/plain/);
+  assert.equal(await real.text(), "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n");
+  assert.equal(sellersFile(adsTxtLine("")).status, 404);
 });
 
 test("stored consent is believed only when clear and recent", () => {

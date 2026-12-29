@@ -114,6 +114,16 @@ export const ADS = {
   },
 };
 
+/**
+ * The Android app's ads (AdMob), for /app-ads.txt only: nothing on this site
+ * reads it to show an ad. Given by the account owner on 29 Dec 2026, and
+ * public by design. It must be the middle of the app id in
+ * mobile/env/prod.json. Empty would make /app-ads.txt a 404. See ADMOB.md.
+ */
+export const ADMOB = {
+  publisherId: "pub-5946510299643585",
+};
+
 /** Ads only ever run when the switch is on AND there is a real id to run them under. */
 export const adsLive = () => Boolean(ADS.enabled && validPublisherId(ADS.publisherId));
 

@@ -57,9 +57,10 @@ space under it, so the floating tab bar does not rest on top of it.
 4. Put the app id and three unit ids in `mobile/env/prod.json` and set
    `ADMOB_ENABLED` to true. Ids are not secrets, but copy them exactly; never
    type one from memory.
-5. `app-ads.txt` must be on the developer website named in the Play listing,
-   with the line AdMob gives. It is not in this repo yet: it needs the real
-   publisher id.
+5. `app-ads.txt`: served by `web/app/app-ads.txt/route.js` with the publisher
+   id in `web/lib/config.js` (`ADMOB`). Once deployed, press *Check for
+   updates* in AdMob under Apps → app-ads.txt. The Play listing's website must stay
+   https://investor.socialriser.com. AdMob can take a day or more to verify.
 6. Update `web/app/privacy/page.jsx` (it says no advertising runs in the app).
 7. Play Console → App content: **Ads = Yes**, and review Data safety against
    Google's list for the Mobile Ads SDK.

@@ -46,6 +46,30 @@ export function adsTxtLine(publisherId) {
 }
 
 /**
+ * The answer to /ads.txt and /app-ads.txt. adsTxtLine refuses anything that
+ * is not a real "pub-" id (empty, a typo, the all-zero placeholder), so a
+ * mis-set value gives a 404, not a file naming a seller that does not exist.
+ */
+export function sellersFile(line) {
+  const headers = { "Content-Type": "text/plain; charset=utf-8" };
+  if (!line) {
+    return new Response("Not found\n", {
+      status: 404,
+      headers: { ...headers, "Cache-Control": "no-store" },
+    });
+  }
+  return new Response(`${line}\n`, {
+    status: 200,
+    headers: {
+      ...headers,
+      // Crawled daily at most, and a stale copy for an hour costs nothing.
+      "Cache-Control": "public, max-age=3600",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+/**
  * Where an ad may appear: an ALLOW-list, not a block-list.
  *
  * A block-list is wrong the day someone adds a page and forgets it; with an
