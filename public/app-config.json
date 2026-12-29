@@ -49,7 +49,7 @@
     "maintenance": false
   },
   "min_app_version": "1.0.0",
-  "latest_app_version": "1.4.0",
+  "latest_app_version": "1.4.1",
   "store_urls": {
     "android": "https://play.google.com/store/apps/details?id=com.socialriser.investor"
   },
