@@ -18,30 +18,11 @@
  * certification id and is the same for everyone.
  */
 
-import { adsTxtLine } from "../../lib/ads";
+import { adsTxtLine, sellersFile } from "../../lib/ads";
 import { ADS } from "../../lib/config";
 
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  // adsTxtLine refuses anything that is not a real "pub-" id — an empty
-  // value, a typo, the all-zero placeholder — so a mis-set variable gives a
-  // 404 rather than a file naming a seller that does not exist.
-  const line = adsTxtLine(ADS.publisherId);
-  if (!line) {
-    return new Response("Not found\n", {
-      status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
-    });
-  }
-
-  return new Response(`${line}\n`, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      // Crawled daily at most, and a stale copy for an hour costs nothing.
-      "Cache-Control": "public, max-age=3600",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return sellersFile(adsTxtLine(ADS.publisherId));
 }
