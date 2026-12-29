@@ -16,7 +16,7 @@ file is the long one.
 | Written against | commit `23fe9ee` (App 1.3.1), 22 Dec 2026 · 214 commits |
 | Tests at that commit | scraper ≈325 (`pytest`), app 279 (`flutter test`), web none |
 | After the 23 Dec 2026 audit | scraper 380, app 288, web 43 (`npm test`) — see `AUDIT-2026-12-23.md` |
-| 29 Dec 2026 | scraper 396, app 340, web 55 |
+| 29 Dec 2026 | scraper 399, app 340, web 55 |
 
 Companion docs, refreshed 29 Dec 2026; this file wins where they disagree:
 `README.md` (short overview and setup), `DEPLOYMENT.md` (hosting and Play),
@@ -201,7 +201,7 @@ app/, build-app.bat      Legacy TWA (Bubblewrap). Superseded by mobile/. Referen
 | 3 | Existing rows | `db.fetch_existing` | locks, stored details, dates, board |
 | 4 | Timetable + company | chittorgarh `/ipo/` page, budgeted; KPIs re-checked daily until listing (`details.kpi_checked`) | dates, registrar, about/financials/KPIs/peers |
 | 5 | KFin ids + handoff names | KFin bundle, Bigshare HTML, MUFG list | `details.lookup`, `details.handoff` |
-| 6 | Listing price | NSE bhavcopy | `listing_price`, `listing_gain_pct` |
+| 6 | Listing price (and the listing date, when the archive shows the stored one is wrong) | NSE bhavcopy | `listing_price`, `listing_gain_pct`, `listing_date` |
 | 7 | Daily bars | NSE bhavcopy | `details.prices` |
 | 8 | Derive | — | `status`, `min_investment`, `estimated_listing` |
 | 9 | Write | — | `ipos` upsert, history tables, `scrape_runs` |
@@ -459,7 +459,8 @@ settings → user doc → Auth user (needs a sign-in < 4 min old).
 `[data-theme="dark"]`; never define a colour only inside a media/theme block.
 Brand teal `#0f5d7a`; semantic `--up/--down/--warn/--info`. Glass layer
 (`--glass-*`, solid fallback for reduced transparency). Font: Plus Jakarta Sans
-self-hosted via `next/font`. SEO: JSON-LD, sitemap (incl. news), robots,
+self-hosted via `next/font/local` from `web/app/fonts/` (a build must not need
+Google); the ₹ sign is in the `latin-ext` file, so keep both. SEO: JSON-LD, sitemap (incl. news), robots,
 `llms.txt`. `next.config.mjs`: www→apex 308, HSTS etc., `/__/auth` rewrite to
 Firebase, noindex on `/api/*`. npm `overrides` (postcss, sharp,
 @opentelemetry/core) patch Hostinger-reported vulnerabilities.

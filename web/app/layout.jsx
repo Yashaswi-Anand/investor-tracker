@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { ADS, FEATURES, SITE } from "../lib/config";
 import Logo from "./components/Logo";
@@ -117,13 +117,14 @@ const CHUNK_RECOVERY = `(function(){var K="ipo-chunk-reload";addEventListener("e
  * render-blocking resource on the site, on a third-party origin, needing a
  * DNS lookup, a TLS handshake and a CSS round trip before the first
  * paragraph could paint, and two <link rel=preconnect> tags to soften a
- * cost that did not need paying. next/font fetches the files at build time,
- * serves them from our own origin, inlines the @font-face rules, and
- * computes a size-adjusted fallback so the swap does not shift the layout.
+ * cost that did not need paying. Then next/font/google fetched it while
+ * building, and one odd answer from Google failed a deploy (29 Dec 2026).
+ * So the files live in app/fonts (Google's own subsets, variable weight,
+ * OFL licence beside them) and a build needs nobody else's server.
  */
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const jakarta = localFont({
+  src: "./fonts/PlusJakartaSans-latin.woff2",
+  weight: "200 800",
   display: "swap",
   variable: "--font-jakarta",
   // The stack the CSS already names, so the adjusted metrics are computed
@@ -131,12 +132,34 @@ const jakarta = Plus_Jakarta_Sans({
   fallback: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Arial"],
 });
 
+/**
+ * The rest of the same typeface: accented letters and, above all, the ₹ sign,
+ * which the latin file does not have. globals.css names it first, and the
+ * unicode-range keeps it to these characters, so it is fetched only by a page
+ * that uses one. No fallback of its own: it must not answer for plain text.
+ */
+const jakartaExt = localFont({
+  src: "./fonts/PlusJakartaSans-latin-ext.woff2",
+  weight: "200 800",
+  display: "swap",
+  variable: "--font-jakarta-ext",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+    },
+  ],
+});
+
 export default async function RootLayout({ children }) {
   // The footer's GMP disclaimer goes only when all three website page
   // switches on /configuration show subscription; until then a page shows GMP.
   const hideGmp = hidesAllGmp(await getDisplayConfig());
   return (
-    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
+    <html lang="en" className={`${jakarta.variable} ${jakartaExt.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY }} />
