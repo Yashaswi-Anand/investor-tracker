@@ -883,6 +883,69 @@ def test_listing_takes_the_issue_price_from_the_same_row():
     assert listing.gain_percent(72.0, 53.0) == 35.85
 
 
+# Green Asia as stored on 29 Dec 2026: the timetable gave its closing day as
+# its listing day. It first traded on 7 October.
+GREEN = {
+    "locked": [],
+    "listing_date": "2026-10-01",
+    "details": {"prices": [{"d": "2026-10-07"}, {"d": "2026-10-08"}]},
+}
+GREEN_ROW = {"slug": "green", "symbol": "GREENASIA", "close_date": "2026-10-01"}
+
+
+def _archive(monkeypatch, days):
+    asked = []
+
+    def fetch_day(_source, day):
+        asked.append(day)
+        answer = days.get(day, {})
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(listing, "_fetch_day", fetch_day)
+    return asked
+
+
+def _quote(symbol, open_price):
+    return {symbol: {"open": open_price, "prev_close": 100.0}}
+
+
+def test_a_wrong_listing_date_is_corrected_from_the_archive(monkeypatch):
+    asked = _archive(monkeypatch, {
+        "2026-10-01": _quote("OTHER", 1.0),
+        "2026-10-07": _quote("GREENASIA", 110.0),
+    })
+    found = listing.fetch([GREEN_ROW], {"green": GREEN}, today="2026-12-29")
+    assert found == {"green": {
+        "listing_date": "2026-10-07", "listing_price": 110.0, "listing_gain_pct": 10.0,
+    }}
+    # Read in order, weekend skipped, nothing past the first trade.
+    assert asked == ["2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07"]
+
+
+def test_the_archive_outranks_a_bar_that_is_not_the_first(monkeypatch):
+    _archive(monkeypatch, {
+        "2026-10-06": _quote("GREENASIA", 105.0),
+        "2026-10-07": _quote("GREENASIA", 110.0),
+    })
+    found = listing.fetch([GREEN_ROW], {"green": GREEN}, today="2026-12-29")
+    assert found["green"]["listing_date"] == "2026-10-06"
+    assert found["green"]["listing_price"] == 105.0
+
+
+def test_a_listing_date_is_not_corrected_on_a_guess(monkeypatch):
+    late = {"2026-10-07": _quote("GREENASIA", 110.0)}
+    # Locked by an editor; no bars to go by; a day in between unreadable.
+    for stored, days in (
+        ({**GREEN, "locked": ["listing_date"]}, late),
+        ({**GREEN, "details": {}}, late),
+        (GREEN, {**late, "2026-10-05": ValueError("bad file")}),
+    ):
+        _archive(monkeypatch, days)
+        assert listing.fetch([GREEN_ROW], {"green": stored}, today="2026-12-29") == {}
+
+
 def test_listing_drops_rows_that_will_not_parse():
     """A 0.0 stored here would render as a -100% listing."""
     parsed = listing.parse_bhavcopy(_bhavcopy(

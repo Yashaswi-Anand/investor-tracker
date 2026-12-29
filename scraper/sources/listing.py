@@ -28,6 +28,7 @@ WHAT THE NUMBER MEANS
 """
 
 import csv
+import datetime
 import decimal
 import io
 import time
@@ -38,6 +39,7 @@ import requests
 import config
 import util
 from sources.gmp import robots_allows
+from sources.prices import first_traded
 
 SOURCE_NAME = "listing"
 
@@ -50,6 +52,10 @@ COL_OPEN = "OpnPric"
 COL_PREV_CLOSE = "PrvsClsgPric"
 COL_NAME = "FinInstrmNm"
 COL_SERIES = "SctySrs"
+
+
+# How far past the stored listing date the real one is looked for.
+MAX_DAYS_LATE = 10
 
 
 def _missing(existing_row):
@@ -156,8 +162,59 @@ def _fetch_day(source, listing_date):
     return parse_bhavcopy(response.content)
 
 
+def _priced(quote):
+    """The two columns one exchange row answers, or None."""
+    gain = gain_percent(quote["open"], quote["prev_close"])
+    if gain is None:
+        return None
+    return {"listing_price": quote["open"], "listing_gain_pct": gain}
+
+
+def _listed_later(source, row, existing_row, listing_date):
+    """The real listing day of a share that did not trade on the stored one.
+
+    A timetable date can be wrong (Green Asia was stored as listing the day it
+    closed), and then the price is looked for in the wrong file on every run.
+    The issue's own daily bars say when it was trading by; the archive is read
+    forward to that day and the first file naming the symbol is the listing.
+    The bars alone are not enough, since their first days may never have been
+    read, and a later day's open is not a listing price.
+
+    Returns {listing_date, listing_price, listing_gain_pct}, or None. Raises
+    what _fetch_day raises: a day that could not be read may be the listing
+    day, so nothing past it is believed.
+    """
+    existing_row = existing_row or {}
+    if "listing_date" in (existing_row.get("locked") or ()):
+        return None
+    traded_by = first_traded(
+        (existing_row.get("details") or {}).get("prices"),
+        row.get("close_date") or existing_row.get("close_date"),
+    )
+    if not traded_by or traded_by <= listing_date:
+        return None
+
+    symbol = str(row["symbol"]).upper()
+    day = datetime.date.fromisoformat(listing_date)
+    # first_traded allows ten days from the close; a stored date long before
+    # the close is some other mistake, and not one to walk the archive for.
+    if (datetime.date.fromisoformat(traded_by) - day).days > MAX_DAYS_LATE:
+        return None
+    while day.isoformat() < traded_by:
+        day += datetime.timedelta(days=1)
+        if day.weekday() >= 5:
+            continue
+        quote = _fetch_day(source, day.isoformat()).get(symbol)
+        if quote:
+            found = _priced(quote)
+            return found and {"listing_date": day.isoformat(), **found}
+    return None
+
+
 def fetch(ipo_rows, existing=None, today=None):
     """{slug: {listing_price, listing_gain_pct}} for IPOs that have listed.
+
+    Carries listing_date too when the stored one proved wrong.
 
     Never raises: a missing listing price must not cost the run its GMP and
     subscription data.
@@ -188,6 +245,7 @@ def fetch(ipo_rows, existing=None, today=None):
         return {}  # steady state — not a single request
 
     results = {}
+    corrected = False
     budget = config.LISTING_MAX_FETCHES_PER_RUN
     # Newest first: a just-listed IPO is what a reader is looking at today.
     for listing_date in sorted(by_date, reverse=True):
@@ -207,14 +265,27 @@ def fetch(ipo_rows, existing=None, today=None):
                     f"  listing: '{row['slug']}' not in the {listing_date} "
                     f"bhavcopy under symbol '{row.get('symbol')}'"
                 )
+                # One a run: it reads several days, and it never recurs.
+                if corrected:
+                    continue
+                try:
+                    found = _listed_later(
+                        source, row, existing.get(row["slug"]), listing_date
+                    )
+                except (requests.RequestException, ValueError, zipfile.BadZipFile) as error:
+                    print(f"  listing: '{row['slug']}' could not be traced: {error}")
+                    continue
+                if found:
+                    corrected = True
+                    results[row["slug"]] = found
+                    print(
+                        f"  listing: '{row['slug']}' listed {found['listing_date']}, "
+                        f"not {listing_date}"
+                    )
                 continue
-            gain = gain_percent(quote["open"], quote["prev_close"])
-            if gain is None:
-                continue
-            results[row["slug"]] = {
-                "listing_price": quote["open"],
-                "listing_gain_pct": gain,
-            }
+            found = _priced(quote)
+            if found:
+                results[row["slug"]] = found
 
     outstanding = sum(len(v) for v in by_date.values()) - len(results)
     if outstanding:
