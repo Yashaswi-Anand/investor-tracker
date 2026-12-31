@@ -12,6 +12,7 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/message_view.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../ads/ad_rules.dart';
 import '../../ads/ad_service.dart';
 import '../../ads/ad_slot.dart';
 import '../../app_config/presentation/providers/app_config_providers.dart';
@@ -74,7 +75,7 @@ class SettingsPage extends StatelessWidget {
                     l10n.settingsAbout,
                     const _AboutCard(),
                   ),
-                ].indexed)
+                ].indexed) ...[
                   EntranceFade(
                     index: index,
                     child: Column(
@@ -85,6 +86,14 @@ class SettingsPage extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // After "Help & feedback": away from the switches above it
+                  // and from the version row testers tap.
+                  if (index == 3)
+                    const AdSlot(
+                      placement: AdPlacement.settings,
+                      margin: EdgeInsets.only(top: 24, bottom: 4),
+                    ),
+                ],
               ],
             ),
           ),
@@ -575,11 +584,39 @@ class _PrivacyCard extends ConsumerWidget {
   }
 }
 
-class _AboutCard extends ConsumerWidget {
+class _AboutCard extends ConsumerStatefulWidget {
   const _AboutCard();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AboutCard> createState() => _AboutCardState();
+}
+
+class _AboutCardState extends ConsumerState<_AboutCard> {
+  static const int _tapsForTester = 7;
+  int _taps = 0;
+
+  /// Seven taps on the version mark this phone as a tester's, or unmark it;
+  /// see adTesterProvider.
+  Future<void> _versionTapped() async {
+    if (++_taps < _tapsForTester) return;
+    _taps = 0;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(adTesterProvider.notifier).toggle();
+    if (!mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ref.read(adTesterProvider) ? l10n.adTesterOn : l10n.adTesterOff,
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final info = ref.watch(packageInfoProvider);
@@ -626,6 +663,10 @@ class _AboutCard extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.verified_outlined),
               title: Text(l10n.settingsVersion),
+              subtitle: ref.watch(adTesterProvider)
+                  ? Text(l10n.adTesterOn)
+                  : null,
+              onTap: () => unawaited(_versionTapped()),
               trailing: Text(
                 version,
                 style: theme.textTheme.bodyMedium?.copyWith(

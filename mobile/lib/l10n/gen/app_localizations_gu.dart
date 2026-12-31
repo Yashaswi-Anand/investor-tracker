@@ -1283,4 +1283,10 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get adChoices => 'જાહેરાતના વિકલ્પો';
+
+  @override
+  String get adTesterOn => 'આ ફોન પર ટેસ્ટ જાહેરાતો ચાલુ છે';
+
+  @override
+  String get adTesterOff => 'આ ફોન પર ટેસ્ટ જાહેરાતો બંધ છે';
 }

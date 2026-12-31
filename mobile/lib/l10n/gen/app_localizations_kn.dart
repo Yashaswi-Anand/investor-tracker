@@ -1288,4 +1288,10 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get adChoices => 'ಜಾಹೀರಾತು ಆಯ್ಕೆಗಳು';
+
+  @override
+  String get adTesterOn => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಪರೀಕ್ಷಾ ಜಾಹೀರಾತುಗಳು ಆನ್ ಆಗಿವೆ';
+
+  @override
+  String get adTesterOff => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಪರೀಕ್ಷಾ ಜಾಹೀರಾತುಗಳು ಆಫ್ ಆಗಿವೆ';
 }

@@ -331,14 +331,26 @@ class _ListBodyState extends ConsumerState<_ListBody> {
                         placement: AdPlacement.ipoList,
                         clearance: 140,
                       )
-                    : EntranceFade(
-                        // Keyed by IPO, so a new filter replays the entrance.
-                        key: ValueKey(filtered.ipos[index].slug),
-                        index: index,
-                        child: IpoCard(
-                          ipo: filtered.ipos[index],
-                          hideGmp: hideGmp,
-                        ),
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          EntranceFade(
+                            // Keyed by IPO, so a new filter replays the
+                            // entrance.
+                            key: ValueKey(filtered.ipos[index].slug),
+                            index: index,
+                            child: IpoCard(
+                              ipo: filtered.ipos[index],
+                              hideGmp: hideGmp,
+                            ),
+                          ),
+                          if (adFollowsCard(index, filtered.ipos.length))
+                            const AdSlot(
+                              key: ValueKey('ipo-cards-ad'),
+                              placement: AdPlacement.ipoCards,
+                              margin: EdgeInsets.only(top: 12),
+                            ),
+                        ],
                       ),
               ),
             ),

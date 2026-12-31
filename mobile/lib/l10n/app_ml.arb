@@ -379,5 +379,7 @@
   "updatePointFree": "Google Play-യിൽ സൗജന്യം",
   "playUpdateReadyMessage": "ഇൻസ്റ്റാൾ പൂർത്തിയാക്കാൻ റീസ്റ്റാർട്ട് ചെയ്യുക.",
   "adLabel": "പരസ്യം",
-  "adChoices": "പരസ്യ ഓപ്ഷനുകൾ"
+  "adChoices": "പരസ്യ ഓപ്ഷനുകൾ",
+  "adTesterOn": "ഈ ഫോണിൽ ടെസ്റ്റ് പരസ്യങ്ങൾ ഓണാണ്",
+  "adTesterOff": "ഈ ഫോണിൽ ടെസ്റ്റ് പരസ്യങ്ങൾ ഓഫാണ്"
 }

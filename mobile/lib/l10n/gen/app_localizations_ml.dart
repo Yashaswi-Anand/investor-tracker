@@ -1290,4 +1290,10 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get adChoices => 'പരസ്യ ഓപ്ഷനുകൾ';
+
+  @override
+  String get adTesterOn => 'ഈ ഫോണിൽ ടെസ്റ്റ് പരസ്യങ്ങൾ ഓണാണ്';
+
+  @override
+  String get adTesterOff => 'ഈ ഫോണിൽ ടെസ്റ്റ് പരസ്യങ്ങൾ ഓഫാണ്';
 }

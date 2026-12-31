@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/env.dart';
+import '../../features/ads/leave_ad.dart';
 import '../../features/app_config/presentation/pages/status_pages.dart';
 import '../../features/app_config/presentation/providers/app_config_providers.dart';
 import '../../features/home/presentation/pages/home_page.dart';
@@ -90,8 +91,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: ':slug',
                     parentNavigatorKey: rootNavigatorKey,
-                    builder: (context, state) =>
-                        IpoDetailPage(slug: state.pathParameters['slug']!),
+                    builder: (context, state) => LeaveAd(
+                      child: IpoDetailPage(slug: state.pathParameters['slug']!),
+                    ),
                   ),
                 ],
               ),

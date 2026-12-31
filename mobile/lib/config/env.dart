@@ -108,6 +108,27 @@ abstract final class Env {
   static const String admobUnitArticle = String.fromEnvironment(
     'ADMOB_UNIT_ARTICLE',
   );
+  static const String admobUnitHomeTop = String.fromEnvironment(
+    'ADMOB_UNIT_HOME_TOP',
+  );
+  static const String admobUnitHomeList = String.fromEnvironment(
+    'ADMOB_UNIT_HOME_LIST',
+  );
+  static const String admobUnitNewsList = String.fromEnvironment(
+    'ADMOB_UNIT_NEWS_LIST',
+  );
+  static const String admobUnitIpoCards = String.fromEnvironment(
+    'ADMOB_UNIT_IPO_CARDS',
+  );
+  static const String admobUnitArticleMiddle = String.fromEnvironment(
+    'ADMOB_UNIT_ARTICLE_MIDDLE',
+  );
+  static const String admobUnitSettings = String.fromEnvironment(
+    'ADMOB_UNIT_SETTINGS',
+  );
+  static const String admobUnitLeave = String.fromEnvironment(
+    'ADMOB_UNIT_LEAVE',
+  );
 
   static Flavor get flavor => Flavor.values.firstWhere(
     (flavor) => flavor.name == _flavorName,

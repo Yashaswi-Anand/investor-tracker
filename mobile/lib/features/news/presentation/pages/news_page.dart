@@ -11,6 +11,8 @@ import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../ads/ad_rules.dart';
+import '../../../ads/ad_slot.dart';
 import '../../../ipo/presentation/widgets/ipo_card.dart';
 import '../providers/news_providers.dart';
 import '../widgets/news_tile.dart';
@@ -147,7 +149,7 @@ class _NewsList extends ConsumerWidget {
             padding: const EdgeInsets.all(24),
             child: Text(l10n.newsUnavailable, textAlign: TextAlign.center),
           ),
-        for (final (index, article) in articles.indexed)
+        for (final (index, article) in articles.indexed) ...[
           ContentWidth(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -158,6 +160,15 @@ class _NewsList extends ConsumerWidget {
               ),
             ),
           ),
+          if (adFollowsCard(index, articles.length))
+            ContentWidth(
+              child: AdSlot(
+                key: ValueKey('news-ad-$index'),
+                placement: AdPlacement.newsList,
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              ),
+            ),
+        ],
       ],
     );
   }

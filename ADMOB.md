@@ -9,14 +9,14 @@ The website's ads are a separate thing with their own rules: `ADSENSE.md`.
 ## 1. The gates (all must be open for one ad request)
 
 Defined in `mobile/lib/features/ads/ad_rules.dart`, tested in
-`mobile/test/features/ads/ad_slot_test.dart`.
+`mobile/test/features/ads/`.
 
 | # | Gate | Where it is set |
 |---|---|---|
 | 1 | `ADMOB_ENABLED` is true | `mobile/env/prod.json` (needs a release) |
 | 2 | A real app id and unit id; Google's sample ids are refused in prod | `mobile/env/prod.json` |
 | 3 | `show_ads` is true | `web/public/app-config.json` (no release needed) |
-| 4 | The slot is one of three placements | `AdPlacement` in code |
+| 4 | The slot is one of the placements in section 2 | `AdPlacement` in code |
 | 5 | Consent, where the law requires it | Google's own form (UMP) |
 
 **To turn ads off for everyone:** set `show_ads` to `false` in
@@ -25,16 +25,54 @@ refresh (within about an hour of use).
 
 ## 2. Where ads appear
 
-| Env key | Where |
-|---|---|
-| `ADMOB_UNIT_LIST` | after the last card of the IPO list |
-| `ADMOB_UNIT_DETAIL` | on an IPO's page, after the key indicators |
-| `ADMOB_UNIT_ARTICLE` | under a news article's text |
+| Env key | AdMob unit type | Where |
+|---|---|---|
+| `ADMOB_UNIT_HOME_TOP` | Native advanced | Home, above "Live and upcoming" |
+| `ADMOB_UNIT_HOME_LIST` | Native advanced | Home, after the third card, if more follow |
+| `ADMOB_UNIT_NEWS_LIST` | Native advanced | News, after every fifth card, never the last |
+| `ADMOB_UNIT_IPO_CARDS` | Native advanced | IPO list, after every fifth card, at most eight |
+| `ADMOB_UNIT_ARTICLE_MIDDLE` | Native advanced | inside the text of a long article (3+ paragraphs, 900+ characters) |
+| `ADMOB_UNIT_SETTINGS` | Native advanced | Settings, between "Help & feedback" and "Privacy & data" |
+| `ADMOB_UNIT_LEAVE` | Interstitial | going back from an IPO's page |
+| `ADMOB_UNIT_LIST` | Banner | after the last card of the IPO list |
+| `ADMOB_UNIT_DETAIL` | Banner | on an IPO's page, after the key indicators |
+| `ADMOB_UNIT_ARTICLE` | Banner | under a news article's text |
 
-Banners only, at most 100 dp high, labelled "Advertisement", with the space
-kept free so nothing jumps. No full-screen, app-open or rewarded ads, and none
-on Home, Settings, alerts, onboarding or error screens. The list's ad has free
-space under it, so the floating tab bar does not rest on top of it.
+**Native (video)** ads are drawn by `VideoAd.kt`, with an "Ad" badge, in two
+layouts. *Compact*, everywhere but Home, is 144 dp tall: a 120 dp video, the
+smallest Google serves video to, beside the ad's words. *Wide*, on Home, has
+the video across the card at 16:9 with the words under it, so it is taller
+than an IPO card. Videos start muted. Whether a unit serves only video or images too
+is set on the unit in AdMob; video only means more empty slots.
+
+**Banners** are at most 100 dp high, labelled "Advertisement". The list's one
+has free space under it, so the floating tab bar does not rest on top of it.
+
+**The full-screen ad** (`leave_ad.dart`) shows when the reader goes *back*,
+not when the page opens. Google Play's Ads policy names an ad "after a user
+has clicked on a button, and before the action intended" as a violation
+(support.google.com/googleplay/android-developer/answer/9857753). At most
+every third IPO page and never within three minutes of the last; fetched
+ahead, and skipped if it is not ready.
+
+No app-open or rewarded ads, and none on alerts, onboarding, allotment or
+error screens. Settings has one at the owner's request (31 Dec 2026).
+
+### Testers
+
+The app has no sign-in, so a tester is known by the phone, not by an email.
+A tester's phone passes the same gates and then asks for Google's test units,
+in every placement:
+
+- **By hand:** Settings → tap *App version* seven times. The line "Test ads are on for
+  this phone" appears under it. Seven more taps undo it. It survives updates
+  but not clearing the app's data. **Do this on every tester's phone before
+  real ads go live.**
+- **By itself:** a production build that was not installed by Google Play
+  (an APK copied to a phone) only ever shows test ads.
+
+Play's closed-test members are not detected: Play does not tell the app which
+track it came from.
 
 ## 3. Privacy choices made in code
 
@@ -49,12 +87,14 @@ space under it, so the floating tab bar does not rest on top of it.
 ## 4. Steps to switch on (owner)
 
 1. After the app is public on Play, create the app in AdMob and link it to the
-   Play listing. Create three **Banner** units.
+   Play listing. Create
+   three **Banner**, six **Native advanced** (or one, used in all six
+   places) and one **Interstitial** unit.
 2. AdMob → Privacy & messaging: publish the European regulations message.
 3. AdMob → Blocking controls: consider blocking gambling, get-rich-quick and
    trading-tip categories. This app gives no investment advice; ads beside it
    should not either.
-4. Put the app id and three unit ids in `mobile/env/prod.json` and set
+4. Put the app id and the ten unit ids in `mobile/env/prod.json` and set
    `ADMOB_ENABLED` to true. Ids are not secrets, but copy them exactly; never
    type one from memory.
 5. `app-ads.txt`: served by `web/app/app-ads.txt/route.js` with the publisher
@@ -70,5 +110,5 @@ space under it, so the floating tab bar does not rest on top of it.
 needs. Without it a release build stops at launch, even with ads off, and no
 debug run shows it: always start a release build once after changing SDKs.
 
-Never tap a live ad in your own app. Test with the dev build, which uses
-Google's sample units.
+Never tap a live ad in your own app. Test with the dev build, or mark the
+phone as a tester's (section 2).

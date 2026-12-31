@@ -113,6 +113,7 @@ class _ArticleBody extends StatelessWidget {
         ? article.body
         : [if (article.summary.isNotEmpty) article.summary];
     final ipoSlug = article.ipoSlug;
+    final adAfter = adParagraph(paragraphs);
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 40),
@@ -188,12 +189,17 @@ class _ArticleBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final paragraph in paragraphs) ...[
+                for (final (index, paragraph) in paragraphs.indexed) ...[
                   Text(
                     paragraph,
                     style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
                   ),
                   const SizedBox(height: 14),
+                  if (index + 1 == adAfter)
+                    const AdSlot(
+                      placement: AdPlacement.articleMiddle,
+                      margin: EdgeInsets.only(top: 6, bottom: 20),
+                    ),
                 ],
                 if (article.body.isEmpty)
                   Align(

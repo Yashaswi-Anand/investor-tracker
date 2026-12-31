@@ -1283,4 +1283,10 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get adChoices => 'ਇਸ਼ਤਿਹਾਰ ਵਿਕਲਪ';
+
+  @override
+  String get adTesterOn => 'ਇਸ ਫ਼ੋਨ \'ਤੇ ਟੈਸਟ ਇਸ਼ਤਿਹਾਰ ਚਾਲੂ ਹਨ';
+
+  @override
+  String get adTesterOff => 'ਇਸ ਫ਼ੋਨ \'ਤੇ ਟੈਸਟ ਇਸ਼ਤਿਹਾਰ ਬੰਦ ਹਨ';
 }

@@ -1283,4 +1283,10 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get adChoices => 'जाहिरात पर्याय';
+
+  @override
+  String get adTesterOn => 'या फोनवर चाचणी जाहिराती सुरू आहेत';
+
+  @override
+  String get adTesterOff => 'या फोनवर चाचणी जाहिराती बंद आहेत';
 }

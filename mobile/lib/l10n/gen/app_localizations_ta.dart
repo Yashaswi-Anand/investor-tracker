@@ -1287,4 +1287,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get adChoices => 'விளம்பர விருப்பங்கள்';
+
+  @override
+  String get adTesterOn => 'இந்த ஃபோனில் சோதனை விளம்பரங்கள் இயக்கத்தில் உள்ளன';
+
+  @override
+  String get adTesterOff =>
+      'இந்த ஃபோனில் சோதனை விளம்பரங்கள் நிறுத்தப்பட்டுள்ளன';
 }

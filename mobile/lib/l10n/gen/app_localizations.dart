@@ -2393,6 +2393,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advertising choices'**
   String get adChoices;
+
+  /// No description provided for @adTesterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Test ads are on for this phone'**
+  String get adTesterOn;
+
+  /// No description provided for @adTesterOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Test ads are off for this phone'**
+  String get adTesterOff;
 }
 
 class _AppLocalizationsDelegate

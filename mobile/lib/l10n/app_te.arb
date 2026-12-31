@@ -379,5 +379,7 @@
   "updatePointFree": "Google Play లో ఉచితం",
   "playUpdateReadyMessage": "ఇన్‌స్టాల్ పూర్తి చేయడానికి రీస్టార్ట్ చేయండి.",
   "adLabel": "ప్రకటన",
-  "adChoices": "ప్రకటనల ఎంపికలు"
+  "adChoices": "ప్రకటనల ఎంపికలు",
+  "adTesterOn": "ఈ ఫోన్‌లో టెస్ట్ ప్రకటనలు ఆన్‌లో ఉన్నాయి",
+  "adTesterOff": "ఈ ఫోన్‌లో టెస్ట్ ప్రకటనలు ఆఫ్‌లో ఉన్నాయి"
 }

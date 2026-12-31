@@ -53,7 +53,7 @@ cd scraper; python -m pytest tests -q; python run_once.py --dry-run
 cd web; npm run dev
 ```
 
-Run the tests for what you touch before and after a change (app 340 tests,
+Run the tests for what you touch before and after a change (app 357 tests,
 scraper 399; website 56 via `cd web; npm test`, pure modules only).
 
 ## Conventions
@@ -66,7 +66,8 @@ scraper 399; website 56 via `cd web; npm test`, pure modules only).
   (`FEATURES`) mirror each other.
 - Ads: every rule is in `web/lib/ads.js` (allow-list of pages, consent, kill
   switch). Never add an ad slot to a page that is not on that list. See
-  `ADSENSE.md`.
+  `ADSENSE.md`. The app's ads: `mobile/lib/features/ads/ad_rules.dart` and
+  `ADMOB.md`; testers' phones only get Google's test ads.
 - Windows: don't write files with PowerShell 5.1 (it garbles UTF-8). LF→CRLF
   warnings are harmless; don't commit line-ending-only changes.
 - Commit messages: short subject + a body explaining *why*. `git log` is the

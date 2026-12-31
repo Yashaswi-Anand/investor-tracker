@@ -12,6 +12,8 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/see_more_button.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../ads/ad_rules.dart';
+import '../../../ads/ad_slot.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../domain/entities/ipo.dart';
 import '../../domain/usecases/ipo_list_rules.dart';
@@ -685,6 +687,11 @@ class LiveIposSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const AdSlot(
+            key: ValueKey('home-top-ad'),
+            placement: AdPlacement.homeTop,
+            margin: EdgeInsets.only(bottom: 20),
+          ),
           Row(
             children: [
               Expanded(
@@ -726,6 +733,14 @@ class LiveIposSection extends ConsumerWidget {
               child: IpoCard(ipo: ipo, hideGmp: hideGmp),
             ),
             const SizedBox(height: 12),
+            // Once, and only with more cards below it.
+            if (index + 1 == homeCardsBeforeAd &&
+                ipos.length > homeCardsBeforeAd)
+              const AdSlot(
+                key: ValueKey('home-list-ad'),
+                placement: AdPlacement.homeList,
+                margin: EdgeInsets.only(bottom: 12),
+              ),
           ],
           if (ipos.isNotEmpty) ...[
             const SizedBox(height: 4),

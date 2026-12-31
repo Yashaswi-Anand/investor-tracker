@@ -1281,4 +1281,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adChoices => 'বিজ্ঞাপনের পছন্দ';
+
+  @override
+  String get adTesterOn => 'এই ফোনে টেস্ট বিজ্ঞাপন চালু আছে';
+
+  @override
+  String get adTesterOff => 'এই ফোনে টেস্ট বিজ্ঞাপন বন্ধ আছে';
 }

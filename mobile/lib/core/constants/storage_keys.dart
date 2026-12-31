@@ -53,6 +53,9 @@ abstract final class StorageKeys {
   /// Firestore.
   static const String hiddenIpos = 'display.hidden_ipos';
 
+  /// Whether this phone was marked a tester's, so it only gets test ads.
+  static const String adTester = 'ads.tester';
+
   /// The launcher icon last applied, so iOS does not show its system alert
   /// for a change that has already happened.
   static const String launcherIconApplied = 'launcher_icon.applied';

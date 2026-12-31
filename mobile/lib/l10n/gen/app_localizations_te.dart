@@ -1285,4 +1285,10 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get adChoices => 'ప్రకటనల ఎంపికలు';
+
+  @override
+  String get adTesterOn => 'ఈ ఫోన్‌లో టెస్ట్ ప్రకటనలు ఆన్‌లో ఉన్నాయి';
+
+  @override
+  String get adTesterOff => 'ఈ ఫోన్‌లో టెస్ట్ ప్రకటనలు ఆఫ్‌లో ఉన్నాయి';
 }

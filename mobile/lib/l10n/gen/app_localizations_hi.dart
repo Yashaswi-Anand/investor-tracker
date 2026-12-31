@@ -1282,4 +1282,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get adChoices => 'विज्ञापन विकल्प';
+
+  @override
+  String get adTesterOn => 'इस फ़ोन पर टेस्ट विज्ञापन चालू हैं';
+
+  @override
+  String get adTesterOff => 'इस फ़ोन पर टेस्ट विज्ञापन बंद हैं';
 }

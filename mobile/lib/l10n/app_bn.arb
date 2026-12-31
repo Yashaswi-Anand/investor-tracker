@@ -379,5 +379,7 @@
   "updatePointFree": "Google Play-তে বিনামূল্যে",
   "playUpdateReadyMessage": "ইনস্টল শেষ করতে রিস্টার্ট করুন।",
   "adLabel": "বিজ্ঞাপন",
-  "adChoices": "বিজ্ঞাপনের পছন্দ"
+  "adChoices": "বিজ্ঞাপনের পছন্দ",
+  "adTesterOn": "এই ফোনে টেস্ট বিজ্ঞাপন চালু আছে",
+  "adTesterOff": "এই ফোনে টেস্ট বিজ্ঞাপন বন্ধ আছে"
 }

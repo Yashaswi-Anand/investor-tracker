@@ -1287,4 +1287,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adChoices => 'Advertising choices';
+
+  @override
+  String get adTesterOn => 'Test ads are on for this phone';
+
+  @override
+  String get adTesterOff => 'Test ads are off for this phone';
 }

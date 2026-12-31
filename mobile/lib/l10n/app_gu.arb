@@ -379,5 +379,7 @@
   "updatePointFree": "Google Play પર મફત",
   "playUpdateReadyMessage": "ઇન્સ્ટોલ પૂરું કરવા રીસ્ટાર્ટ કરો.",
   "adLabel": "જાહેરાત",
-  "adChoices": "જાહેરાતના વિકલ્પો"
+  "adChoices": "જાહેરાતના વિકલ્પો",
+  "adTesterOn": "આ ફોન પર ટેસ્ટ જાહેરાતો ચાલુ છે",
+  "adTesterOff": "આ ફોન પર ટેસ્ટ જાહેરાતો બંધ છે"
 }

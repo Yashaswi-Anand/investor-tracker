@@ -12,6 +12,7 @@ import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 
 class MainActivity : FlutterActivity() {
 
@@ -57,6 +58,13 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        for ((id, layout) in VideoAd.LAYOUTS) {
+            GoogleMobileAdsPlugin.registerNativeAdFactory(
+                flutterEngine,
+                id,
+                VideoAd(this, layout),
+            )
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.socialriser.investor/system",
@@ -91,6 +99,13 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        for (id in VideoAd.LAYOUTS.keys) {
+            GoogleMobileAdsPlugin.unregisterNativeAdFactory(flutterEngine, id)
+        }
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun component(alias: String) = ComponentName(this, packageName + alias)
