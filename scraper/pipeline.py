@@ -408,6 +408,8 @@ def run():
         for row in rows:
             row.update(listing_by_slug.get(row["slug"], {}))
         print(f"      {len(listing_by_slug)} IPOs gained a listing price")
+        for slug in listing_source.clear_wrong_gains(rows, existing):
+            print(f"      {slug}: stored gain was not measured from its issue price, cleared")
 
         # After the listing price, because it shares the same archive and the
         # same listing_date, and before the write so the bars go out with the

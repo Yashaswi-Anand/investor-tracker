@@ -19,6 +19,11 @@ WHY THE ISSUE PRICE COMES FROM THE SAME ROW
     SME issues, which would make a cap-based percentage divide by nothing.
     Taking both numbers off one exchange row removes both problems.
 
+    Not for every security, though: NDR InvIT Trust, sold at ₹144–145, had
+    142.71 there on its listing day, and the site printed -1.7% for a loss of
+    about 3%. No issue is priced outside its own band, so a figure outside it
+    is not the issue price, and the gain is then left empty (outside_band).
+
 WHAT THE NUMBER MEANS
     listing_gain_pct = (listing-day OPEN - final issue price) / issue price
     Open, not close: that is what Indian IPO sites publish as "listing gain",
@@ -162,12 +167,54 @@ def _fetch_day(source, listing_date):
     return parse_bhavcopy(response.content)
 
 
-def _priced(quote):
-    """The two columns one exchange row answers, or None."""
+def outside_band(issue_price, row, existing_row=None):
+    """True when this cannot be the issue price: it is not within the band.
+
+    A band that is not known rules nothing out. The five paise cover an issue
+    price worked back from a percentage rounded to two places.
+    """
+    existing_row = existing_row or {}
+    low, high = (
+        util.to_float(row.get(column)) or util.to_float(existing_row.get(column))
+        for column in ("price_band_low", "price_band_high")
+    )
+    slack = max(0.05, issue_price * 0.0001)
+    return bool(
+        (low and issue_price < low - slack) or (high and issue_price > high + slack)
+    )
+
+
+def _priced(quote, row, existing_row):
+    """What one exchange row answers, or None. The price it opened at stands
+    even when the gain cannot be worked out."""
     gain = gain_percent(quote["open"], quote["prev_close"])
     if gain is None:
         return None
+    if outside_band(quote["prev_close"], row, existing_row):
+        print(
+            f"  listing: '{row['slug']}' has {quote['prev_close']} as its issue "
+            f"price, outside its band; no gain stored"
+        )
+        return {"listing_price": quote["open"]}
     return {"listing_price": quote["open"], "listing_gain_pct": gain}
+
+
+def clear_wrong_gains(ipo_rows, existing):
+    """Have the writer empty a stored gain measured from a price outside the
+    band. Returns the slugs. A locked gain is the editor's and stays."""
+    wrong = []
+    for row in ipo_rows:
+        stored = existing.get(row["slug"]) or {}
+        price = util.to_float(stored.get("listing_price"))
+        gain = util.to_float(stored.get("listing_gain_pct"))
+        if not price or gain is None or gain <= -100:
+            continue
+        if set(stored.get("locked") or ()) & set(COLUMNS):
+            continue
+        if outside_band(price / (1 + gain / 100), row, stored):
+            row["_clear"] = sorted({*(row.get("_clear") or ()), "listing_gain_pct"})
+            wrong.append(row["slug"])
+    return wrong
 
 
 def _listed_later(source, row, existing_row, listing_date):
@@ -180,7 +227,7 @@ def _listed_later(source, row, existing_row, listing_date):
     The bars alone are not enough, since their first days may never have been
     read, and a later day's open is not a listing price.
 
-    Returns {listing_date, listing_price, listing_gain_pct}, or None. Raises
+    Returns {listing_date} and what _priced answers, or None. Raises
     what _fetch_day raises: a day that could not be read may be the listing
     day, so nothing past it is believed.
     """
@@ -206,7 +253,7 @@ def _listed_later(source, row, existing_row, listing_date):
             continue
         quote = _fetch_day(source, day.isoformat()).get(symbol)
         if quote:
-            found = _priced(quote)
+            found = _priced(quote, row, existing_row)
             return found and {"listing_date": day.isoformat(), **found}
     return None
 
@@ -283,7 +330,7 @@ def fetch(ipo_rows, existing=None, today=None):
                         f"not {listing_date}"
                     )
                 continue
-            found = _priced(quote)
+            found = _priced(quote, row, existing.get(row["slug"]))
             if found:
                 results[row["slug"]] = found
 

@@ -3,6 +3,8 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import config  # noqa: E402
@@ -944,6 +946,46 @@ def test_a_listing_date_is_not_corrected_on_a_guess(monkeypatch):
     ):
         _archive(monkeypatch, days)
         assert listing.fetch([GREEN_ROW], {"green": stored}, today="2026-12-29") == {}
+
+
+# NDR InvIT Trust on 31 Dec 2026: NSE's row had 142.71 where the issue price
+# goes, for units sold at 144 to 145.
+NDR = {"slug": "ndr", "symbol": "NDRINVIT", "listing_date": "2026-12-31"}
+NDR_BAND = {"price_band_low": 144.0, "price_band_high": 145.0}
+
+
+@pytest.mark.parametrize("base, gain", [
+    (142.71, None), (146.0, None), (144.0, -2.59), (145.0, -3.26),
+])
+def test_no_gain_from_a_price_outside_the_band(monkeypatch, base, gain):
+    _archive(monkeypatch, {
+        "2026-12-31": {"NDRINVIT": {"open": 140.27, "prev_close": base}},
+    })
+    found = listing.fetch([NDR], {"ndr": NDR_BAND}, today="2027-01-01")["ndr"]
+    assert found["listing_price"] == 140.27
+    assert found.get("listing_gain_pct") == gain
+
+
+def test_an_unknown_band_rules_nothing_out():
+    assert listing.outside_band(142.71, {}) is False
+    assert listing.outside_band(142.71, {"price_band_high": 145.0}) is False
+
+
+@pytest.mark.parametrize("stored, cleared", [
+    ({"listing_gain_pct": -1.71}, True),
+    ({"listing_gain_pct": -3.26}, False),
+    ({"listing_gain_pct": None}, False),
+    ({"listing_gain_pct": -1.71, "locked": ["listing_gain_pct"]}, False),
+])
+def test_a_wrong_stored_gain_is_emptied(stored, cleared):
+    row = {"slug": "ndr", "name": "NDR InvIT Trust", "_clear": ["subscription_emp"]}
+    existing = {"ndr": {**NDR_BAND, "listing_price": 140.27, **stored}}
+    assert listing.clear_wrong_gains([row], existing) == (["ndr"] if cleared else [])
+    payload = db.apply_locks([row], existing)[0]
+    assert ("listing_gain_pct" in payload) is cleared
+    assert payload.get("listing_gain_pct") is None
+    # An earlier _clear survives, and the price itself is not touched.
+    assert "subscription_emp" in payload and "listing_price" not in payload
 
 
 def test_listing_drops_rows_that_will_not_parse():
