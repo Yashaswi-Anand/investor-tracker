@@ -1,8 +1,8 @@
 # ADMOB.md — ads in the Android app: what is built, what is off, what only the owner can do
 
-**State: real ads are OFF, held by one switch.** From 1.5.0 `env/prod.json`
-has `ADMOB_ENABLED: true`, so `show_ads: false` in the live `app-config.json`
-is what keeps them off. 1.4.1 and older can never show one. Dev and staging builds can show Google's sample ads.
+**State: real ads are ON from 1 Jan 2027, at the owner's request, in 1.5.0 and
+newer.** `show_ads` in the live `app-config.json` is the switch. 1.4.1 and
+older can never show one. Dev and staging builds can show Google's sample ads.
 
 The website's ads are a separate thing with their own rules: `ADSENSE.md`.
 

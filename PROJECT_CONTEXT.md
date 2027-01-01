@@ -660,7 +660,7 @@ for secrets and personal emails (public repo).
 3. Veritas GMP data bug (offered, not started).
 
 **Owner's own tasks:** the remaining AdMob settings
-(`ADMOB.md`; banners, native video and one full-screen ad are built; from 1.5.0 only `show_ads` keeps them off); 1.4.1 went live on
+(`ADMOB.md`; banners, native video and one full-screen ad are built; 1.5.0 went to 100% and `show_ads` was turned on, 1 Jan 2027); 1.4.1 went live on
 Google Play on 28 Dec 2026, in 178 countries (owner's decision, keep them); native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.
