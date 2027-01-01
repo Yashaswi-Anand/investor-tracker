@@ -57,7 +57,10 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "27 December 2026";
+const EFFECTIVE_DATE = "1 January 2027";
+
+// A name dropped from saved KFin answers on this day; it is not the date above.
+const KFIN_NAME_DATE = "27 December 2026";
 
 // REWRITTEN 23 DEC 2026 after an audit compared every claim here with the
 // code. Seven were wrong: the KFin answer IS saved to the account (with the
@@ -89,8 +92,11 @@ export default function PrivacyPage() {
           You can read every page on this site without telling us anything.
           There is no contact form and no analytics
           {ads
-            ? ". The site carries advertising from Google, which is loaded only if you allow it and never on a page where you sign in or enter a PAN."
-            : ", and no advertising runs on this site or in the Android app today."}{" "}
+            ? ". This site carries advertising from Google, which is loaded only if you allow it and never on a page where you sign in or enter a PAN."
+            : ", and no advertising runs on this site today."}{" "}
+          The Android app, from version 1.5.0, can show ads from Google that
+          are not based on what you have read or done;{" "}
+          <a href="#app-advertising">what that involves</a> is set out below.{" "}
           Nothing you read here is recorded against you by us.
         </p>
         <p>
@@ -218,7 +224,7 @@ export default function PrivacyPage() {
           whether shares were allotted, how many were applied for and
           allotted, the category, and the application number. The applicant
           name KFin returns is shown to you on the page but, from{" "}
-          {EFFECTIVE_DATE}, is no longer saved; an answer saved before that
+          {KFIN_NAME_DATE}, is no longer saved; an answer saved before that
           date may still include it until you check again or erase it. An
           earlier version of this page said the site could not see the
           answer. That was wrong, and is corrected here.
@@ -416,7 +422,79 @@ export default function PrivacyPage() {
           )}
         </p>
 
-        <h2>Advertising</h2>
+        <h2 id="app-advertising">Ads in the Android app</h2>
+        <p>
+          Version 1.5.0 and later of the IPO Investor app can show ads from{" "}
+          <strong>Google AdMob</strong>: banners, short videos that start
+          muted, and now and then a full-screen ad when you go back from an
+          IPO&apos;s page. Each is marked as an ad. Earlier versions show
+          none. This section is about the app only; the website is covered in
+          the next one.
+        </p>
+        <ul className="policy-list">
+          <li>
+            <strong>Not personalised.</strong> Every ad we ask for is
+            non-personalised, for every reader in every country: it is not
+            chosen from your past behaviour. Google may choose it by what the
+            app is about and by your rough location, such as your city.
+          </li>
+          <li>
+            <strong>No advertising ID.</strong> The app does not ask Android
+            for permission to read your phone&apos;s advertising ID, so
+            Google&apos;s ad software does not get it from this app.
+          </li>
+          <li>
+            <strong>What Google&apos;s ad software collects.</strong> Your IP
+            address, from which a rough location can be estimated; how you use
+            the app and its ads, such as opening it, tapping an ad or watching
+            a video; technical details such as crashes, start-up time and
+            performance; and identifiers for the app or device, such as
+            Android&apos;s app set ID. Google says it uses these for
+            advertising, analytics and preventing fraud, and that they are
+            encrypted on the way to it. It may also use identifiers to limit
+            how often you see the same ad.
+          </li>
+          <li>
+            <strong>What we pass on.</strong> Nothing about you: not your
+            alerts, your searches or the IPOs you opened. We receive totals
+            of ads shown, taps and earnings, with nobody attached.
+          </li>
+          <li>
+            <strong>Where it runs.</strong> The ad software starts only when
+            an ad is about to be shown. We can switch ads off for everyone at
+            any time, and while they are off it is not started.
+          </li>
+        </ul>
+        <p>
+          <strong>In the European Economic Area, the UK and Switzerland</strong>{" "}
+          you are asked first. A form from Google appears before the first ad
+          is requested, names the companies involved, and lets you consent,
+          refuse or choose in detail. Your answer is kept on your phone, and
+          you can change it at any time in the app under{" "}
+          <strong>Settings → Advertising choices</strong>. Refusing takes
+          nothing away from the app.
+        </p>
+        <p>
+          Google handles this data under{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            its privacy policy
+          </a>
+          , and explains{" "}
+          <a
+            href="https://policies.google.com/technologies/partner-sites"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            how it uses information from apps that use its services
+          </a>
+          . No ad appears in an alert, or on a screen that has failed to load.
+        </p>
+
+        <h2>Advertising on this website</h2>
         <p id="advertising">
           {ads
             ? "This site carries advertising served by Google AdSense."
@@ -499,8 +577,8 @@ export default function PrivacyPage() {
           (Firebase Authentication, and your profile picture, which is loaded
           from Google&apos;s servers); if you save a PAN or turn on
           notifications in the app (Firebase); if the app fails (Crashlytics,
-          see Error reports); and, if you allow advertising,
-          Google&apos;s ad servers. The sections above say what each sends.
+          see Error reports); and for ads: on this site only if you allow
+          them, and in the app as described under Ads in the Android app. The sections above say what each sends.
         </p>
         <p>
           <strong>KFin Technologies,</strong> only when you press Check for an
@@ -568,7 +646,9 @@ export default function PrivacyPage() {
           The Android app shows the same IPO data as this website. The only
           device permission it asks for is <strong>notifications</strong>, and
           only when you turn IPO alerts on — no contacts, no location, no
-          storage. It collects nothing beyond what is described above.
+          storage. It collects nothing beyond what is described above, and
+          from version 1.5.0 it can show{" "}
+          <a href="#app-advertising">ads from Google</a>.
         </p>
 
         <h2>Children</h2>
@@ -596,9 +676,10 @@ export default function PrivacyPage() {
         </p>
         <p>
           Advertising is the one thing that does not run through us at all.
-          Whatever Google sets and reads for ads is held by Google, and the
-          rights over it are exercised with them — the links in the
-          Advertising section above are where that is done.
+          Whatever Google sets and reads for ads, on this site or in the app,
+          is held by Google, and the rights over it are exercised with them —
+          the links in the two advertising sections above are where that is
+          done.
         </p>
         <p>
           Until 23 October 2026 this page said we would become a Data Fiduciary
@@ -633,6 +714,10 @@ export default function PrivacyPage() {
           database, said the typeface came from Google Fonts when it does
           not, and described phone sign-in that is switched off. All of that is corrected
           above, and the applicant name from a KFin answer is no longer saved.
+        </p>
+        <p>
+          On 1 January 2027 the section on ads in the Android app was added,
+          before the first version that can show them was released.
         </p>
 
         <h2>Contact</h2>
