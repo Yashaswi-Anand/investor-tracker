@@ -15,14 +15,6 @@
       "start": "2026-11-06T00:00:00+05:30",
       "end": "2026-11-11T23:59:59+05:30",
       "launcher_icon": "diwali"
-    },
-    {
-      "id": "newyear-2027",
-      "primary": "#1e3a8a",
-      "secondary": "#b45309",
-      "start": "2026-12-31T18:00:00+05:30",
-      "end": "2027-01-02T23:59:59+05:30",
-      "launcher_icon": "newyear"
     }
   ],
   "launcher_icon": "default",
@@ -42,6 +34,7 @@
     "show_banners": true,
     "show_market_summary": true,
     "show_live_ipos": true,
+    "show_recently_listed": true,
     "show_news": true,
     "show_quick_links": true,
     "show_onboarding": true,
@@ -68,6 +61,10 @@
     {
       "id": "live_ipos",
       "flag": "show_live_ipos"
+    },
+    {
+      "id": "recently_listed",
+      "flag": "show_recently_listed"
     },
     {
       "id": "news",
