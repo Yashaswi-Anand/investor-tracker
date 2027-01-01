@@ -274,7 +274,7 @@ json_serializable (`dart run build_runner build`), shared_preferences,
 cached_network_image, google_fonts, firebase_core / cloud_firestore /
 firebase_messaging / firebase_remote_config, in_app_update, share_plus,
 url_launcher, intl. `firebase_auth` and `google_sign_in` are declared but
-**unused — the app has no sign-in.** Version in `pubspec.yaml` (now `1.4.1+7`).
+**unused — the app has no sign-in.** Version in `pubspec.yaml` (now `1.5.0+8`).
 
 Flutter is **not on PATH** on the owner's PC: use `C:\src\flutter\bin\flutter`.
 
@@ -660,7 +660,7 @@ for secrets and personal emails (public repo).
 3. Veritas GMP data bug (offered, not started).
 
 **Owner's own tasks:** the remaining AdMob settings
-(`ADMOB.md`; banners, native video and one full-screen ad are built and off, their ids in `env/prod.json`); 1.4.1 went live on
+(`ADMOB.md`; banners, native video and one full-screen ad are built; from 1.5.0 only `show_ads` keeps them off); 1.4.1 went live on
 Google Play on 28 Dec 2026, in 178 countries (owner's decision, keep them); native-speaker review of new strings in 9 languages; send
 API request emails to MUFG and KFin; optional cron-job.org backup for the 5 pm
 close; Play Data-safety form must reflect PANs, accounts and push tokens.

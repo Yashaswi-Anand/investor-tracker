@@ -1,8 +1,8 @@
 # ADMOB.md — ads in the Android app: what is built, what is off, what only the owner can do
 
-**State: ads are OFF in production and cannot load.** `env/prod.json` has
-`ADMOB_ENABLED: false` (the ids are in place since 1 Jan 2027), and the live `app-config.json` has
-`show_ads: false`. Dev and staging builds can show Google's sample ads.
+**State: real ads are OFF, held by one switch.** From 1.5.0 `env/prod.json`
+has `ADMOB_ENABLED: true`, so `show_ads: false` in the live `app-config.json`
+is what keeps them off. 1.4.1 and older can never show one. Dev and staging builds can show Google's sample ads.
 
 The website's ads are a separate thing with their own rules: `ADSENSE.md`.
 
@@ -109,9 +109,15 @@ track it came from.
    id in `web/lib/config.js` (`ADMOB`). Once deployed, press *Check for
    updates* in AdMob under Apps → app-ads.txt. The Play listing's website must stay
    https://investor.socialriser.com. AdMob can take a day or more to verify.
-6. Update `web/app/privacy/page.jsx` (it says no advertising runs in the app).
-7. Play Console → App content: **Ads = Yes**, and review Data safety against
-   Google's list for the Mobile Ads SDK.
+6. `web/app/privacy/page.jsx` describes the app's ads (done 1 Jan 2027). It
+   must be live before `show_ads` is turned on. It tells European readers they
+   can refuse, so keep *Do not consent* ON in the message of step 2.
+7. Play Console → App content: **Ads = Yes**, and Data safety to match what
+   the Mobile Ads SDK collects and shares
+   (developers.google.com/admob/android/privacy/play-data-disclosure):
+   approximate location (from the IP address), app interactions, crash logs
+   and diagnostics, device or other IDs; for advertising, analytics and fraud
+   prevention.
 8. Release that build. When it is live, set `show_ads` to `true` and push.
 
 `mobile/android/app/proguard-rules.pro` keeps a WorkManager constructor the ad SDK

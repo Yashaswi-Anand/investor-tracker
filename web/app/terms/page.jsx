@@ -22,7 +22,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-const EFFECTIVE_DATE = "25 December 2026";
+const EFFECTIVE_DATE = "1 January 2027";
 
 export default function TermsPage() {
   const host = SITE.url.replace("https://", "");
@@ -191,7 +191,8 @@ export default function TermsPage() {
 
         <h2>Advertising</h2>
         <p>
-          Pages here may carry advertising served by Google. Those ads are
+          Pages here, and the Android app, may carry advertising served by
+          Google. Those ads are
           chosen and delivered by Google, not selected, written or endorsed by
           us, and an advertiser appearing beside an issue implies nothing about
           that issue or about them. Anything an ad claims is between you and
@@ -203,7 +204,8 @@ export default function TermsPage() {
           for space, and no company can pay to appear, to rank higher, or to
           have its figures shown differently. Advertising is never loaded on
           the allotment, account or sign-in pages, and only loads elsewhere
-          if you allow it.
+          on this site if you allow it. How ads work in the app is in the{" "}
+          <Link href="/privacy#app-advertising">Privacy Policy</Link>.
         </p>
 
         <h2>Changes to these terms</h2>
