@@ -15,7 +15,7 @@ import io.flutter.plugins.googlemobileads.NativeAdFactory
 /**
  * A video ad drawn as a card, in one of two layouts: [COMPACT], no taller
  * than an IPO card with the video on the left, and [WIDE], with the video
- * across the card. The colours come from the app's theme, which the reader
+ * above the words. The colours come from the app's theme, which the reader
  * can set apart from the phone's.
  *
  * Google serves no video to a MediaView under 120dp on either side, and

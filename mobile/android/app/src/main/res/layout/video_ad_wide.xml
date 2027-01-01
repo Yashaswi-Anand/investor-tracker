@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Filled in by VideoAd.kt. The video takes the whole width; Dart sizes the
-     view so it comes out at 16:9 above a 68dp row of words. -->
+<!-- Filled in by VideoAd.kt. 184dp tall: a 120dp video, Google's
+     smallest, centred above a 64dp row of words. -->
 <com.google.android.gms.ads.nativead.NativeAdView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -18,7 +18,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="68dp"
+            android:layout_height="64dp"
             android:baselineAligned="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"

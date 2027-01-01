@@ -1,7 +1,7 @@
 # ADMOB.md — ads in the Android app: what is built, what is off, what only the owner can do
 
 **State: ads are OFF in production and cannot load.** `env/prod.json` has
-`ADMOB_ENABLED: false` and no ids, and the live `app-config.json` has
+`ADMOB_ENABLED: false` (the ids are in place since 1 Jan 2027), and the live `app-config.json` has
 `show_ads: false`. Dev and staging builds can show Google's sample ads.
 
 The website's ads are a separate thing with their own rules: `ADSENSE.md`.
@@ -29,10 +29,11 @@ refresh (within about an hour of use).
 |---|---|---|
 | `ADMOB_UNIT_HOME_TOP` | Native advanced | Home, above "Live and upcoming" |
 | `ADMOB_UNIT_HOME_LIST` | Native advanced | Home, after the third card, if more follow |
-| `ADMOB_UNIT_NEWS_LIST` | Native advanced | News, after every fifth card, never the last |
-| `ADMOB_UNIT_IPO_CARDS` | Native advanced | IPO list, after every fifth card, at most eight |
+| `ADMOB_UNIT_NEWS_LIST` | Native advanced | News, after every fourth card, never the last |
+| `ADMOB_UNIT_IPO_CARDS` | Native advanced | IPO list, after every fourth card, at most eight |
 | `ADMOB_UNIT_ARTICLE_MIDDLE` | Native advanced | inside the text of a long article (3+ paragraphs, 900+ characters) |
 | `ADMOB_UNIT_SETTINGS` | Native advanced | Settings, between "Help & feedback" and "Privacy & data" |
+| `ADMOB_UNIT_SETTINGS_TOP` | Banner | the top of Settings |
 | `ADMOB_UNIT_LEAVE` | Interstitial | going back from an IPO's page |
 | `ADMOB_UNIT_LIST` | Banner | after the last card of the IPO list |
 | `ADMOB_UNIT_DETAIL` | Banner | on an IPO's page, after the key indicators |
@@ -40,9 +41,8 @@ refresh (within about an hour of use).
 
 **Native (video)** ads are drawn by `VideoAd.kt`, with an "Ad" badge, in two
 layouts. *Compact*, everywhere but Home, is 144 dp tall: a 120 dp video, the
-smallest Google serves video to, beside the ad's words. *Wide*, on Home, has
-the video across the card at 16:9 with the words under it, so it is taller
-than an IPO card. Videos start muted. Whether a unit serves only video or images too
+smallest Google serves video to, beside the ad's words. *Wide*, on Home, is
+184 dp tall: the 120 dp video centred in the card, with the words under it. Videos start muted. Whether a unit serves only video or images too
 is set on the unit in AdMob; video only means more empty slots.
 
 **Banners** are at most 100 dp high, labelled "Advertisement". The list's one
@@ -56,7 +56,10 @@ every third IPO page and never within three minutes of the last; fetched
 ahead, and skipped if it is not ready.
 
 No app-open or rewarded ads, and none on alerts, onboarding, allotment or
-error screens. Settings has one at the owner's request (31 Dec 2026).
+error screens. Settings has two at the owner's request (31 Dec 2026 and 1 Jan 2027).
+
+In production several placements share a unit, so AdMob's report shows them
+together.
 
 ### Testers
 
@@ -94,7 +97,7 @@ track it came from.
 3. AdMob → Blocking controls: consider blocking gambling, get-rich-quick and
    trading-tip categories. This app gives no investment advice; ads beside it
    should not either.
-4. Put the app id and the ten unit ids in `mobile/env/prod.json` and set
+4. Put the app id and the eleven unit ids in `mobile/env/prod.json` and set
    `ADMOB_ENABLED` to true. Ids are not secrets, but copy them exactly; never
    type one from memory.
 5. `app-ads.txt`: served by `web/app/app-ads.txt/route.js` with the publisher

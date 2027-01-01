@@ -166,16 +166,16 @@ void main() {
     }
   });
 
-  test('ads follow every fifth card, never the last one', () {
+  test('ads follow every fourth card, never the last one', () {
     List<int> after(int count) => [
       for (var i = 0; i < count; i++)
         if (adFollowsCard(i, count)) i,
     ];
     expect(after(0), isEmpty);
-    expect(after(5), isEmpty);
-    expect(after(6), [4]);
-    expect(after(15), [4, 9]);
-    expect(after(16), [4, 9, 14]);
+    expect(after(4), isEmpty);
+    expect(after(5), [3]);
+    expect(after(12), [3, 7]);
+    expect(after(13), [3, 7, 11]);
     expect(after(400), hasLength(adsPerList));
   });
 

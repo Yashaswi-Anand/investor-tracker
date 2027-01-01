@@ -87,7 +87,7 @@ void main() {
     expect(slot(AdPlacement.homeList), findsNothing);
   });
 
-  testWidgets('News: an ad after the fifth and tenth of eleven', (
+  testWidgets('News: an ad after the fourth and eighth of eleven', (
     tester,
   ) async {
     await pump(tester, three);
@@ -96,14 +96,14 @@ void main() {
     expect(ads, findsNWidgets(2));
     final tiles = find.byType(NewsTile);
     expect(tiles, findsNWidgets(11));
-    for (final (i, after) in [4, 9].indexed) {
+    for (final (i, after) in [3, 7].indexed) {
       final ad = top(tester, ads.at(i));
       expect(top(tester, tiles.at(after)), lessThan(ad));
       expect(top(tester, tiles.at(after + 1)), greaterThanOrEqualTo(ad));
     }
   });
 
-  testWidgets('IPO list: an ad after the fifth of six cards', (tester) async {
+  testWidgets('IPO list: an ad after the fourth of six cards', (tester) async {
     await pump(tester, [
       for (var i = 0; i < 6; i++) openMainboard(slug: 'ipo-$i'),
     ]);
@@ -112,8 +112,8 @@ void main() {
     expect(ad, findsOneWidget);
     final cards = find.byType(IpoCard);
     expect(cards, findsNWidgets(6));
-    expect(top(tester, cards.at(4)), lessThan(top(tester, ad)));
-    expect(top(tester, cards.at(5)), greaterThanOrEqualTo(top(tester, ad)));
+    expect(top(tester, cards.at(3)), lessThan(top(tester, ad)));
+    expect(top(tester, cards.at(4)), greaterThanOrEqualTo(top(tester, ad)));
   });
 
   testWidgets('a long article has an ad between its paragraphs', (
@@ -132,9 +132,15 @@ void main() {
     expect(slot(AdPlacement.article), findsOneWidget);
   });
 
-  testWidgets('Settings: one ad, between Help and Privacy', (tester) async {
+  testWidgets('Settings: one at the top, one between Help and Privacy', (
+    tester,
+  ) async {
     await pump(tester, three);
     await go(tester, '/settings');
+    expect(
+      top(tester, slot(AdPlacement.settingsTop)),
+      lessThanOrEqualTo(top(tester, find.text('APPEARANCE'))),
+    );
     final ad = top(tester, slot(AdPlacement.settings));
     expect(top(tester, find.text('HELP & FEEDBACK')), lessThan(ad));
     expect(top(tester, find.text('PRIVACY & DATA')), greaterThanOrEqualTo(ad));

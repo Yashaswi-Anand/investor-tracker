@@ -123,6 +123,9 @@ abstract final class Env {
   static const String admobUnitArticleMiddle = String.fromEnvironment(
     'ADMOB_UNIT_ARTICLE_MIDDLE',
   );
+  static const String admobUnitSettingsTop = String.fromEnvironment(
+    'ADMOB_UNIT_SETTINGS_TOP',
+  );
   static const String admobUnitSettings = String.fromEnvironment(
     'ADMOB_UNIT_SETTINGS',
   );

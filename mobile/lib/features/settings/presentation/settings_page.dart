@@ -44,6 +44,7 @@ class SettingsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const AdSlot(placement: AdPlacement.settingsTop),
                 for (final (index, section) in [
                   (
                     Icons.palette_outlined,

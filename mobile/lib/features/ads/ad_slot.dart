@@ -25,6 +25,7 @@ final adSettingsProvider = Provider<AdSettings>(
       AdPlacement.ipoCards: Env.admobUnitIpoCards,
       AdPlacement.articleMiddle: Env.admobUnitArticleMiddle,
       AdPlacement.settings: Env.admobUnitSettings,
+      AdPlacement.settingsTop: Env.admobUnitSettingsTop,
       AdPlacement.ipoLeave: Env.admobUnitLeave,
       AdPlacement.ipoList: Env.admobUnitList,
       AdPlacement.ipoDetail: Env.admobUnitDetail,
@@ -150,10 +151,10 @@ class _AdState extends State<_Ad> with AutomaticKeepAliveClientMixin {
   /// Kept free from the start, so an arriving ad moves nothing under a thumb.
   static const double _bannerHeight = 100;
 
-  /// The heights of video_ad_compact.xml, and of video_ad_wide.xml's row of
-  /// words under a 16:9 video (android/…/res/layout).
+  /// The heights of video_ad_compact.xml and video_ad_wide.xml
+  /// (android/…/res/layout). Both leave the video 120, Google's least.
   static const double _videoHeight = 144;
-  static const double _wideRowHeight = 68;
+  static const double _wideHeight = 184;
 
   AdWithView? _ad;
   bool _asked = false;
@@ -237,7 +238,7 @@ class _AdState extends State<_Ad> with AutomaticKeepAliveClientMixin {
   };
 
   /// The ad's space, empty until it arrives.
-  Widget _space(double Function(double width) height) => LayoutBuilder(
+  Widget _space(double height) => LayoutBuilder(
     builder: (context, box) {
       if (!_asked) {
         _asked = true;
@@ -245,7 +246,7 @@ class _AdState extends State<_Ad> with AutomaticKeepAliveClientMixin {
       }
       final ad = _ad;
       return SizedBox(
-        height: height(box.maxWidth),
+        height: height,
         width: double.infinity,
         child: _loaded && ad != null ? AdWidget(ad: ad) : null,
       );
@@ -261,9 +262,7 @@ class _AdState extends State<_Ad> with AutomaticKeepAliveClientMixin {
       return Padding(
         padding: widget.margin,
         child: _space(
-          (width) => widget.format == AdFormat.wideVideo
-              ? width * 9 / 16 + _wideRowHeight
-              : _videoHeight,
+          widget.format == AdFormat.wideVideo ? _wideHeight : _videoHeight,
         ),
       );
     }
@@ -289,7 +288,7 @@ class _AdState extends State<_Ad> with AutomaticKeepAliveClientMixin {
                 ),
               ),
               const SizedBox(height: 6),
-              _space((_) => _bannerHeight),
+              _space(_bannerHeight),
             ],
           ),
         ),

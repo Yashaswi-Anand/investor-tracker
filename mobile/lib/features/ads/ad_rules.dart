@@ -24,7 +24,7 @@ enum AdFormat {
   /// Drawn by the app at a card's height, with a video in it.
   video('ca-app-pub-3940256099942544/1044960115'),
 
-  /// The same, with the video across the whole card; taller.
+  /// The same, with the video above the words; a little taller.
   wideVideo('ca-app-pub-3940256099942544/1044960115'),
 
   /// Covers the screen until closed.
@@ -40,7 +40,7 @@ enum AdFormat {
 
 /// The only places an ad may appear. Adding one is a decision, not a detail:
 /// never on alerts, onboarding, error screens or beside a button. Settings has
-/// one at the owner's request (31 Dec 2026), between two sections.
+/// two at the owner's request (31 Dec 2026, 1 Jan 2027).
 enum AdPlacement {
   /// On Home, above the "Live and upcoming" heading.
   homeTop(AdFormat.wideVideo),
@@ -59,6 +59,9 @@ enum AdPlacement {
 
   /// Between two sections of Settings.
   settings(AdFormat.video),
+
+  /// At the top of Settings.
+  settingsTop(AdFormat.banner),
 
   /// Going back from an IPO's page; see leave_ad.dart.
   ipoLeave(AdFormat.fullScreen),
@@ -81,7 +84,7 @@ enum AdPlacement {
 const int homeCardsBeforeAd = 3;
 
 /// Cards between two ads on the News page, and in the IPO list.
-const int cardsBetweenAds = 5;
+const int cardsBetweenAds = 4;
 
 /// Ads in one such list. Each keeps its video in memory once seen, and the
 /// IPO list is hundreds of cards long.
