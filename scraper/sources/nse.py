@@ -743,13 +743,18 @@ def fetch():
     list_failures = []
 
     def get_list(key):
-        """Returns (rows, ok). An unreachable endpoint is NOT an empty list —
-        conflating the two makes an outage look like 'no IPOs today'."""
+        """The list's rows. An unreachable endpoint is NOT an empty list —
+        conflating the two makes an outage look like 'no IPOs today'. Nor is
+        an answer of any other shape: that is an error page in JSON."""
         data = _get_json(session, config.nse_url(key))
-        if data is None:
+        if not isinstance(data, list):
             list_failures.append(key)
             return []
-        return data if isinstance(data, list) else []
+        # A list of things none of which has a name is a changed format.
+        if data and not any(isinstance(raw, dict) and raw.get("companyName") for raw in data):
+            list_failures.append(key)
+            return []
+        return data
 
     # `current` carries live subscription, so it is merged last and wins.
     merged = {}

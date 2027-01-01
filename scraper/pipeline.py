@@ -266,7 +266,11 @@ def run():
         print("[1/9] Fetching from NSE (official)...")
         rows, fetch_failures = nse.fetch()
         print(f"      {len(rows)} IPOs")
-        if not rows:
+        # Between seasons NSE's lists are truly empty, and the issues already
+        # in flight still need their listing price, dates and status: from 30
+        # Dec 2026 every run stopped here and all of them froze. Only an empty
+        # answer after a failed request is an outage.
+        if not rows and fetch_failures:
             message = "NSE returned no records"
             error_log.report("scrape", message)
             db.log_run("nse", False, 0, message,

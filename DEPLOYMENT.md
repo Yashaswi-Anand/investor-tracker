@@ -83,6 +83,9 @@ machine of yours involved. (`.github/workflows/scrape.yml` defines it.)
 
 ### Agar GitHub Actions se NSE block ho (403 / "NSE returned no records")
 
+(An empty list that NSE did answer is not this: the run carries on and prints
+`0 IPOs`.)
+
 NSE sometimes blocks datacenter IPs. If the manual run in step 4 fails that
 way, in order of preference:
 
