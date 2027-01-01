@@ -12,7 +12,6 @@ import '../../../../core/widgets/message_view.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
-import '../../../app_config/domain/entities/app_config.dart';
 import '../../../app_config/presentation/providers/app_config_providers.dart';
 import '../../../app_config/presentation/providers/display_providers.dart';
 import '../../../app_config/presentation/providers/remote_text.dart';
@@ -140,10 +139,12 @@ class _HomePageState extends ConsumerState<HomePage> {
       for (final ipo in ref.watch(listedSlidesProvider))
         listedIpoSlide(context, ipo),
     ];
-    final stale =
-        ref.watch(configSyncFailureProvider) != null &&
-        ref.watch(configOrFallbackProvider.select((c) => c.origin)) !=
-            ConfigOrigin.remote;
+    // About the IPOs, which are what people read here. The config (colours,
+    // banners) failing to refresh changes nothing worth a warning, and saying
+    // "saved content" over fresh figures was untrue.
+    final stale = ref.watch(
+      ipoListProvider.select((list) => list.value?.fromCache ?? false),
+    );
 
     final children = <Widget>[
       if (stale) _StaleNotice(text: l10n.staleConfig),

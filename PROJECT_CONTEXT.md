@@ -16,7 +16,7 @@ file is the long one.
 | Written against | commit `23fe9ee` (App 1.3.1), 22 Dec 2026 · 214 commits |
 | Tests at that commit | scraper ≈325 (`pytest`), app 279 (`flutter test`), web none |
 | After the 23 Dec 2026 audit | scraper 380, app 288, web 43 (`npm test`) — see `AUDIT-2026-12-23.md` |
-| 1 Jan 2027 | scraper 399, app 377, web 56 |
+| 1 Jan 2027 | scraper 406, app 379, web 56 |
 
 Companion docs, refreshed 29 Dec 2026; this file wins where they disagree:
 `README.md` (short overview and setup), `DEPLOYMENT.md` (hosting and Play),

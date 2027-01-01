@@ -164,6 +164,22 @@ void main() {
         ('beta-foods', 1),
       ]);
     });
+
+    test('companies in the news: with none live, the linked others', () {
+      final linked = NewsArticle(
+        title: 'A strong debut',
+        link: 'https://x.com/linked',
+        ipoSlug: listedIpo().slug,
+      );
+      final companies = companiesInTheNews(
+        // The second only names the company; that is not enough here.
+        [linked, story('Gamma Steel prices rise')],
+        [openMainboard(), listedIpo()],
+      );
+      expect(companies.map((c) => (c.ipo.slug, c.articles.length)), [
+        ('gamma-steel', 1),
+      ]);
+    });
   });
 
   test('newsAge reads like the website', () {

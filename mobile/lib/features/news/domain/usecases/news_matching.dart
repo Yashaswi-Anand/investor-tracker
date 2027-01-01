@@ -148,18 +148,33 @@ final class CompanyNews {
 /// first.
 ///
 /// Live issues only: a headline about an issue that listed weeks ago is
-/// history; one about an issue closing tomorrow is a reason to read. And
-/// only companies with something — a filter full of names that lead to an
+/// history; one about an issue closing tomorrow is a reason to read. With
+/// no live issue in the news the filter would vanish, so the closed and
+/// listed ones take its place then, going by the writer's own link alone:
+/// hundreds of old names would match a stray word. And only companies with
+/// something — a filter full of names that lead to an
 /// empty list is worse than a short one that always answers.
 List<CompanyNews> companiesInTheNews(
   List<NewsArticle> articles,
   Iterable<Ipo> ipos,
 ) {
-  final companies = [
+  var companies = [
     for (final ipo in ipos)
       if (ipo.status == IpoStatus.open || ipo.status == IpoStatus.upcoming)
         CompanyNews(ipo: ipo, articles: matchNews(articles, ipo)),
   ].where((company) => company.articles.isNotEmpty).toList();
+  if (companies.isEmpty) {
+    companies = [
+      for (final ipo in ipos)
+        CompanyNews(
+          ipo: ipo,
+          articles: [
+            for (final article in articles)
+              if (article.ipoSlug == ipo.slug) article,
+          ],
+        ),
+    ].where((company) => company.articles.isNotEmpty).toList();
+  }
   companies.sort((a, b) {
     final byCount = b.articles.length.compareTo(a.articles.length);
     return byCount != 0

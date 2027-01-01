@@ -7,6 +7,7 @@ import 'package:investor/features/app_config/presentation/widgets/banner_carouse
 import 'package:investor/features/home/presentation/widgets/quick_links.dart';
 import 'package:investor/features/onboarding/presentation/pages/onboarding_page.dart';
 
+import '../../helpers/ipo_fixtures.dart';
 import '../../helpers/test_app.dart';
 
 final now = DateTime.utc(2026, 11, 8, 6);
@@ -111,12 +112,31 @@ void main() {
     await pumpInvestorApp(
       tester,
       now: now,
-      config: const AppConfig(origin: ConfigOrigin.cache),
-      refreshResult: const Err(NetworkFailure('offline')),
+      config: const AppConfig(),
+      ipoRepository: FakeIpoRepository(
+        ipos: [openMainboard()],
+        fromCache: true,
+      ),
     );
     expect(
       find.text('Showing saved content. Pull down to refresh.'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('no such line over fresh IPOs when only the config failed', (
+    tester,
+  ) async {
+    await pumpInvestorApp(
+      tester,
+      now: now,
+      config: const AppConfig(origin: ConfigOrigin.cache),
+      refreshResult: const Err(NetworkFailure('offline')),
+      ipoRepository: FakeIpoRepository(ipos: [openMainboard()]),
+    );
+    expect(
+      find.text('Showing saved content. Pull down to refresh.'),
+      findsNothing,
     );
   });
 
