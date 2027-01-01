@@ -26,21 +26,31 @@ export const metadata = {
  */
 function companiesInTheNews(articles, ipos) {
   const index = new Map(articles.map((a, i) => [a.link, i]));
-  return ipos
-    // Open and upcoming only. A headline about an issue that listed weeks ago
-    // is history; one about an issue closing tomorrow is a reason to open the
-    // page, and mixing them makes a reader sort the live from the finished.
-    .filter((ipo) => ipo.status === "open" || ipo.status === "upcoming")
+  const withStories = (list, storiesOf) => list
     .map((ipo) => ({
       slug: ipo.slug,
       name: ipo.short_name || ipo.name,
       board: (ipo.board || "Mainboard").toLowerCase(),
-      indices: matchNews(articles, ipo)
+      live: ipo.status === "open" || ipo.status === "upcoming",
+      indices: storiesOf(ipo)
         .map((a) => index.get(a.link))
         .filter((i) => i != null),
     }))
     .filter((c) => c.indices.length > 0)
     .sort((a, b) => b.indices.length - a.indices.length || a.name.localeCompare(b.name));
+
+  const live = withStories(
+    // Open and upcoming only. A headline about an issue that listed weeks ago
+    // is history; one about an issue closing tomorrow is a reason to open the
+    // page, and mixing them makes a reader sort the live from the finished.
+    ipos.filter((ipo) => ipo.status === "open" || ipo.status === "upcoming"),
+    (ipo) => matchNews(articles, ipo)
+  );
+  if (live.length > 0) return live;
+  // With no live issue in the news the filter would vanish, so the closed and
+  // listed ones take its place, going by the writer's own link alone: hundreds
+  // of old names would match a stray word.
+  return withStories(ipos, (ipo) => articles.filter((a) => a.ipoSlug === ipo.slug));
 }
 
 export default async function NewsPage() {

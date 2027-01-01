@@ -41,7 +41,9 @@ export default function NewsCompanies({ companies }) {
     <section className="card card-wide news-companies">
       <h2>Companies in the news</h2>
       <p className="subtitle subtitle-flush">
-        Open and upcoming issues in today&apos;s headlines.
+        {companies[0].live
+          ? "Open and upcoming issues in today's headlines."
+          : "No open or upcoming issue is in the headlines; these are recent ones."}
       </p>
 
       <div className="live-tabs news-company-boards" role="tablist" aria-label="Board">
