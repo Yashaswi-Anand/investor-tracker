@@ -34,6 +34,10 @@ refresh (within about an hour of use).
 | `ADMOB_UNIT_ARTICLE_MIDDLE` | Native advanced | inside the text of a long article (3+ paragraphs, 900+ characters) |
 | `ADMOB_UNIT_SETTINGS` | Native advanced | Settings, between "Help & feedback" and "Privacy & data" |
 | `ADMOB_UNIT_SETTINGS_TOP` | Banner | the top of Settings |
+| `ADMOB_UNIT_ALERTS_TOP` | Banner | Notifications (past alerts), above the first |
+| `ADMOB_UNIT_ALERTS_LIST` | Native advanced | Notifications, after every fourth alert |
+| `ADMOB_UNIT_FINANCIALS` | Native advanced | on an IPO's page, after its financials, if it has any |
+| `ADMOB_UNIT_DETAIL_END` | Native advanced | the last thing on an IPO's page |
 | `ADMOB_UNIT_LEAVE` | Interstitial | going back from an IPO's page |
 | `ADMOB_UNIT_LIST` | Banner | after the last card of the IPO list |
 | `ADMOB_UNIT_DETAIL` | Banner | on an IPO's page, after the key indicators |
@@ -55,8 +59,9 @@ has clicked on a button, and before the action intended" as a violation
 every third IPO page and never within three minutes of the last; fetched
 ahead, and skipped if it is not ready.
 
-No app-open or rewarded ads, and none on alerts, onboarding, allotment or
-error screens. Settings has two at the owner's request (31 Dec 2026 and 1 Jan 2027).
+No app-open or rewarded ads, and none in an alert itself or on onboarding,
+allotment, error or empty screens. The Notifications page has a banner and
+video ads at the owner's request (1 Jan 2027), only when it has alerts. Settings has two at the owner's request (31 Dec 2026 and 1 Jan 2027).
 
 In production several placements share a unit, so AdMob's report shows them
 together.
@@ -97,7 +102,7 @@ track it came from.
 3. AdMob → Blocking controls: consider blocking gambling, get-rich-quick and
    trading-tip categories. This app gives no investment advice; ads beside it
    should not either.
-4. Put the app id and the eleven unit ids in `mobile/env/prod.json` and set
+4. Put the app id and the fifteen unit ids in `mobile/env/prod.json` and set
    `ADMOB_ENABLED` to true. Ids are not secrets, but copy them exactly; never
    type one from memory.
 5. `app-ads.txt`: served by `web/app/app-ads.txt/route.js` with the publisher

@@ -146,6 +146,38 @@ void main() {
     expect(top(tester, find.text('PRIVACY & DATA')), greaterThanOrEqualTo(ad));
   });
 
+  testWidgets("an IPO's page: one after the financials, one at the end", (
+    tester,
+  ) async {
+    final withFigures = Ipo(
+      slug: 'figures',
+      name: 'Figures Limited',
+      status: IpoStatus.open,
+      openDate: d('2026-11-06'),
+      closeDate: d('2026-11-10'),
+      details: const IpoDetails(
+        about: 'Makes figures.',
+        financials: Financials(
+          periods: ['FY25', 'FY26'],
+          rows: {
+            'revenue': [10, 20],
+          },
+        ),
+      ),
+    );
+    await pump(tester, [withFigures, ...three]);
+    await go(tester, '/ipo/figures');
+    final after = top(tester, slot(AdPlacement.ipoFinancials));
+    expect(top(tester, find.text('Financials')), lessThan(after));
+    final end = top(tester, slot(AdPlacement.ipoEnd));
+    expect(end, greaterThan(after));
+    expect(end, greaterThan(top(tester, find.text('Makes figures.'))));
+
+    await go(tester, '/ipo/${three.first.slug}');
+    expect(slot(AdPlacement.ipoFinancials), findsNothing);
+    expect(slot(AdPlacement.ipoEnd), findsOneWidget);
+  });
+
   testWidgets("an IPO's page is the one that watches for leaving", (
     tester,
   ) async {

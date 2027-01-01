@@ -160,6 +160,10 @@ class IpoDetailPage extends ConsumerWidget {
                         child: FinancialsView(financials: financials),
                       ),
                     ),
+                    const AdSlot(
+                      placement: AdPlacement.ipoFinancials,
+                      margin: EdgeInsets.only(top: 12),
+                    ),
                   ],
                   // Below the fold, each section rises in as it is scrolled
                   // to (EntranceFade waits until it is on screen).
@@ -207,6 +211,10 @@ class IpoDetailPage extends ConsumerWidget {
                   ],
                   EntranceFade(child: OfferDocumentsCard(ipo: ipo)),
                   IpoNewsSection(ipo: ipo),
+                  const AdSlot(
+                    placement: AdPlacement.ipoEnd,
+                    margin: EdgeInsets.only(top: 12),
+                  ),
                 ],
               ),
             ),

@@ -39,8 +39,9 @@ enum AdFormat {
 }
 
 /// The only places an ad may appear. Adding one is a decision, not a detail:
-/// never on alerts, onboarding, error screens or beside a button. Settings has
-/// two at the owner's request (31 Dec 2026, 1 Jan 2027).
+/// never in an alert itself, on onboarding, error or empty screens, or beside a
+/// button. Settings and the list of past alerts have theirs at the owner's
+/// request (31 Dec 2026, 1 Jan 2027).
 enum AdPlacement {
   /// On Home, above the "Live and upcoming" heading.
   homeTop(AdFormat.wideVideo),
@@ -63,6 +64,18 @@ enum AdPlacement {
   /// At the top of Settings.
   settingsTop(AdFormat.banner),
 
+  /// On the list of past alerts, above the first.
+  alertsTop(AdFormat.banner),
+
+  /// Between the cards of that list.
+  alertsList(AdFormat.video),
+
+  /// On an IPO's page, after its financials.
+  ipoFinancials(AdFormat.video),
+
+  /// The last thing on an IPO's page.
+  ipoEnd(AdFormat.video),
+
   /// Going back from an IPO's page; see leave_ad.dart.
   ipoLeave(AdFormat.fullScreen),
 
@@ -83,7 +96,7 @@ enum AdPlacement {
 /// Cards on Home before the ad inside its list.
 const int homeCardsBeforeAd = 3;
 
-/// Cards between two ads on the News page, and in the IPO list.
+/// Cards between two ads on the News page, in the IPO list and among alerts.
 const int cardsBetweenAds = 4;
 
 /// Ads in one such list. Each keeps its video in memory once seen, and the

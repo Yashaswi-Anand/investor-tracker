@@ -8,6 +8,8 @@ import 'package:investor/core/providers/core_providers.dart';
 import 'package:investor/core/result/result.dart';
 import 'package:investor/core/router/app_router.dart';
 import 'package:investor/core/widgets/skeleton.dart';
+import 'package:investor/features/ads/ad_rules.dart';
+import 'package:investor/features/ads/ad_slot.dart';
 import 'package:investor/features/app_config/domain/entities/app_config.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_detail_page.dart';
 import 'package:investor/features/ipo/presentation/pages/ipo_list_page.dart';
@@ -204,6 +206,8 @@ void main() {
             (ref) => history?.call() ?? Future.value(const <SentAlert>[]),
           ),
           clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 10, 6)),
+          // Where the ads sit is what is tested, not loading one.
+          adUnitProvider.overrideWith((ref, placement) => null),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -246,6 +250,53 @@ void main() {
       // Grouped under its day, with its kind named.
       expect(find.text('TODAY'), findsOneWidget);
       expect(find.text('Listing date'), findsOneWidget);
+    });
+
+    testWidgets('recent alerts: a banner on top, an ad after every fourth', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(),
+        history: () async => [
+          for (var i = 0; i < 8; i++)
+            SentAlert(
+              key: 'alert-$i',
+              type: NotificationType.listing,
+              title: 'Alert $i',
+              body: 'Body.',
+              url: '/ipo/a',
+              sentAt: DateTime.utc(2026, 12, 10, 4, 55),
+            ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      Finder slot(AdPlacement placement) => find.byWidgetPredicate(
+        (widget) => widget is AdSlot && widget.placement == placement,
+      );
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      expect(
+        top(slot(AdPlacement.alertsTop)),
+        lessThanOrEqualTo(top(find.text('TODAY'))),
+      );
+      // One after the fourth; the eighth is the last, so none follows it.
+      final ad = slot(AdPlacement.alertsList);
+      expect(ad, findsOneWidget);
+      expect(top(find.text('Alert 3')), lessThan(top(ad)));
+      expect(top(find.text('Alert 4')), greaterThanOrEqualTo(top(ad)));
+    });
+
+    testWidgets('recent alerts: no ad on an empty page', (tester) async {
+      await pumpPage(
+        tester,
+        FakeNotificationRepository(),
+        history: () async => const [],
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AdSlot), findsNothing);
     });
 
     testWidgets('recent alerts: skeleton while loading, no spinner', (

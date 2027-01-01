@@ -12,6 +12,8 @@ import '../../../core/widgets/message_view.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../ads/ad_rules.dart';
+import '../../ads/ad_slot.dart';
 import '../../news/presentation/widgets/news_tile.dart' show newsAge;
 import '../domain/notification_settings.dart';
 import '../domain/sent_alert.dart';
@@ -91,6 +93,10 @@ class _AlertList extends ConsumerWidget {
     // Day headings between the cards, in the order the alerts came.
     final rows = <Widget>[
       EntranceFade(child: _SummaryCard(count: alerts.length)),
+      const AdSlot(
+        key: ValueKey('alerts-top-ad'),
+        placement: AdPlacement.alertsTop,
+      ),
     ];
     String? lastDay;
     for (final (index, alert) in alerts.indexed) {
@@ -109,6 +115,15 @@ class _AlertList extends ConsumerWidget {
           ),
         ),
       );
+      if (adFollowsCard(index, alerts.length)) {
+        rows.add(
+          AdSlot(
+            key: ValueKey('alerts-ad-$index'),
+            placement: AdPlacement.alertsList,
+            margin: const EdgeInsets.only(bottom: 10),
+          ),
+        );
+      }
     }
 
     return ListView(

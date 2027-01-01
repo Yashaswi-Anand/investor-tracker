@@ -126,6 +126,18 @@ abstract final class Env {
   static const String admobUnitSettingsTop = String.fromEnvironment(
     'ADMOB_UNIT_SETTINGS_TOP',
   );
+  static const String admobUnitAlertsTop = String.fromEnvironment(
+    'ADMOB_UNIT_ALERTS_TOP',
+  );
+  static const String admobUnitAlertsList = String.fromEnvironment(
+    'ADMOB_UNIT_ALERTS_LIST',
+  );
+  static const String admobUnitFinancials = String.fromEnvironment(
+    'ADMOB_UNIT_FINANCIALS',
+  );
+  static const String admobUnitDetailEnd = String.fromEnvironment(
+    'ADMOB_UNIT_DETAIL_END',
+  );
   static const String admobUnitSettings = String.fromEnvironment(
     'ADMOB_UNIT_SETTINGS',
   );
