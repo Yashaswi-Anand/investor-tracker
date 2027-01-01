@@ -185,6 +185,19 @@ final upcomingAllotmentsProvider = Provider<List<Ipo>>(
   ),
 );
 
+/// Home's "Recently listed" cards.
+final recentlyListedProvider = Provider<List<Ipo>>(
+  (ref) => const RecentlyListed()(ref.watch(sortedIposProvider)),
+);
+
+/// Home's carousel while nothing is open or upcoming: the newest few of
+/// [recentlyListedProvider], so the top of the screen is not left empty.
+final listedSlidesProvider = Provider<List<Ipo>>(
+  (ref) => ref.watch(hotIposProvider).isEmpty
+      ? ref.watch(recentlyListedProvider).take(4).toList()
+      : const [],
+);
+
 final marketSummaryProvider = Provider<MarketSummary>(
   (ref) => MarketSummary.of(ref.watch(sortedIposProvider)),
 );

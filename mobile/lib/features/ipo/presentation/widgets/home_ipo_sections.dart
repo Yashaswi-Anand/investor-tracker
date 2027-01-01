@@ -751,3 +751,77 @@ class LiveIposSection extends ConsumerWidget {
     );
   }
 }
+
+/// The latest listings and how each one opened, side by side: one card and
+/// the edge of the next, so it is plain that the row slides. Nothing while
+/// the list loads or has no listing price.
+class RecentlyListedSection extends ConsumerWidget {
+  const RecentlyListedSection({super.key});
+
+  static const double _gap = 12;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ipos = ref.watch(recentlyListedProvider);
+    if (ipos.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+
+    void openAll() {
+      ref.read(ipoFilterProvider.notifier)
+        ..reset()
+        ..setStatus(IpoStatus.listed);
+      context.go(RoutePaths.ipos);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.homeListedTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              TextButton(onPressed: openAll, child: Text(l10n.seeAll)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        LayoutBuilder(
+          builder: (context, box) {
+            final room = box.maxWidth - 32;
+            final width = ipos.length == 1
+                ? room
+                : (room * 0.92).clamp(0.0, 380.0);
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (index, ipo) in ipos.indexed) ...[
+                    if (index > 0) const SizedBox(width: _gap),
+                    SizedBox(
+                      key: ValueKey(ipo.slug),
+                      width: width,
+                      child: ListedIpoCard(ipo: ipo),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}

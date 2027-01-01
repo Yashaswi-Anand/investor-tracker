@@ -643,6 +643,23 @@ class AppLocalizationsMl extends AppLocalizations {
   String get homeLiveTitle => 'ലൈവും വരാനിരിക്കുന്നതും';
 
   @override
+  String get homeListedTitle => 'അടുത്തിടെ ലിസ്റ്റ് ചെയ്തവ';
+
+  @override
+  String listedOn(String date) {
+    return 'ലിസ്റ്റിങ് $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'ഇഷ്യൂ വില';
+
+  @override
+  String get labelListingGain => 'ലിസ്റ്റിങ് നേട്ടം';
+
+  @override
+  String get labelListingLoss => 'ലിസ്റ്റിങ് നഷ്ടം';
+
+  @override
   String get ipoNotFound => 'ഈ IPO ഞങ്ങളുടെ പട്ടികയിൽ ഇല്ല.';
 
   @override

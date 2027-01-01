@@ -90,159 +90,116 @@ class HotIpoCard extends StatelessWidget {
         ? null
         : '${Fmt.date(ipo.openDate)} – ${Fmt.date(ipo.closeDate)}';
 
-    // The slide has a fixed height; very large text would spill out of it.
-    // On small phones (under 360dp) the slide is shorter still, so there
-    // the text keeps its normal size.
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: MediaQuery.sizeOf(context).width < 360 ? 1.0 : 1.15,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: _ground,
-          ),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Light falling from the top right, where the candles rise.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0.9, -0.9),
-                  radius: 1.1,
-                  colors: [Color(0x3352B2D5), Color(0x0052B2D5)],
-                ),
+    return _Ground(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _Tag(
+                // Some languages need more words than fit beside
+                // the countdown.
+                maxWidth: MediaQuery.sizeOf(context).width * 0.48,
+                icon: !hideGmp
+                    ? Icons.local_fire_department_rounded
+                    : leads
+                    ? Icons.groups_rounded
+                    : Icons.event_rounded,
+                label: !hideGmp
+                    ? l10n.hotGmp
+                    : leads
+                    ? l10n.hotMostSubscribed
+                    : statusLabel(l10n, ipo.status),
+                color: _amber,
               ),
-            ),
-            // Rising chart lines, as on the allotment banner beside it.
-            const Positioned.fill(child: CustomPaint(painter: _RisingLines())),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              const SizedBox(width: 8),
+              if (countdown != null)
+                // All the room beside the tag: a Spacer here would
+                // take half of it and cut the countdown short.
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      _Tag(
-                        // Some languages need more words than fit beside
-                        // the countdown.
-                        maxWidth: MediaQuery.sizeOf(context).width * 0.48,
-                        icon: !hideGmp
-                            ? Icons.local_fire_department_rounded
-                            : leads
-                            ? Icons.groups_rounded
-                            : Icons.event_rounded,
-                        label: !hideGmp
-                            ? l10n.hotGmp
-                            : leads
-                            ? l10n.hotMostSubscribed
-                            : statusLabel(l10n, ipo.status),
-                        color: _amber,
-                      ),
-                      const SizedBox(width: 8),
-                      if (countdown != null)
-                        // All the room beside the tag: a Spacer here would
-                        // take half of it and cut the countdown short.
-                        Expanded(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              const Icon(
-                                Icons.schedule_rounded,
-                                size: 14,
-                                color: _sky,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  countdown!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.labelMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
+                      const Icon(Icons.schedule_rounded, size: 14, color: _sky),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          countdown!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
+                      ),
                     ],
                   ),
-                  const Spacer(),
-                  Text(
-                    ipo.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      boardLabel(l10n, ipo.board),
-                      ?dates,
-                      priceBand(ipo),
-                    ].join('  ·  '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const Spacer(),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // Each side has half the row and shrinks to fit it: in
-                      // a long language on a narrow phone the two labels
-                      // together are wider than the slide.
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.bottomStart,
-                          child: _headline(context),
-                        ),
-                      ),
-                      if (ipo.minInvestment != null) ...[
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.bottomEnd,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _Caption(l10n.labelMinInvestment),
-                                Text(
-                                  Fmt.inr(ipo.minInvestment),
-                                  style: text.titleSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                ),
+            ],
+          ),
+          const Spacer(),
+          Text(
+            ipo.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            [boardLabel(l10n, ipo.board), ?dates, priceBand(ipo)].join('  ·  '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(
+              color: Colors.white.withValues(alpha: 0.75),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // Each side has half the row and shrinks to fit it: in
+              // a long language on a narrow phone the two labels
+              // together are wider than the slide.
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.bottomStart,
+                  child: _headline(context),
+                ),
+              ),
+              if (ipo.minInvestment != null) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.bottomEnd,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _Caption(l10n.labelMinInvestment),
+                        Text(
+                          Fmt.inr(ipo.minInvestment),
+                          style: text.titleSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -336,6 +293,179 @@ class HotIpoCard extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// A slide's teal ground with its chart lines, around [child].
+class _Ground extends StatelessWidget {
+  const _Ground({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The slide has a fixed height; very large text would spill out of it.
+    // On small phones (under 360dp) the slide is shorter still, so there
+    // the text keeps its normal size.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: MediaQuery.sizeOf(context).width < 360 ? 1.0 : 1.15,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: _ground,
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Light falling from the top right, where the candles rise.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0.9, -0.9),
+                  radius: 1.1,
+                  colors: [Color(0x3352B2D5), Color(0x0052B2D5)],
+                ),
+              ),
+            ),
+            // Rising chart lines, as on the allotment banner beside it.
+            const Positioned.fill(child: CustomPaint(painter: _RisingLines())),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A loss on the teal ground, as [_mint] is for a gain.
+const _coral = Color(0xFFFFA08C);
+
+/// One listed issue as a slide, for the days when nothing is open or
+/// upcoming: what it listed at, and the gain or loss on the issue price.
+CarouselSlide listedIpoSlide(BuildContext context, Ipo ipo) {
+  final l10n = AppLocalizations.of(context);
+  return CarouselSlide(
+    id: 'listed-${ipo.slug}',
+    title: [
+      ipo.displayName,
+      '${l10n.labelListedAt} ${Fmt.inr(ipo.listingPrice)}',
+      '${_resultLabel(l10n, ipo)} ${Fmt.percent(ipo.listingGainPct)}',
+    ].join(', '),
+    onTap: () => context.push(RoutePaths.ipoDetail(ipo.slug)),
+    child: ListedIpoSlideCard(ipo: ipo),
+  );
+}
+
+String _resultLabel(AppLocalizations l10n, Ipo ipo) =>
+    (ipo.listingGainPct ?? 0) < 0
+    ? l10n.labelListingLoss
+    : l10n.labelListingGain;
+
+class ListedIpoSlideCard extends StatelessWidget {
+  const ListedIpoSlideCard({required this.ipo, super.key});
+
+  final Ipo ipo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final gain = ipo.listingGainPct;
+    final tint = gain == null || gain == 0
+        ? Colors.white
+        : (gain > 0 ? _mint : _coral);
+    final issue = ipo.priceBandHigh;
+
+    Widget figure(String label, String value, Color color, Alignment side) =>
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: side,
+            child: Column(
+              crossAxisAlignment: side.x < 0
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Caption(label),
+                Text(
+                  value,
+                  style: text.headlineSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                    height: 1.1,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    return _Ground(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Tag(
+            icon: Icons.verified_rounded,
+            label: l10n.listedOn(
+              Fmt.date(ipo.listingDate, locale: locale, year: true),
+            ),
+            color: _amber,
+          ),
+          const Spacer(),
+          Text(
+            ipo.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            [
+              boardLabel(l10n, ipo.board),
+              if (issue != null) '${l10n.labelIssuePrice} ${Fmt.inr(issue)}',
+            ].join('  ·  '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(
+              color: Colors.white.withValues(alpha: 0.75),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              figure(
+                l10n.labelListedAt,
+                Fmt.inr(ipo.listingPrice),
+                Colors.white,
+                Alignment.bottomLeft,
+              ),
+              const SizedBox(width: 12),
+              figure(
+                _resultLabel(l10n, ipo),
+                Fmt.percent(gain),
+                tint,
+                Alignment.bottomRight,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

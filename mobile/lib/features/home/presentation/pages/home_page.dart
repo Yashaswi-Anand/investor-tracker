@@ -31,6 +31,7 @@ abstract final class HomeSectionIds {
   static const String banners = 'banners';
   static const String marketSummary = 'market_summary';
   static const String liveIpos = 'live_ipos';
+  static const String recentlyListed = 'recently_listed';
   static const String news = 'news';
   static const String quickLinks = 'quick_links';
 
@@ -38,6 +39,7 @@ abstract final class HomeSectionIds {
     banners,
     marketSummary,
     liveIpos,
+    recentlyListed,
     news,
     quickLinks,
   };
@@ -47,6 +49,7 @@ abstract final class HomeSectionIds {
     banners,
     marketSummary,
     liveIpos,
+    recentlyListed,
     news,
     quickLinks,
   ];
@@ -121,7 +124,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final sections = ref.watch(visibleHomeSectionsProvider);
     final banners = ref.watch(activeBannersProvider);
     // Open and upcoming issues ride in the same carousel, after the server's
-    // banners.
+    // banners. With none of either, the latest listings take their place.
     final today = ref.watch(istTodayProvider);
     final hideGmp = ref.watch(hideGmpCarouselProvider);
     final hot = [
@@ -134,6 +137,8 @@ class _HomePageState extends ConsumerState<HomePage> {
           hideGmp: hideGmp,
           mostSubscribed: hideGmp && index == 0,
         ),
+      for (final ipo in ref.watch(listedSlidesProvider))
+        listedIpoSlide(context, ipo),
     ];
     final stale =
         ref.watch(configSyncFailureProvider) != null &&
@@ -154,6 +159,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             key: _sectionKey,
             child: LiveIposSection(toggleKey: _toggleKey),
           ),
+          HomeSectionIds.recentlyListed => const RecentlyListedSection(),
           HomeSectionIds.news => const HomeNewsSection(),
           HomeSectionIds.quickLinks => const QuickLinks(),
           _ => const SizedBox.shrink(),

@@ -641,6 +641,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLiveTitle => 'Live and upcoming';
 
   @override
+  String get homeListedTitle => 'Recently listed';
+
+  @override
+  String listedOn(String date) {
+    return 'Listed $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'Issue price';
+
+  @override
+  String get labelListingGain => 'Listing gain';
+
+  @override
+  String get labelListingLoss => 'Listing loss';
+
+  @override
   String get ipoNotFound => 'This IPO isn\'t in our list.';
 
   @override

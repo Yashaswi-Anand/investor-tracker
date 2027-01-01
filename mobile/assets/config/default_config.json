@@ -31,6 +31,7 @@
     "show_banners": true,
     "show_market_summary": true,
     "show_live_ipos": true,
+    "show_recently_listed": true,
     "show_news": true,
     "show_quick_links": true,
     "show_onboarding": true,
@@ -57,6 +58,10 @@
     {
       "id": "live_ipos",
       "flag": "show_live_ipos"
+    },
+    {
+      "id": "recently_listed",
+      "flag": "show_recently_listed"
     },
     {
       "id": "news",

@@ -642,6 +642,23 @@ class AppLocalizationsTe extends AppLocalizations {
   String get homeLiveTitle => 'లైవ్ మరియు రాబోయేవి';
 
   @override
+  String get homeListedTitle => 'ఇటీవల లిస్టయినవి';
+
+  @override
+  String listedOn(String date) {
+    return 'లిస్టింగ్ $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'ఇష్యూ ధర';
+
+  @override
+  String get labelListingGain => 'లిస్టింగ్ లాభం';
+
+  @override
+  String get labelListingLoss => 'లిస్టింగ్ నష్టం';
+
+  @override
   String get ipoNotFound => 'ఈ IPO మా జాబితాలో లేదు.';
 
   @override

@@ -229,107 +229,224 @@ class _CardView extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final ipo = facts.ipo;
     final accent = facts.accent;
-    const radius = 22.0;
     final figures = facts.secondFigures(l10n);
     final glass = _Glass.of(context);
 
-    // The same pane as the app's other cards (Top subscribed and the
-    // rest): the theme's card fill and light edge, no glow.
+    return _Pane(
+      onTap: () => facts.open(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Header(
+            facts: facts,
+            leading: facts.countdown == null
+                ? CompanyMonogram(name: ipo.displayName, size: 46, glow: true)
+                : _CountdownRing(facts: facts, size: 52),
+          ),
+          const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _Chip(
+                    color: accent.withValues(alpha: isDark ? 0.14 : 0.12),
+                    labelColor: accent,
+                    label: facts.headlineLabel(l10n),
+                    note: facts.hideGmp ? null : facts.deltaNote(l10n),
+                    child: facts.headline(
+                      theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                        height: 1.1,
+                        shadows: [
+                          Shadow(
+                            color: accent.withValues(
+                              alpha: isDark ? 0.6 : 0.35,
+                            ),
+                            blurRadius: 16,
+                          ),
+                        ],
+                      ),
+                      color: facts.live ? accent : null,
+                    ),
+                  ),
+                ),
+                for (final figure in figures) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _Chip(
+                      color: glass.chip,
+                      label: figure.label,
+                      note: figure.note,
+                      child: _FigureText(figure.value),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (facts.issue != null) ...[
+            const SizedBox(height: 9),
+            CustomPaint(
+              painter: _DashedLine(color: glass.dash),
+              child: const SizedBox(height: 1),
+            ),
+            const SizedBox(height: 9),
+            _IssueSplit(facts: facts),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The card's pane: the same as the app's other cards (Top subscribed and
+/// the rest), the theme's card fill and light edge, no glow.
+class _Pane extends StatelessWidget {
+  const _Pane({required this.onTap, required this.child});
+
+  static const double _radius = 22;
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final cardShape = theme.cardTheme.shape;
-    final edge = cardShape is OutlinedBorder ? cardShape.side.color : glass.rim;
+    final edge = cardShape is OutlinedBorder
+        ? cardShape.side.color
+        : _Glass.of(context).rim;
     return DecoratedBox(
       // No drop shadow: the pane is see-through, and a shadow under it
       // would show through as a dark band.
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(_radius),
         color: theme.cardTheme.color ?? theme.colorScheme.surface,
         border: Border.all(color: edge),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(_radius),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            onTap: () => facts.open(context),
-            child: Stack(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 14, 13),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A listed issue's result, in the same look as [IpoCard]: who it is, the
+/// day it listed, the price it opened at, the price it was sold at, and the
+/// gain or loss between the two.
+class ListedIpoCard extends StatelessWidget {
+  const ListedIpoCard({required this.ipo, super.key});
+
+  final Ipo ipo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final chip = _Glass.of(context).chip;
+    final gain = ipo.listingGainPct;
+    final tint = MarketColors.of(context).forSign(gain);
+    final listed = ipo.listingPrice;
+    final issue = ipo.priceBandHigh;
+    return Pressable(
+      child: _Pane(
+        onTap: () => context.push(RoutePaths.ipoDetail(ipo.slug)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 14, 13),
+                CompanyMonogram(name: ipo.displayName, size: 46, glow: true),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Header(
-                        facts: facts,
-                        leading: facts.countdown == null
-                            ? CompanyMonogram(
-                                name: ipo.displayName,
-                                size: 46,
-                                glow: true,
-                              )
-                            : _CountdownRing(facts: facts, size: 52),
+                      Text(
+                        ipo.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
                       ),
-                      const SizedBox(height: 10),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _Chip(
-                                color: accent.withValues(
-                                  alpha: isDark ? 0.14 : 0.12,
-                                ),
-                                labelColor: accent,
-                                label: facts.headlineLabel(l10n),
-                                note: facts.hideGmp
-                                    ? null
-                                    : facts.deltaNote(l10n),
-                                child: facts.headline(
-                                  theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 20,
-                                    height: 1.1,
-                                    shadows: [
-                                      Shadow(
-                                        color: accent.withValues(
-                                          alpha: isDark ? 0.6 : 0.35,
-                                        ),
-                                        blurRadius: 16,
-                                      ),
-                                    ],
-                                  ),
-                                  color: facts.live ? accent : null,
-                                ),
-                              ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          l10n.listedOn(
+                            Fmt.date(
+                              ipo.listingDate,
+                              locale: locale,
+                              year: true,
                             ),
-                            for (final figure in figures) ...[
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _Chip(
-                                  color: glass.chip,
-                                  label: figure.label,
-                                  note: figure.note,
-                                  child: _FigureText(figure.value),
-                                ),
-                              ),
-                            ],
-                          ],
+                          ),
+                          boardLabel(l10n, ipo.board),
+                        ].join('  ·  '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      if (facts.issue != null) ...[
-                        const SizedBox(height: 9),
-                        CustomPaint(
-                          painter: _DashedLine(color: glass.dash),
-                          child: const SizedBox(height: 1),
-                        ),
-                        const SizedBox(height: 9),
-                        _IssueSplit(facts: facts),
-                      ],
                     ],
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _Chip(
+                      color: chip,
+                      label: l10n.labelListedAt,
+                      child: _FigureText(Fmt.inr(listed)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _Chip(
+                      color: chip,
+                      label: l10n.labelIssuePrice,
+                      child: _FigureText(Fmt.inr(issue)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _Chip(
+                      color: tint?.withValues(alpha: 0.14) ?? chip,
+                      labelColor: tint,
+                      label: gain != null && gain < 0
+                          ? l10n.labelListingLoss
+                          : l10n.labelListingGain,
+                      note: gain == null || listed == null || issue == null
+                          ? null
+                          // Flat still has its line, so the cards match.
+                          : Fmt.delta(listed - issue) ?? Fmt.inr(0),
+                      child: _FigureText(Fmt.percent(gain), color: tint),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -599,15 +716,17 @@ class _Chip extends StatelessWidget {
 }
 
 class _FigureText extends StatelessWidget {
-  const _FigureText(this.value);
+  const _FigureText(this.value, {this.color});
 
   final String value;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Text(
     value,
     maxLines: 1,
     style: Theme.of(context).textTheme.titleSmall?.copyWith(
+      color: color,
       fontWeight: FontWeight.w800,
       fontFeatures: const [FontFeature.tabularFigures()],
     ),

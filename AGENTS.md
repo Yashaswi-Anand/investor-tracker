@@ -53,7 +53,7 @@ cd scraper; python -m pytest tests -q; python run_once.py --dry-run
 cd web; npm run dev
 ```
 
-Run the tests for what you touch before and after a change (app 357 tests,
+Run the tests for what you touch before and after a change (app 377 tests,
 scraper 399; website 56 via `cd web; npm test`, pure modules only).
 
 ## Conventions

@@ -641,6 +641,23 @@ class AppLocalizationsGu extends AppLocalizations {
   String get homeLiveTitle => 'લાઇવ અને આવનારા';
 
   @override
+  String get homeListedTitle => 'તાજેતરમાં લિસ્ટેડ';
+
+  @override
+  String listedOn(String date) {
+    return 'લિસ્ટિંગ $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'ઇશ્યૂ પ્રાઇસ';
+
+  @override
+  String get labelListingGain => 'લિસ્ટિંગ ગેઇન';
+
+  @override
+  String get labelListingLoss => 'લિસ્ટિંગ લોસ';
+
+  @override
   String get ipoNotFound => 'આ IPO અમારી યાદીમાં નથી.';
 
   @override

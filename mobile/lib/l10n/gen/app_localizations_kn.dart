@@ -642,6 +642,23 @@ class AppLocalizationsKn extends AppLocalizations {
   String get homeLiveTitle => 'ಲೈವ್ ಮತ್ತು ಮುಂಬರುವ';
 
   @override
+  String get homeListedTitle => 'ಇತ್ತೀಚೆಗೆ ಲಿಸ್ಟ್ ಆದವು';
+
+  @override
+  String listedOn(String date) {
+    return 'ಲಿಸ್ಟಿಂಗ್ $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'ಇಶ್ಯೂ ಬೆಲೆ';
+
+  @override
+  String get labelListingGain => 'ಲಿಸ್ಟಿಂಗ್ ಲಾಭ';
+
+  @override
+  String get labelListingLoss => 'ಲಿಸ್ಟಿಂಗ್ ನಷ್ಟ';
+
+  @override
   String get ipoNotFound => 'ಈ IPO ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ.';
 
   @override

@@ -334,6 +334,19 @@
     }
   },
   "homeLiveTitle": "Live and upcoming",
+  "homeListedTitle": "Recently listed",
+  "listedOn": "Listed {date}",
+  "@listedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "24 Dec 2026"
+      }
+    }
+  },
+  "labelIssuePrice": "Issue price",
+  "labelListingGain": "Listing gain",
+  "labelListingLoss": "Listing loss",
   "ipoNotFound": "This IPO isn't in our list.",
   "loading": "Loading",
   "navNews": "News",

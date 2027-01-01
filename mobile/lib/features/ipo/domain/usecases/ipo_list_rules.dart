@@ -147,6 +147,31 @@ final class UpcomingAllotments {
   }
 }
 
+/// The newest listings with their result, for Home: the latest listing day
+/// first. One whose opening price is not known yet is left out, since the
+/// card is about that price; it joins once the exchange publishes it.
+final class RecentlyListed {
+  const RecentlyListed({this.limit = 10});
+
+  final int limit;
+
+  List<Ipo> call(Iterable<Ipo> ipos) {
+    final listed = [
+      for (final ipo in ipos)
+        if (ipo.status == IpoStatus.listed &&
+            ipo.listingDate != null &&
+            ipo.listingPrice != null)
+          ipo,
+    ]..sort(_newestFirst);
+    return listed.take(limit).toList();
+  }
+
+  static int _newestFirst(Ipo a, Ipo b) {
+    final byDate = b.listingDate!.compareTo(a.listingDate!);
+    return byDate != 0 ? byDate : a.displayName.compareTo(b.displayName);
+  }
+}
+
 /// The issues a reader can still apply for, for Home's carousel while GMP is
 /// hidden (see `hideGmpCarouselProvider`): open and upcoming ones, never a
 /// closed, allotment or listed one.

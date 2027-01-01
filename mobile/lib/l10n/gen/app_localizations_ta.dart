@@ -640,6 +640,23 @@ class AppLocalizationsTa extends AppLocalizations {
   String get homeLiveTitle => 'நேரடி மற்றும் வரவிருக்கும்';
 
   @override
+  String get homeListedTitle => 'சமீபத்தில் பட்டியலிடப்பட்டவை';
+
+  @override
+  String listedOn(String date) {
+    return 'பட்டியல் $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'வெளியீட்டு விலை';
+
+  @override
+  String get labelListingGain => 'பட்டியல் லாபம்';
+
+  @override
+  String get labelListingLoss => 'பட்டியல் நஷ்டம்';
+
+  @override
   String get ipoNotFound => 'இந்த IPO எங்கள் பட்டியலில் இல்லை.';
 
   @override

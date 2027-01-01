@@ -93,8 +93,8 @@ What the document controls:
 | `theme` | `primary`, `secondary` (hex), `font_family` (any Google Font), `mode` (`light`/`dark`/`system`). |
 | `festival_themes[]` | Themes with `start`/`end`; the first active one is laid over `theme`. May set `launcher_icon`. |
 | `banners[]` | `id`, `image`, `title`, `subtitle`, `deep_link`, `priority` (lower first), `start`, `end`. |
-| `feature_flags` | Booleans: `show_banners`, `show_market_summary`, `show_live_ipos`, `show_news`, `show_quick_links`, `show_onboarding`, `maintenance`. |
-| `home_sections[]` | Order of the home screen; each `{id, visible, flag}`. Ids this build draws: `banners`, `market_summary`, `live_ipos`, `news`, `quick_links`. Others are skipped. |
+| `feature_flags` | Booleans: `show_banners`, `show_market_summary`, `show_live_ipos`, `show_recently_listed`, `show_news`, `show_quick_links`, `show_onboarding`, `maintenance`. |
+| `home_sections[]` | Order of the home screen; each `{id, visible, flag}`. Ids this build draws: `banners`, `market_summary`, `live_ipos`, `recently_listed`, `news`, `quick_links`. Others are skipped. |
 | `min_app_version` | Below this, the app is blocked with an update screen. |
 | `latest_app_version` | Below this, an "update available" prompt, once per version. |
 | `store_urls` | `android`, `ios`. |

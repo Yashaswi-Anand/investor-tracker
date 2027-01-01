@@ -642,6 +642,23 @@ class AppLocalizationsPa extends AppLocalizations {
   String get homeLiveTitle => 'ਲਾਈਵ ਅਤੇ ਆਉਣ ਵਾਲੇ';
 
   @override
+  String get homeListedTitle => 'ਹਾਲ ਹੀ ਵਿੱਚ ਲਿਸਟਿਡ';
+
+  @override
+  String listedOn(String date) {
+    return 'ਲਿਸਟਿੰਗ $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'ਇਸ਼ੂ ਪ੍ਰਾਈਸ';
+
+  @override
+  String get labelListingGain => 'ਲਿਸਟਿੰਗ ਗੇਨ';
+
+  @override
+  String get labelListingLoss => 'ਲਿਸਟਿੰਗ ਲੌਸ';
+
+  @override
   String get ipoNotFound => 'ਇਹ IPO ਸਾਡੀ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ।';
 
   @override

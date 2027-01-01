@@ -640,6 +640,23 @@ class AppLocalizationsMr extends AppLocalizations {
   String get homeLiveTitle => 'लाइव्ह आणि येणारे';
 
   @override
+  String get homeListedTitle => 'नुकतेच लिस्टेड';
+
+  @override
+  String listedOn(String date) {
+    return 'लिस्टिंग $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'इश्यू प्राइस';
+
+  @override
+  String get labelListingGain => 'लिस्टिंग गेन';
+
+  @override
+  String get labelListingLoss => 'लिस्टिंग लॉस';
+
+  @override
   String get ipoNotFound => 'हा IPO आमच्या यादीत नाही.';
 
   @override

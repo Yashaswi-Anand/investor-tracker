@@ -1230,6 +1230,36 @@ abstract class AppLocalizations {
   /// **'Live and upcoming'**
   String get homeLiveTitle;
 
+  /// No description provided for @homeListedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently listed'**
+  String get homeListedTitle;
+
+  /// No description provided for @listedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed {date}'**
+  String listedOn(String date);
+
+  /// No description provided for @labelIssuePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue price'**
+  String get labelIssuePrice;
+
+  /// No description provided for @labelListingGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing gain'**
+  String get labelListingGain;
+
+  /// No description provided for @labelListingLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing loss'**
+  String get labelListingLoss;
+
   /// No description provided for @ipoNotFound.
   ///
   /// In en, this message translates to:

@@ -640,6 +640,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeLiveTitle => 'লাইভ ও আসন্ন';
 
   @override
+  String get homeListedTitle => 'সম্প্রতি লিস্টেড';
+
+  @override
+  String listedOn(String date) {
+    return 'লিস্টিং $date';
+  }
+
+  @override
+  String get labelIssuePrice => 'ইস্যু প্রাইস';
+
+  @override
+  String get labelListingGain => 'লিস্টিং গেন';
+
+  @override
+  String get labelListingLoss => 'লিস্টিং লস';
+
+  @override
   String get ipoNotFound => 'এই IPO আমাদের তালিকায় নেই।';
 
   @override
