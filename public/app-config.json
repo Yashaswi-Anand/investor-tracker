@@ -38,11 +38,11 @@
     "show_news": true,
     "show_quick_links": true,
     "show_onboarding": true,
-    "show_ads": false,
+    "show_ads": true,
     "maintenance": false
   },
   "min_app_version": "1.0.0",
-  "latest_app_version": "1.4.1",
+  "latest_app_version": "1.5.0",
   "store_urls": {
     "android": "https://play.google.com/store/apps/details?id=com.socialriser.investor"
   },
